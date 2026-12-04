@@ -1,4 +1,4 @@
-# AUFGABE A4.4: an euer Projekt anpassen (Pfad der Rohdaten), dann dvc repro
+# AUFGABE Tag 9 A4.4: an euer Projekt anpassen (Pfad der Rohdaten), dann dvc repro
 # Vorlage für die DVC-Pipeline Ihres Teams. Nach lab4/team kopieren.
 # Wartung: statt daten/roh.parquet steht hier daten/CMAPSSData.zip
 stages:

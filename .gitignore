@@ -3,7 +3,7 @@ __pycache__
 models/
 lab04/team/notebooks
 .ipynb_checkpoints/
-# AUFGABE A4.3: Einträge aus gitignore.txt der Team-Vorlage (Daten und Modelle der DVC-Pipeline nicht in Git)
+# AUFGABE Tag 9 A4.3: Einträge aus gitignore.txt der Team-Vorlage (Daten und Modelle der DVC-Pipeline nicht in Git)
 notebooks/daten/
 .venv/
 .coverage

@@ -1,4 +1,4 @@
-# AUFGABE A4.1: diese Datei nach team/ kopieren (alte ersetzen), dann im Wurzelordner: docker build -t team-dev:0.3 team
+# AUFGABE Tag 9 A4.1: diese Datei nach team/ kopieren (alte ersetzen), dann im Wurzelordner: docker build -t team-dev:0.3 team
 FROM python:3.14-slim
 # Ab Tag 6: leise Git-Warnungen von MLflow, keine Nutzungsdaten an MLflow, Ausgaben sofort zeigen
 # NEU an Tag 9: auch keine Nutzungsdaten an DVC
@@ -14,6 +14,8 @@ RUN git config --system user.name "MLOps-Kurs" \
  && git config --system --add safe.directory "*"
 
 # Pakete installieren (als root)
+# AUFGABE A4.1: in der Liste dvc==3.67.1 durch "dvc[s3]==3.67.1" ersetzen (S3-Zugang für MinIO),
+# dann docker build -t team-dev:0.4 -f dvc/Dockerfile team
 COPY <<"EOT" /tmp/requirements.txt
 pandas==2.3.3
 pyarrow==22.0.0

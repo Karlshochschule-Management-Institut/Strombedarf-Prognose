@@ -1,94 +1,128 @@
-# Day 9 · Hands-on tutorial: Data versioning with DVC I
+# Day 10 · Hands-on tutorial: data versioning with DVC II
 
 08:00–12:15 · folder `taxi/` · [All tasks](../TASKS-EN.md) ·
 [Deutsch](MITMACHTUTORIUM-DE.md)
 
-We do not need MLflow today. Docker (or Podman) is running.
+A shared storage (remote) for DVC, a clone like a colleague's, and the state of
+Git and DVC as a run in MLflow. MLflow is running (`just mlflow-up` or
+`docker compose -f mlflow/compose.yaml up -d`).
 
 ## The shell in the container
 
-In the repo's root folder, not in `taxi/`:
+In the repo root (`just taxi-build taxi-dvc:2`, then
+`just taxi-shell taxi-dvc:2`):
 
 ```bash
-docker build -f taxi/Dockerfile-dvc -t taxi-dvc:1 taxi
-docker run -it --rm --mount "type=bind,src=.,target=/work" -w /work/taxi taxi-dvc:1
+docker build -f taxi/Dockerfile-dvc -t taxi-dvc:2 taxi
+docker run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 --mount "type=bind,src=.,target=/work" -w /work/taxi taxi-dvc:2
 ```
 
-With just: `just taxi-build`, then `just taxi-shell`.
+**Differences from the course** (shared repo instead of `lab9/taxi`):
 
-**Abweichung vom Kurs (deviation from the course):** `taxi/` is not a
-repository of its own. The shell starts in the root folder with
-`-w /work/taxi`, so Git finds the shared repo. Instead of `git init` and
-`dvc init`, only `dvc init --subdir`.
+- `taxi/Dockerfile-dvc` and `taxi/fahrtdauer/protokoll.py` are already in
+  place, MinIO lives in `minio/`. No copying.
+- The remote `minio` is already in `taxi/.dvc/config` (commit on `main`).
+  `dvc remote add` therefore reports `remote 'minio' already exists`; only the
+  two commands with `--local` are missing.
+- The clone contains the whole repo: after `git clone` continue with
+  `cd /tmp/kollegin/taxi`, go back with `cd /work/taxi`.
+- `protokoll.py` checks the whole repo with `git status`. Uncommitted changes
+  in `team/` block it as well: commit first.
 
-## A1 · Version the data
+Without the state of day 9 (no `taxi/dvc.yaml`): in the shell
+`cp vorlagen/dvc-nachholen.yaml dvc.yaml`, `python -m fahrtdauer.holen 2024-02`,
+`dvc add daten/roh/fahrten.parquet`, `dvc repro`, `git add .`,
+`git commit -m "Taxi: Pipeline mit Daten 2024-02"`. Expected:
+`30 Bäume, Tiefe 20: RMSE 5.0528 Minuten`.
 
-Commands only, no code:
+## A1 · MinIO as remote
 
-```bash
-dvc init --subdir
-git add .
-git commit -m "Taxi: Start mit DVC"
-python -m fahrtdauer.holen 2024-01
-dvc add daten/roh/fahrten.parquet
-git add daten/roh/fahrten.parquet.dvc daten/roh/.gitignore
-git commit -m "Taxi: Rohdaten 2024-01"
-rm daten/roh/fahrten.parquet
-dvc status
-dvc checkout
-```
+- **A1.1** in [`../minio/compose.yaml`](../minio/compose.yaml): start MinIO,
+  console http://localhost:9001 (`kurs` / `kurs-minio-2026`), bucket `dvc`.
+- **A1.2** in [`Dockerfile-dvc`](Dockerfile-dvc): build image `taxi-dvc:2`,
+  start the shell (above).
+- **A1.3** in [`fahrtdauer/__init__.py`](fahrtdauer/__init__.py): version
+  `0.11.0`.
+- **A1.4** commands only, in the shell:
+  ```bash
+  dvc remote modify --local minio access_key_id kurs
+  dvc remote modify --local minio secret_access_key kurs-minio-2026
+  git add .
+  git commit -m "Taxi: Version 0.11.0"
+  dvc push
+  ```
 
-- [ ] `Rohdaten 2024-01: 56551 Fahrten, 1.4 MB`
-- [ ] `daten/roh/fahrten.parquet.dvc` contains
-      `md5: 33f3af0093a4bea95512fbd0df7f1b84` and `size: 1362284`; the raw data
-      itself is not in Git
-- [ ] Deleted raw data restored with `dvc checkout`
+- [ ] `3 files pushed`, in MinIO under `dvc/taxi/files/md5`
+- [ ] `.dvc/config` holds only the address and `endpointurl`; the credentials
+      are in `.dvc/config.local` (not in Git)
 
-## A2 · The pipeline
+## A2 · A colleague clones
 
-- **A2.1** in [`vorlagen/1-vorbereiten.yaml`](vorlagen/1-vorbereiten.yaml):
-  content into a new file `taxi/dvc.yaml`, then `dvc repro`.
-- **A2.2** in [`vorlagen/2-trainieren.yaml`](vorlagen/2-trainieren.yaml):
-  append at the bottom of `dvc.yaml`, then `dvc repro`, `dvc repro`,
-  `dvc dag`, `git add .`,
-  `git commit -m "Taxi: Pipeline vorbereiten und trainieren"`.
+- **A2.1** commands only:
+  ```bash
+  git clone /work /tmp/kollegin
+  cd /tmp/kollegin/taxi
+  dvc pull
+  dvc remote modify --local minio access_key_id kurs
+  dvc remote modify --local minio secret_access_key kurs-minio-2026
+  dvc pull
+  dvc status
+  ```
+- **A2.2** in [`params.yaml`](params.yaml): `max_depth: 15`. Then in
+  `/work/taxi` `dvc repro`, `git add .`, `git commit -m "Taxi: Tiefe 15"`,
+  **without** `dvc push`. At the colleague's: `git pull` and `dvc pull`. Then
+  in `/work/taxi` `dvc push`, at the colleague's `dvc pull` once more.
 
-- [ ] `Vorbereitet: 51062 von 56551 Fahrten`
-- [ ] `30 Bäume, Tiefe 20: RMSE 5.0735 Minuten`; second `dvc repro`:
-      `Data and pipelines are up to date.`
-- [ ] `dvc dag` shows `vorbereiten` before `trainieren`
+- [ ] First `dvc pull` in the clone: `Unable to locate credentials`; second:
+      `3 files fetched and 3 files added`, `Data and pipelines are up to date.`
+- [ ] Commit without push: `Missing cache files` and
+      `failed to pull data from the cloud`
+- [ ] After `dvc push`: `1 file fetched and 1 file added`
 
-## A3 · Change a setting
+## A3 · Linking the state with MLflow
 
-- **A3** in [`params.yaml`](params.yaml): `max_depth` 20 → 15, then
-  `dvc status`, `dvc params diff`, `dvc repro`, `dvc metrics diff`. Back with
-  `git checkout params.yaml` and `dvc repro`.
+- **A3.1** commands only: in `/work/taxi` `python -m fahrtdauer.protokoll`.
+- **A3.2** in [`params.yaml`](params.yaml): back to `max_depth: 20`, then
+  `dvc repro`, `python -m fahrtdauer.protokoll`, `git add .`,
+  `git commit -m "Taxi: Tiefe 20"`, `python -m fahrtdauer.protokoll`.
 
-- [ ] Only `trainieren` ran: `30 Bäume, Tiefe 15: RMSE 5.0930 Minuten`
-- [ ] After `git checkout params.yaml`: `Stage 'trainieren' is cached`
-- [ ] Linux with Docker only: `exit`, then in the root folder
+- [ ] `Lauf protokolliert: Commit …, Daten 8d7c4dbf, RMSE 5.0738`; in MLflow
+      (experiment `taxi-fahrtdauer`, filter `tags.zweck = "dvc"`) the tags
+      `git_commit`, `daten_md5`, `daten_sha256`, `modell_md5`, artifact
+      `dvc.lock`
+- [ ] `dvc repro` with depth 20: `Stage 'trainieren' is cached`
+- [ ] Before the commit: `Es gibt Änderungen ohne Commit.`; after it
+      `RMSE 5.0528`
+- [ ] Linux with Docker only: `exit`, then in the repo root
       `sudo chown -R $USER .`
 
-No submission for the hands-on tutorial.
+Still on January from day 9: depth 15 gives 5.0930, depth 20 gives 5.0735,
+data `33f3af00`. No submission for the hands-on tutorial.
 
 ## Troubleshooting
 
 | Message | Fix |
 | --- | --- |
-| `you are not inside of a DVC repository` | `dvc init --subdir` is missing, or |
-| | the shell does not run in |
-| | `/work/taxi` |
-| `not a git repository` | `docker run` was started in `taxi` instead of the |
-| | root folder |
-| `'./dvc.yaml' validation failed` | Check the indentation: each level two |
-| | more spaces, no tabs |
-| `missing data 'source'` | Raw data missing: |
-| | `python -m fahrtdauer.holen 2024-01` or |
-| | `dvc checkout` |
-| `Unable to acquire lock` | `dvc config --local core.hardlink_lock true`, |
-| | then again |
-| `dvc: command not found` | Not in the container: run the `docker run` |
-| | command above |
+| `Unable to locate credentials` | The two `--local` commands are missing, |
+| | e.g. after cloning |
+| `Forbidden` or `403` | Credentials mistyped, run the two commands again |
+| `Could not connect to the endpoint URL` | MinIO is not running: |
+| | `docker compose -f minio/compose.yaml up -d` |
+| `Failed to resolve 'host.docker.internal'` | Shell started without |
+| | `--add-host=host.docker.internal:host-gateway` |
+| `remote 'minio' already exists` | Already in `.dvc/config`, only the |
+| | `--local` commands |
+| `s3 is supported, but requires 'dvc-s3'` | Shell runs `taxi-dvc:1`, restart |
+| | with `taxi-dvc:2` |
+| `Missing cache files` | Someone forgot `dvc push` |
+| `Max retries exceeded` | MLflow is not running: `just mlflow-up` |
+| `unsupported URI 'sqlite:////work/mlflow.db'` | Shell started without |
+| | `-e MLFLOW_TRACKING_URI` |
+| `Es gibt Änderungen ohne Commit.` | `git status` in the repo root: |
+| although `taxi/` is committed | changes in `team/` or `.DS_Store` |
+| `destination path '/tmp/kollegin' already exists` | `rm -rf /tmp/kollegin`, then again |
+| `vorlagen/dvc.yaml` in `dvc status` | The template was left in `vorlagen/` |
+| | as `dvc.yaml`: delete it |
 
 ---
 

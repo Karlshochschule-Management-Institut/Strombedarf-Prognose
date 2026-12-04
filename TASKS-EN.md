@@ -1,21 +1,22 @@
-# Tasks day 9 · Data versioning with DVC I
+# Tasks day 10 · Data versioning with DVC II
 
-Thursday, 2026-12-03 · branch `lab09` · [Deutsch](TASKS-DE.md)
+Friday, 2026-12-04 · branch `lab10` · [Deutsch](TASKS-DE.md)
 
-The tasks are marked as `# AUFGABE Ax.y` in the code, where the change happens.
-The day-part files are also the submission checklists.
+The tasks are comments `# AUFGABE Ax.y` in the code, where you change it. The
+day-part files double as submission checklists. Open spots from day 9 are
+marked `# AUFGABE Tag 9 …`; their texts are on branch `lab09`.
 
 ## Self-study task (14:30–16:00)
 
-[`taxi/SELBSTLERNAUFGABE-EN.md`](taxi/SELBSTLERNAUFGABE-EN.md), each person
-alone, submission 23:59.
+[`taxi/SELBSTLERNAUFGABE-EN.md`](taxi/SELBSTLERNAUFGABE-EN.md), everyone on
+their own, submission 23:59.
 
 | Task | What | Where |
 | --- | --- | --- |
-| A5 | Add the February raw data with DVC, `dvc repro`, | commands only |
-| | `dvc metrics diff` | |
-| A6 | Table: which change in the team | [`team/dvc.yaml`](team/dvc.yaml) |
-| | project reruns which stage | |
+| A5 | Bring back the depth-15 run via its commit, | commands only |
+| | `dvc repro --force` | |
+| A6 | The same run in a fresh clone without cache, `md5sum` | commands only |
+| | against `modell_md5` | |
 
 ## Group task (13:00–14:30)
 
@@ -24,12 +25,15 @@ team, 23:59.
 
 | Task | What | Where |
 | --- | --- | --- |
-| A4.1 | Image with Git and DVC | [`dvc/Dockerfile`](dvc/Dockerfile) |
-| A4.2 | Two stages in the code, version | [`team/pipeline.py`](team/pipeline.py) |
-| | 0.5.0 | |
-| A4.3 | Set up DVC, version the raw data | [`.gitignore`](.gitignore) |
-| A4.4 | Adapt the pipeline, change a | [`team/dvc.yaml`](team/dvc.yaml), |
-| | setting, compare | [`team/vorlage/params.yaml`](team/vorlage/params.yaml) |
+| A4.1 | Team image with S3 access | [`dvc/Dockerfile`](dvc/Dockerfile), |
+| | (`team-dev:0.4`) | [`team/vorlage/requirements.txt`](team/vorlage/requirements.txt) |
+| A4.2 | `protokoll()` and `--protokoll`, | [`team/pipeline.py`](team/pipeline.py) |
+| | version 0.6.0 | |
+| A4.3 | Remote `s3://dvc/team`, `dvc repro`, commit, | commands only |
+| | `dvc push` | |
+| A4.4 | A colleague clones | commands only |
+| A4.5 | Run in MLflow, the team's data | [`team/vorlage/DATENREGELN.md`](team/vorlage/DATENREGELN.md) |
+| | rules | |
 
 ## Hands-on tutorial (08:00–12:15)
 
@@ -37,14 +41,22 @@ team, 23:59.
 
 | Task | What | Where |
 | --- | --- | --- |
-| A1 | Version the raw data with DVC | commands only |
-| A2.1 | Stage `vorbereiten` in | [`taxi/vorlagen/1-vorbereiten.yaml`](taxi/vorlagen/1-vorbereiten.yaml) |
-| | `taxi/dvc.yaml` | |
-| A2.2 | Append stage `trainieren` | [`taxi/vorlagen/2-trainieren.yaml`](taxi/vorlagen/2-trainieren.yaml) |
-| A3 | Change `max_depth`, only | [`taxi/params.yaml`](taxi/params.yaml) |
-| | `trainieren` reruns | |
+| A1.1 | Start MinIO | [`minio/compose.yaml`](minio/compose.yaml) |
+| A1.2 | Image `taxi-dvc:2` with S3 access | [`taxi/Dockerfile-dvc`](taxi/Dockerfile-dvc) |
+| A1.3 | Version 0.11.0 | [`taxi/fahrtdauer/__init__.py`](taxi/fahrtdauer/__init__.py) |
+| A1.4 | Credentials with `--local`, `dvc push` | commands only |
+| A2.1 | A colleague clones, `dvc pull` | commands only |
+| A2.2 | Depth 15 without `dvc push`: | [`taxi/params.yaml`](taxi/params.yaml) |
+| | `Missing cache files` | |
+| A3.1 | State as a run in MLflow | [`taxi/fahrtdauer/protokoll.py`](taxi/fahrtdauer/protokoll.py) |
+| | | (run only) |
+| A3.2 | Back to depth 20, log before and | [`taxi/params.yaml`](taxi/params.yaml) |
+| | after the commit | |
 
-All places in the code: `git grep -n "AUFGABE A"`.
+Without the state of day 9:
+[`taxi/vorlagen/dvc-nachholen.yaml`](taxi/vorlagen/dvc-nachholen.yaml).
+
+All spots in the code: `git grep -n "AUFGABE A"`.
 
 ---
 
