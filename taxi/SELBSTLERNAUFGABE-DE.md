@@ -55,12 +55,26 @@ Jahr genauso herauskommt? Denken Sie an die fünf Versionen von Tag 5.
 
 Jede Person bis 23:59 unter *Aufgaben*.
 
+
+## A5
 - [ ] A5: Screenshot des Laufs mit den Tags
+
+## A5
 - [ ] A5: Ausgabe von `dvc repro --force`
+
+## A5
 - [ ] A5: drei Sätze: was Git geholt hat, was DVC, warum der RMSE gleich ist
+
+## A6
 - [ ] A6: Ausgabe von `md5sum models/modell.pkl`
+
+## A6
 - [ ] A6: fünf Sätze: was man zusätzlich festhalten müsste
+
+## KI
 - [ ] KI-Nutzung (wofür, falls ja), ein Satz am Ende
+- Erklären lassen wie yaml dateien in python gelesen werden.
+
 
 Vorher prüfen:
 

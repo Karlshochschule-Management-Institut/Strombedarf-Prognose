@@ -2,9 +2,10 @@
 FROM python:3.14-slim
 # Ab Tag 6: leise Git-Warnungen von MLflow, keine Nutzungsdaten an MLflow, Ausgaben sofort zeigen
 # NEU an Tag 9: auch keine Nutzungsdaten an DVC
-ENV GIT_PYTHON_REFRESH=quiet MLFLOW_DISABLE_TELEMETRY=true DVC_NO_ANALYTICS=1 PYTHONUNBUFFERED=1
+ENV GIT_PYTHON_REFRESH=quiet MLFLOW_DISABLE_TELEMETRY=true  PYTHONUNBUFFERED=1
+
 # Ausgaben direkt ins Terminal, ohne Blättern
-ENV DVC_PAGER=cat GIT_PAGER=cat
+ENV DVC_PAGER=cat GIT_PAGER=cat DVC_NO_ANALYTICS=1
 
 # NEU an Tag 9: Git für DVC, mit neutralem Namen für die Commits im Container
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
@@ -25,9 +26,10 @@ requests==2.34.2
 dvc[s3]==3.67.1
 mlflow-skinny==3.18.0
 EOT
+
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install -r /tmp/requirements.txt
-# JupyterLab läuft als normaler Benutzer, nicht als root
+
 RUN useradd --create-home kurs
 USER kurs
 WORKDIR /work

@@ -4,30 +4,30 @@ Aufruf im Team-Image von Tag 4 (im Ordner mit dieser Datei):
 docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 --mount "type=bind,src=.,target=/work" team-dev:0.2 python pipeline.py
 """
 
+# AUFGABE Tag 9 A4.2: hier import yaml ergänzen
+from datetime import UTC, datetime
+from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
+
 import argparse
 import hashlib
 import itertools
 import json
-import os
-import pickle
-import platform
-import time
-from datetime import UTC, datetime
-
 import mlflow
 import mlflow.sklearn
 import numpy as np
+import os
 import pandas as pd
+import pickle
+import platform
 import requests
 import sklearn
-from mlflow import MlflowClient
-from mlflow.exceptions import MlflowException
+import time
+import yaml
 
-# AUFGABE Tag 9 A4.2: hier import yaml ergänzen
-from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
-
-__version__ = "0.4.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE A4.2: danach auf "0.6.0"
+__version__ = "0.5.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE A4.2: danach auf "0.6.0"
 EXPERIMENT = "team-strombedarf"
 TEAM = "strombedarf"  # Konvention: Pflicht-Tag team
 # NEU an Tag 7: Raster für die Hyperparameter-Suche, jede Kombination wird ein Kindlauf
@@ -40,22 +40,11 @@ KLEINER_IST_BESSER = True
 VERGLEICH = "naiv_mape"  # die einfache Prognose, die der challenger schlagen muss
 MINDESTENS_BESSER = 0.01  # der challenger muss um mindestens 1 % besser sein als der champion, siehe FREIGABE.md
 DEFAULT_DATA_PATH = f"data/{MODELL}.parquet"
+DEFAULT_CONFIG_FILE = "params.yaml"
 datastore = ""
+EINSTELLUNGEN = ""
 
 # Alle Einstellungen an einer Stelle. Fester Zeitraum statt „die letzten 104 Wochen“.
-EINSTELLUNGEN = {
-    "seed": 42,
-    "daten_von": "2024-11-04",
-    "daten_bis": "2026-11-02",
-    "test_wochen": 8,
-    "staedte": {
-        "Hamburg": [53.55, 9.99],
-        "Berlin": [52.52, 13.40],
-        "Köln": [50.94, 6.96],
-        "Frankfurt": [50.11, 8.68],
-        "München": [48.14, 11.58],
-    },
-}
 MERKMALE = ["stunde", "wochentag", "monat", "temperatur", "last_vor_2_tagen", "last_vor_1_woche"]
 SMARD = "https://www.smard.de/app/chart_data/410/DE"
 
@@ -146,13 +135,20 @@ def vorbereiten(daten):
         "y_test": test["last_mwh"],
     }
 
+def einstellungen_lesen(config_file):
+    print(f"thisisourconfigfile: {config_file}")
+    with open(config_file, "r", encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    print(data)
+
 
 def trainieren(teile, **parameter):
     """Trainiert ein Modell. parameter überschreibt einzelne Einstellungen, etwa bei der Suche."""
     # AUFGABE Tag 9 A4.2: Damit die Werte aus params.yaml ankommen, learning_rate und max_iter aus EINSTELLUNGEN lesen,
-    # z. B. HistGradientBoostingRegressor(learning_rate=EINSTELLUNGEN["learning_rate"], max_iter=..., random_state=...).
+    # z. B. .
     # Hinweis: Ohne DVC-Stufe stehen die beiden Werte nicht in EINSTELLUNGEN, sie brauchen dort dann einen Standardwert.
-    modell = HistGradientBoostingRegressor(random_state=EINSTELLUNGEN["seed"])
+
+    modell = HistGradientBoostingRegressor(learning_rate=EINSTELLUNGEN["learning_rate"], max_iter=..., random_state=EINSTELLUNGEN["seed"])
     modell.set_params(**parameter)
     modell.fit(teile["X_train"], teile["y_train"])
     return modell
@@ -205,6 +201,7 @@ def speichern(modell, metadaten, ziel="models"):
 def main():
     parser = argparse.ArgumentParser(description="Team-Pipeline: ein Lauf oder eine Hyperparameter-Suche.")
     parser.add_argument("--suche", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
+    parser.add_argument("--config", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
     parser.add_argument("--freigabe", action="store_true", help="NEU an Tag 8: champion und challenger vergleichen")
     parser.add_argument(
         "--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet"
@@ -215,10 +212,20 @@ def main():
     args = parser.parse_args()
     # AUFGABE A4.2: hier bei --protokoll protokoll(args.autor) aufrufen und return
     global datastore
+    print(DEFAULT_CONFIG_FILE) #debug
+    DEFAULT_DATA_PATH
+
     if not args.datastore:
         datastore = DEFAULT_DATA_PATH
     else:
         datastore = args.datastore
+
+    if not args.config:
+        EINSTELLUNGEN = einstellungen_lesen(DEFAULT_CONFIG_FILE)
+    else:
+        EINSTELLUNGEN = einstellungen_lesen(args.config)
+
+
     # AUFGABE Tag 9 A4.2: hier je nach --holen bzw. --stufe holen(), stufe_vorbereiten() oder stufe_trainieren() aufrufen und return
     if args.freigabe:
         freigabe()
