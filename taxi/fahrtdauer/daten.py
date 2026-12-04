@@ -20,6 +20,7 @@ def laden(monat):
         "url": url,
         "fahrten": len(df),
         "sha256": hashlib.sha256(rohdaten).hexdigest(),
+        "md5": hashlib.md5(rohdaten).hexdigest(),
     }
     return df, datenstand
 
