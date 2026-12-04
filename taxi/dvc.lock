@@ -1,0 +1,76 @@
+schema: '2.0'
+stages:
+  holen:
+    cmd: python -m fahrtdauer.holen
+    deps:
+    - path: fahrtdauer/daten.py
+      hash: md5
+      md5: 92fb670ac30fa59172da91eaafcd6867
+      size: 1213
+    - path: fahrtdauer/holen.py
+      hash: md5
+      md5: e7d012381196a07694168c3b31af08f0
+      size: 737
+    params:
+      params.yaml:
+        monat: 2024-02
+    outs:
+    - path: daten/roh/fahrten.parquet
+      hash: md5
+      md5: 33f3af0093a4bea95512fbd0df7f1b84
+      size: 1362284
+  vorbereiten:
+    cmd: python -m fahrtdauer.stufe_vorbereiten
+    deps:
+    - path: daten/roh/fahrten.parquet
+      hash: md5
+      md5: 33f3af0093a4bea95512fbd0df7f1b84
+      size: 1362284
+    - path: fahrtdauer/daten.py
+      hash: md5
+      md5: 92fb670ac30fa59172da91eaafcd6867
+      size: 1213
+    - path: fahrtdauer/stufe_vorbereiten.py
+      hash: md5
+      md5: 789ea1ffee78164bb92e616c7f4eb635
+      size: 626
+    outs:
+    - path: daten/vorbereitet/fahrten.parquet
+      hash: md5
+      md5: 33b843ccdcea6c1dba4d8ba8ba8160b8
+      size: 741685
+  trainieren:
+    cmd: python -m fahrtdauer.stufe_trainieren
+    deps:
+    - path: daten/vorbereitet/fahrten.parquet
+      hash: md5
+      md5: 33b843ccdcea6c1dba4d8ba8ba8160b8
+      size: 741685
+    - path: fahrtdauer/merkmale.py
+      hash: md5
+      md5: bd47b14751efbf4e9b5057376265939f
+      size: 440
+    - path: fahrtdauer/stufe_trainieren.py
+      hash: md5
+      md5: 3a23355b380593be930fdb22ae2b5984
+      size: 1509
+    - path: fahrtdauer/training.py
+      hash: md5
+      md5: f70b609e8eac708c84462e04a37e6b5d
+      size: 1042
+    params:
+      params.yaml:
+        trainieren:
+          test_size: 0.2
+          seed: 42
+          n_estimators: 30
+          max_depth: 20
+    outs:
+    - path: metriken.json
+      hash: md5
+      md5: 76c02c27532fcb4a5c6e8272f2a7b6c5
+      size: 48
+    - path: models/modell.pkl
+      hash: md5
+      md5: cc6fb3677498bc0d891df8276df3c15c
+      size: 17424744

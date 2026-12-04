@@ -1,5 +1,16 @@
 # Die DVC-Pipeline. Jede Stufe: Befehl (cmd), was sie braucht (deps), was sie erzeugt (outs).
+vars:
+  - params.yaml
 stages:
+  holen:
+    cmd: python -m fahrtdauer.holen
+    deps:
+      - fahrtdauer/holen.py
+      - fahrtdauer/daten.py
+    params:
+      - monat
+    outs:
+      - daten/roh/fahrten.parquet
   vorbereiten:
     cmd: python -m fahrtdauer.stufe_vorbereiten
     deps:
