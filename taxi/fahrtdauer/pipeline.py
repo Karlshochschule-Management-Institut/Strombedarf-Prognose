@@ -3,6 +3,7 @@
 Aufruf: python -m fahrtdauer.pipeline --monat 2024-01
 Varianten: python -m fahrtdauer.pipeline --baeume 60 --tiefe 10
 """
+
 import argparse
 import json
 import os
@@ -93,7 +94,9 @@ def lauf(args, einstellungen):
     # Metadaten und Modell als Artefakte in MLflow
     mlflow.log_dict(metadaten, "metadaten.json")
     # NEU: das Modell gleich registrieren. Jeder Lauf wird eine neue Version von taxi-fahrtdauer
-    info = mlflow.sklearn.log_model(modell, name="modell", serialization_format="cloudpickle", registered_model_name=NAME)
+    info = mlflow.sklearn.log_model(
+        modell, name="modell", serialization_format="cloudpickle", registered_model_name=NAME
+    )
     # NEU: Beschreibung, Tags und Alias challenger für die neue Version
     als_challenger(info.registered_model_version, metadaten)
 

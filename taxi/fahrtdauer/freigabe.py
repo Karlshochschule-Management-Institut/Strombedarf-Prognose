@@ -6,6 +6,7 @@ Beide Modelle kennen diese Daten nicht. Nur so sind die zwei Zahlen vergleichbar
 Die Prüfung entscheidet nicht selbst: Sie schreibt ihr Ergebnis als Tags an die Version
 des challengers. Den Alias champion setzt danach ein Mensch in der Oberfläche.
 """
+
 import argparse
 import os
 

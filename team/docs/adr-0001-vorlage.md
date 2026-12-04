@@ -6,7 +6,8 @@
 
 ## Kontext
 
-Welches Problem lösen wir? Welche Rahmenbedingungen gelten (Nutzer, Datenmenge, Latenz, Budget, Datenschutz)?
+Welches Problem lösen wir? Welche Rahmenbedingungen gelten (Nutzer, Datenmenge,
+Latenz, Budget, Datenschutz)?
 
 ## Entscheidung
 
@@ -21,7 +22,8 @@ Wir entscheiden uns für ... , weil ...
 
 ## Konsequenzen
 
-Was wird dadurch einfacher? Was wird schwieriger? Was müssen wir später erneut prüfen?
+Was wird dadurch einfacher? Was wird schwieriger? Was müssen wir später erneut
+prüfen?
 
 ---
 

@@ -26,11 +26,13 @@
 
 ## Use Case
 
-- Use Case (Strombedarf-Prognose, GitHub-Issue-Triage, Predictive Maintenance oder ein eigener):
+- Use Case (Strombedarf-Prognose, GitHub-Issue-Triage, Predictive Maintenance
+  oder ein eigener):
 - Wer nutzt die Vorhersage, wann und wofür?
 - Wie schnell muss die Vorhersage da sein (Sekunden, Minuten, einmal am Tag)?
 - Technische Zielmetrik (z.B. RMSE in Minuten):
-- Fachliche Zielmetrik (z.B. Anteil der Fahrten mit weniger als 3 Minuten Abweichung):
+- Fachliche Zielmetrik (z.B. Anteil der Fahrten mit weniger als 3 Minuten
+  Abweichung):
 
 ## Definition of Done für jeden Meilenstein
 

@@ -18,3 +18,18 @@ dependencies = [
 dev = [
     "jupytext>=1.19.7",
 ]
+# Pakete für ci/check.sh tests (taxi und team, wie in den Images), dazu pytest und Coverage
+test = [
+    "numpy",
+    "pandas==2.3.3",
+    "pyarrow==22.0.0",
+    "pyyaml==6.0.4",
+    "requests==2.34.2",
+    "scikit-learn==1.7.2",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+]
+
+[tool.uv]
+# just setup installiert alle Gruppen; die CI braucht nur test
+default-groups = ["dev", "test"]

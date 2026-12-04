@@ -1,4 +1,5 @@
 """Schritt 1 der Pipeline: Daten laden und bereinigen."""
+
 import hashlib
 import io
 import urllib.request
@@ -28,5 +29,13 @@ def bereinigen(df):
     df = df.copy()
     df["duration"] = (df.lpep_dropoff_datetime - df.lpep_pickup_datetime).dt.total_seconds() / 60
     df = df[(df.duration >= 1) & (df.duration <= 60)]
-    cols = ["PULocationID", "DOLocationID", "trip_distance", "passenger_count", "fare_amount", "total_amount", "duration"]
+    cols = [
+        "PULocationID",
+        "DOLocationID",
+        "trip_distance",
+        "passenger_count",
+        "fare_amount",
+        "total_amount",
+        "duration",
+    ]
     return df[cols].dropna()

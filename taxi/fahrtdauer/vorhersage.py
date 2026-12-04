@@ -2,6 +2,7 @@
 
 Aufruf: python -m fahrtdauer.vorhersage --modell models/taxi_pipeline_2024-01.pkl
 """
+
 import argparse
 import json
 import pickle

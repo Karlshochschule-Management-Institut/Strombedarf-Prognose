@@ -1,0 +1,11 @@
+# Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-11-30
+# Coverage für ci/check.sh tests: gemessen wird der Code neben tests/, nicht die Tests selbst.
+[run]
+omit =
+    */tests/*
+    */beispiel/*
+
+[report]
+skip_empty = true
+exclude_also =
+    if __name__ == .__main__.:
