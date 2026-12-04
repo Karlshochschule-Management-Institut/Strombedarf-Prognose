@@ -1,0 +1,5 @@
+PS> measure-command {docker run taxi:0.0.1}
+Minutes           : 0
+Seconds           : 40
+Milliseconds      : 622
+TotalSeconds      : 40.6229634
