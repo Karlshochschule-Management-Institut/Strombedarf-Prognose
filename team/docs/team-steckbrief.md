@@ -5,18 +5,18 @@
 ## Mitglieder
 
 | Name | Stärken | Python (1-5) | Git (1-5) | Docker (1-5) | Cloud (1-5) |
-| --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| ---- | ------- | ------------ | --------- | ------------ | ----------- |
+|      |         |              |           |              |             |
+|      |         |              |           |              |             |
+|      |         |              |           |              |             |
 
 ## Rollen (wechseln jede Woche)
 
-| Rolle | Aufgabe | Wer |
-| --- | --- | --- |
-| Tech Lead | Behält die Architektur im Blick, verteilt Aufgaben | |
-| Dokumentation | Hält README, Architekturbild und ADRs aktuell | |
-| Reviewer | Prüft jeden Pull Request vor dem Merge | |
+| Rolle         | Aufgabe                                            | Wer |
+| ------------- | -------------------------------------------------- | --- |
+| Tech Lead     | Behält die Architektur im Blick, verteilt Aufgaben |     |
+| Dokumentation | Hält README, Architekturbild und ADRs aktuell      |     |
+| Reviewer      | Prüft jeden Pull Request vor dem Merge             |     |
 
 ## Zusammenarbeit
 

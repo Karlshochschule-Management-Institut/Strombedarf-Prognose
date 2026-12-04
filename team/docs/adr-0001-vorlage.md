@@ -16,9 +16,9 @@ Wir entscheiden uns für ... , weil ...
 ## Betrachtete Alternativen
 
 | Option | Vorteile | Nachteile |
-| --- | --- | --- |
-| A: | | |
-| B: | | |
+| ------ | -------- | --------- |
+| A:     |          |           |
+| B:     |          |           |
 
 ## Konsequenzen
 

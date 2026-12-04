@@ -172,44 +172,24 @@ Eine Person pro Team lädt unter Aufgaben hoch: `DATENREGELN.md`, `.dvc/config`,
 
 ## Wenn es hakt
 
-| Meldung | Lösung |
-| --- | --- |
-| `Unable to locate credentials` | Die zwei Befehle mit `--local` fehlen, etwa |
-| | nach dem Klonen |
-| `Could not connect to the endpoint URL` | MinIO läuft nicht. In `lab10/minio`: |
-| | `docker compose up -d` |
-| `Failed to resolve 'host.docker.internal'` | Die Shell lief ohne |
-| oder | `--add-host=host.docker.internal:host-gateway`, |
-| `Could not connect to the endpoint URL`, | unter Linux kennt der Container den |
-| obwohl MinIO und MLflow laufen | Namen dann nicht. `exit`, dann mit |
-| | dem Befehl aus Schritt 3 neu starten |
-| `The specified bucket does not exist` | In `lab10/minio` noch einmal |
-| | `docker compose up -d`, das legt den |
-| | Bucket `dvc` an |
-| `s3 is supported, but requires 'dvc-s3' to be installed` | Altes Image ohne S3-Zugang. |
-| | `docker build -t team-dev:0.4 .` und |
-| | die Shell mit `team-dev:0.4` starten |
-| `name 'subprocess' is not defined` | Die Zeile `import subprocess` am Anfang |
-| | der Funktion fehlt |
-| `Max retries exceeded` beim | MLflow läuft nicht. Die Meldung |
-| Protokollieren | kommt erst nach ein paar Minuten, |
-| | vorher mit Strg+C abbrechen. In |
-| | `lab6/mlflow`: |
-| | `docker compose up -d` |
-| `unsupported URI 'sqlite:////work/mlflow.db'` | Die Shell lief ohne |
-| beim Protokollieren | `-e MLFLOW_TRACKING_URI=…`. `exit`, |
-| | dann mit dem Befehl aus Schritt 3 |
-| | neu starten |
-| `Missing cache files` bei `dvc pull` | `dvc push` im Ordner mit den Daten |
-| | vergessen |
-| `Unable to acquire lock` | Vor allem unter Windows möglich: |
-| | `dvc config --local core.hardlink_lock true` |
-| `Es gibt Änderungen ohne Commit`, | Auf dem Mac legt der Finder |
-| obwohl alles committet ist | `.DS_Store` an. |
-| | `echo .DS_Store >> .gitignore`, dann |
-| | `git add .gitignore` und |
-| | `git commit` |
-| `dvc status` meldet | Nach der Änderung an `pipeline.py` |
-| `changed deps: modified: pipeline.py` | fehlt `dvc repro`. Nachholen, dann |
-| | `git add .`, `git commit`, |
-| | `dvc push` |
+| Meldung                                                  | Lösung                                                                                                  |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `Unable to locate credentials`                           | Die zwei Befehle mit `--local` fehlen, etwa nach dem Klonen                                             |
+| `Could not connect to the endpoint URL`                  | MinIO läuft nicht. In `lab10/minio`: `docker compose up -d`                                             |
+| `Failed to resolve 'host.docker.internal'`               | Die Shell lief ohne                                                                                     |
+| oder                                                     | `--add-host=host.docker.internal:host-gateway`,                                                         |
+| `Could not connect to the endpoint URL`,                 | unter Linux kennt der Container den                                                                     |
+| obwohl MinIO und MLflow laufen                           | Namen dann nicht. `exit`, dann mit dem Befehl aus Schritt 3 neu starten                                 |
+| `The specified bucket does not exist`                    | In `lab10/minio` noch einmal `docker compose up -d`, das legt den Bucket `dvc` an                       |
+| `s3 is supported, but requires 'dvc-s3' to be installed` | Altes Image ohne S3-Zugang. `docker build -t team-dev:0.4 .` und die Shell mit `team-dev:0.4` starten   |
+| `name 'subprocess' is not defined`                       | Die Zeile `import subprocess` am Anfang der Funktion fehlt                                              |
+| `Max retries exceeded` beim                              | MLflow läuft nicht. Die Meldung                                                                         |
+| Protokollieren                                           | kommt erst nach ein paar Minuten, vorher mit Strg+C abbrechen. In `lab6/mlflow`: `docker compose up -d` |
+| `unsupported URI 'sqlite:////work/mlflow.db'`            | Die Shell lief ohne                                                                                     |
+| beim Protokollieren                                      | `-e MLFLOW_TRACKING_URI=…`. `exit`, dann mit dem Befehl aus Schritt 3 neu starten                       |
+| `Missing cache files` bei `dvc pull`                     | `dvc push` im Ordner mit den Daten vergessen                                                            |
+| `Unable to acquire lock`                                 | Vor allem unter Windows möglich: `dvc config --local core.hardlink_lock true`                           |
+| `Es gibt Änderungen ohne Commit`,                        | Auf dem Mac legt der Finder                                                                             |
+| obwohl alles committet ist                               | `.DS_Store` an. `echo .DS_Store >> .gitignore`, dann `git add .gitignore` und `git commit`              |
+| `dvc status` meldet                                      | Nach der Änderung an `pipeline.py`                                                                      |
+| `changed deps: modified: pipeline.py`                    | fehlt `dvc repro`. Nachholen, dann `git add .`, `git commit`, `dvc push`                                |
