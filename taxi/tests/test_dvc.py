@@ -94,3 +94,14 @@ def test_dvc_yaml_wie_die_vorlagen():
         pytest.skip("A2 noch offen: dvc.yaml fehlt")
     with open(dvc_yaml, encoding="utf-8") as f:
         assert yaml.safe_load(f) == _vorlagen()
+
+
+def test_nachholen_ist_die_pipeline_aus_den_vorlagen():
+    """vorlagen/dvc-nachholen.yaml (Tag 10, ohne Stand von Tag 9) ist die Pipeline aus A2 von Tag 9."""
+    with open(TAXI / "vorlagen" / "dvc-nachholen.yaml", encoding="utf-8") as f:
+        assert yaml.safe_load(f) == _vorlagen()
+
+
+def test_keine_zweite_dvc_yaml_in_den_vorlagen():
+    """DVC liest jede dvc.yaml im Projekt als Pipeline, auch in vorlagen/."""
+    assert not (TAXI / "vorlagen" / "dvc.yaml").exists()

@@ -1,93 +1,94 @@
-# Day 9 · Group task: DVC in the team project
+# Day 10 · Group task: one remote for the team
 
 13:00–14:30 · folder `team/` · [All tasks](../TASKS-EN.md) ·
 [Deutsch](GRUPPENAUFGABE-DE.md)
 
-One person shares the screen; after each step, someone else types. No plenary.
-The code for A4.2 is in [`vorlage/ANLEITUNG.md`](vorlage/ANLEITUNG.md),
+One person shares the screen; MinIO and MLflow run on their machine. No
+plenary. The code for A4.2 is in [`vorlage/ANLEITUNG.md`](vorlage/ANLEITUNG.md),
 section 2 (German).
 
-**Abweichung vom Kurs (deviation from the course):** `lab4/team` is `team/`
-here. The shell starts in the root folder with `-w /work/team`; instead of
-`git init` and `dvc init`, only `dvc init --subdir`.
+**Prerequisite:** the group task of day 9 is done (version 0.5.0, `dvc.yaml`
+with `vorbereiten` and `trainieren`). Open spots from day 9 are marked
+`# AUFGABE Tag 9 …` in the code; their guide is on branch `lab09`.
 
-## A4 · DVC in the team project
+**Differences from the course:** `lab4/team` is `team/`, the packages of the
+team image are in [`../dvc/Dockerfile`](../dvc/Dockerfile) (the list from
+[`vorlage/requirements.txt`](vorlage/requirements.txt) is already there, except
+`dvc[s3]`). The shell starts in the repo root with `-w /work/team`, the clone
+needs `cd /tmp/kollegin/team`. `--protokoll` checks the whole repo with
+`git status`, including `taxi/`.
+
+## A4 · One remote for the team
 
 | Time | Task | Where |
 | --- | --- | --- |
-| 13:00 | A4.1: image with Git and DVC, | [`../dvc/Dockerfile`](../dvc/Dockerfile) |
-| | `docker build -t team-dev:0.3 team` | |
-| | A4.2: `import yaml`, version `0.5.0`, | [`pipeline.py`](pipeline.py) |
-| | `ROH`, `TEILE`, `holen()`, | |
-| | `stufe_vorbereiten()`, | |
-| | `stufe_trainieren()`, options `--holen` | |
-| | and `--stufe`, `trainieren` reads | |
-| | `EINSTELLUNGEN` | |
-| 13:30 | A4.3: set up DVC, version the raw | [`../.gitignore`](../.gitignore) |
-| | data (commands below) | |
-| 13:50 | A4.4: adapt `dvc.yaml` and | [`dvc.yaml`](dvc.yaml), |
-| | `params.yaml`, `dvc repro`, | [`vorlage/params.yaml`](vorlage/params.yaml) |
-| | commit; then enter the setting | |
-| | of your version 2 from day 8, | |
-| | `dvc params diff`, `dvc repro`, | |
-| | `dvc metrics diff` | |
-| 14:30 | The person who shared posts `dvc.yaml` and `params.yaml` in the | |
-| | team chat (for A6) | |
+| 13:00 | A4.1: `dvc[s3]` into the team | [`../dvc/Dockerfile`](../dvc/Dockerfile) |
+| | image, | |
+| | `docker build -t team-dev:0.4 -f dvc/Dockerfile team` | |
+| 13:00 | A4.2: function `protokoll`, option | [`pipeline.py`](pipeline.py) |
+| | `--protokoll`, version `0.6.0` | |
+| 13:20 | A4.3: add remote `s3://dvc/team`, `dvc repro`, | commands only |
+| | commit, `dvc push` (commands below) | |
+| 13:40 | A4.4: clone into `/tmp/kollegin`, first `dvc pull` | commands only |
+| | fails, credentials with `--local`, `dvc pull` | |
+| 13:55 | A4.5: | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
+| | `python pipeline.py --protokoll`, | |
+| | then fill in `DATENREGELN.md` | |
+| | together | |
 
-Shell in the container (`just team-shell`):
+Shell in the container, your initials instead of `kuerzel` (`AUTOR=kuerzel just
+team-shell team-dev:0.4`):
 
 ```bash
-docker run -it --rm --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.3 bash
+docker run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.4
 ```
 
-A4.3 in the shell. **First `dvc add`, then `git add`**, otherwise the raw data
-ends up in Git:
+Rootless Podman: `--userns=keep-id` after `podman run`, the image runs as user
+`kurs`.
+
+A4.3 and A4.4 in the shell:
 
 ```bash
-dvc init --subdir
-python pipeline.py --holen
-dvc add daten/roh.parquet
+dvc remote add -d minio s3://dvc/team
+dvc remote modify minio endpointurl http://host.docker.internal:9000
+dvc remote modify --local minio access_key_id kurs
+dvc remote modify --local minio secret_access_key kurs-minio-2026
+dvc repro
 git add .
-git commit -m "Team: Start mit DVC"
+git commit -m "Team: Remote MinIO und protokoll"
+dvc push
+git clone /work /tmp/kollegin
+cd /tmp/kollegin/team
+dvc pull
+dvc remote modify --local minio access_key_id kurs
+dvc remote modify --local minio secret_access_key kurs-minio-2026
+dvc pull
+dvc status
+cd /work/team
 ```
-
-Rootless Podman: the image works as user `kurs`; without `--userns=keep-id` it
-may not write into the folder.
 
 ## Submission
 
-One person per team by 23:59, in their self-study assignment (own field).
+One person per team by 23:59, under *Aufgaben*.
 
-- [ ] `team/dvc.yaml`, `team/params.yaml`, `team/dvc.lock`
+- [ ] `team/DATENREGELN.md` (from `vorlage/DATENREGELN.md`)
+- [ ] `team/.dvc/config`
 - [ ] `team/pipeline.py`
-- [ ] Screenshot with `dvc dag` and `dvc metrics diff`, taken **before**
-      deciding whether the setting stays
-- [ ] AI use (whether and what for), one sentence
+- [ ] Screenshot of the run in MLflow with the tags
+- [ ] AI use (whether and what for)
 
-Check before:
+Check first:
 
-- [ ] The raw data is not in Git, only its `.dvc` file
-- [ ] `__version__` is `0.5.0`
-- [ ] `trainieren` reads the settings from `EINSTELLUNGEN`, no fixed numbers
-- [ ] After the change in `params.yaml`, only `trainieren` ran
-- [ ] `dvc.yaml` and `params.yaml` are in the team chat
+- [ ] `__version__` is `0.6.0`
+- [ ] `.dvc/config.local` is **not** included, `DATENREGELN.md` contains no
+      password, only `<passwort>`
+- [ ] `dvc push` reported `3 files pushed`, the clone fetched three files
+- [ ] The run carries `git_commit`, `daten_md5`, `zweck` = `dvc` and `autor`
+- [ ] `DATENREGELN.md` names at least three typical mistakes with consequence
+      and remedy, and says how you restore an old run
 
-## Troubleshooting
-
-| Message | Fix |
-| --- | --- |
-| `you are not inside of a DVC repository` | `dvc init --subdir` is missing, or |
-| | the shell does not run in |
-| | `/work/team` |
-| `name 'yaml' is not defined` | `import yaml` is missing at the top |
-| `dvc: command not found` | Old image or not in the container: |
-| | `docker build -t team-dev:0.3 team` |
-| `output 'daten/roh.parquet' is already tracked by SCM` | `git rm -r --cached daten/roh.parquet`, |
-| | commit, then `dvc add` |
-| Both stages rerun although only | `pipeline.py` changed too and is |
-| `params.yaml` changed | under `deps` in both stages. As |
-| | intended |
-| `Unable to acquire lock` | `dvc config --local core.hardlink_lock true` |
+More messages and fixes: [`vorlage/ANLEITUNG.md`](vorlage/ANLEITUNG.md),
+section *Wenn es hakt*.
 
 ---
 

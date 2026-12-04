@@ -23,11 +23,11 @@ import sklearn
 from mlflow import MlflowClient
 from mlflow.exceptions import MlflowException
 
-# AUFGABE A4.2: hier import yaml ergänzen
+# AUFGABE Tag 9 A4.2: hier import yaml ergänzen
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
 
-__version__ = "0.4.0"  # AUFGABE A4.2: auf "0.5.0" setzen
+__version__ = "0.4.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE A4.2: danach auf "0.6.0"
 EXPERIMENT = "team-strombedarf"
 TEAM = "strombedarf"  # Konvention: Pflicht-Tag team
 # NEU an Tag 7: Raster für die Hyperparameter-Suche, jede Kombination wird ein Kindlauf
@@ -149,7 +149,7 @@ def vorbereiten(daten):
 
 def trainieren(teile, **parameter):
     """Trainiert ein Modell. parameter überschreibt einzelne Einstellungen, etwa bei der Suche."""
-    # AUFGABE A4.2: Damit die Werte aus params.yaml ankommen, learning_rate und max_iter aus EINSTELLUNGEN lesen,
+    # AUFGABE Tag 9 A4.2: Damit die Werte aus params.yaml ankommen, learning_rate und max_iter aus EINSTELLUNGEN lesen,
     # z. B. HistGradientBoostingRegressor(learning_rate=EINSTELLUNGEN["learning_rate"], max_iter=..., random_state=...).
     # Hinweis: Ohne DVC-Stufe stehen die beiden Werte nicht in EINSTELLUNGEN, sie brauchen dort dann einen Standardwert.
     modell = HistGradientBoostingRegressor(random_state=EINSTELLUNGEN["seed"])
@@ -193,10 +193,13 @@ def speichern(modell, metadaten, ziel="models"):
         json.dump(metadaten, f, indent=2, ensure_ascii=False)
 
 
-# AUFGABE A4.2: vor main() die Konstanten ROH und TEILE und die drei Funktionen
-# holen(), stufe_vorbereiten() und stufe_trainieren() einfügen. Code: vorlage/ANLEITUNG.md, Abschnitt 2.
+# AUFGABE Tag 9 A4.2: vor main() die Konstanten ROH und TEILE und die drei Funktionen
+# holen(), stufe_vorbereiten() und stufe_trainieren() einfügen. Code: Branch lab09, team/vorlage/ANLEITUNG.md, Abschnitt 2.
 # holen() legt die Rohdaten in daten/roh.parquet ab, stufe_vorbereiten() schreibt daten/teile.pkl,
 # stufe_trainieren() liest params.yaml und schreibt models/dvc-modell.pkl und metriken.json.
+
+# AUFGABE A4.2: vor main() die Funktion protokoll(autor) einfügen (Code: vorlage/ANLEITUNG.md, Abschnitt 2).
+# Sie hält den committeten und gepushten Stand als Lauf in MLflow fest (Tags git_commit, daten_md5).
 
 
 def main():
@@ -207,14 +210,16 @@ def main():
         "--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet"
     )
     parser.add_argument("--datastore", action="store_true", default=DEFAULT_DATA_PATH, help="Data Storage Location")
-    # AUFGABE A4.2: hier die Optionen --holen und --stufe {vorbereiten,trainieren} ergänzen (vorlage/ANLEITUNG.md)
+    # AUFGABE Tag 9 A4.2: hier die Optionen --holen und --stufe {vorbereiten,trainieren} ergänzen (Branch lab09: team/vorlage/ANLEITUNG.md)
+    # AUFGABE A4.2: hier die Option --protokoll ergänzen (action="store_true")
     args = parser.parse_args()
+    # AUFGABE A4.2: hier bei --protokoll protokoll(args.autor) aufrufen und return
     global datastore
     if not args.datastore:
         datastore = DEFAULT_DATA_PATH
     else:
         datastore = args.datastore
-    # AUFGABE A4.2: hier je nach --holen bzw. --stufe holen(), stufe_vorbereiten() oder stufe_trainieren() aufrufen und return
+    # AUFGABE Tag 9 A4.2: hier je nach --holen bzw. --stufe holen(), stufe_vorbereiten() oder stufe_trainieren() aufrufen und return
     if args.freigabe:
         freigabe()
         return
