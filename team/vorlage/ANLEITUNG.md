@@ -1,8 +1,8 @@
 > **Hinweis zum gemeinsamen Repo:** `lab4/team` ist hier der Ordner `team/`,
 > `lab9/team` bzw. `lab9/team/vorlage` ist `team/vorlage/`. `docker`-Befehle im
-> Wurzelordner `mlops-kurs` starten (`-w /work/team`), statt `git init` +
+> Wurzelordner des Repos starten (`-w /work/team`), statt `git init` +
 > `dvc init` nur `dvc init --subdir`. Details:
-> `aufgaben/2026-12-03_tag09_dvc-i/02_gruppenarbeit_team-dvc.md`.
+> [`team/GRUPPENAUFGABE-DE.md`](../GRUPPENAUFGABE-DE.md).
 
 # Team-Pipeline: Daten versionieren mit DVC (Gruppenarbeit Tag 9)
 
