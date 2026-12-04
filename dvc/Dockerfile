@@ -22,7 +22,7 @@ pyarrow==22.0.0
 scikit-learn==1.7.2
 matplotlib==3.10.7
 requests==2.34.2
-dvc==3.67.1
+dvc[s3]==3.67.1
 mlflow-skinny==3.18.0
 EOT
 RUN --mount=type=cache,target=/root/.cache/pip \
