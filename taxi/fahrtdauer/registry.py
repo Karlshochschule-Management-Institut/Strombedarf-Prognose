@@ -1,4 +1,5 @@
 """Hilfen für die Model Registry: der Name des Modells und die Beschreibung neuer Versionen."""
+
 from mlflow import MlflowClient
 
 # So heißt das Modell in der Registry. Alle Versionen der Taxi-App stehen unter diesem Namen.
@@ -12,9 +13,10 @@ def als_challenger(version, metadaten):
     monat = metadaten["daten"]["monat"]
     # Die Beschreibung steht in der Oberfläche über der Version
     client.update_model_version(
-        NAME, version,
+        NAME,
+        version,
         description=f"Daten {monat}, {e['n_estimators']} Bäume, Tiefe {e['max_depth']}. "
-                    f"RMSE auf dem eigenen Test: {metadaten['rmse_minuten']} Minuten.",
+        f"RMSE auf dem eigenen Test: {metadaten['rmse_minuten']} Minuten.",
     )
     # Tags an der Version: Datenmonat und Code-Version
     client.set_model_version_tag(NAME, version, "monat", monat)

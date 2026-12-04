@@ -4,6 +4,7 @@ Aufruf: python -m fahrtdauer.stufe_trainieren (startet normalerweise dvc repro)
 Liest:     daten/vorbereitet/fahrten.parquet und den Abschnitt trainieren in params.yaml
 Schreibt:  models/modell.pkl und metriken.json
 """
+
 import json
 import os
 import pickle

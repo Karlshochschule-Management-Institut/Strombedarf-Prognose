@@ -2,7 +2,8 @@
 
 Stand: ... | Beschlossen von: ...
 
-Diese Regeln gelten für jeden Lauf, den jemand aus unserem Team nach MLflow schreibt.
+Diese Regeln gelten für jeden Lauf, den jemand aus unserem Team nach MLflow
+schreibt.
 
 ## Experimente
 
@@ -17,14 +18,16 @@ Diese Regeln gelten für jeden Lauf, den jemand aus unserem Team nach MLflow sch
 | --- | --- | --- |
 | Aufbau des Laufnamens | | `2026-12-01 suche` |
 | Name der Kindläufe bei einer Suche | | `learning_rate=0.1, max_iter=300` |
-| Welche Pflicht-Tags tragen Kindläufe? | | `team` und `zweck`, der Rest steht im Elternlauf |
+| Welche Pflicht-Tags tragen | | `team` und `zweck`, der Rest steht |
+| Kindläufe? | | im Elternlauf |
 
 ## Pflicht-Tags
 
 | Tag | Bedeutung | Beispiel |
 | --- | --- | --- |
 | `team` | | `strombedarf` |
-| `autor` | Kürzel der Person, die den Lauf startet. Im Container steht in `mlflow.user` sonst nur `root` oder `kurs` | |
+| `autor` | Kürzel der Person, die den Lauf startet. Im Container steht in | |
+| | `mlflow.user` sonst nur `root` oder `kurs` | |
 | `zweck` | | `einzellauf`, `suche`, `test` |
 | `code` | Version aus `__version__` | `0.3.0` |
 | `daten_sha256` | Prüfsumme der Daten | |
@@ -36,7 +39,9 @@ Diese Regeln gelten für jeden Lauf, den jemand aus unserem Team nach MLflow sch
 | --- | --- | --- |
 | Einheit im Namen | | `modell_rmse_mwh` |
 | Vorsilbe für Validierung | | `val_modell_mape` |
-| Woran wir den besten Lauf erkennen | | kleinster `val_modell_mape`, der Test nur für die gewählte Kombination |
+| Woran wir den besten Lauf erkennen | | kleinster `val_modell_mape`, der |
+| | | Test nur für die gewählte |
+| | | Kombination |
 
 ## Autologging
 
