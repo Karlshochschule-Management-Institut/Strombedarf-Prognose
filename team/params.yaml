@@ -1,0 +1,20 @@
+seed: 42
+daten_von: 2024-11-04
+daten_bis: 2026-11-02
+test_wochen: 8
+staedte:
+    - Hamburg:
+          - 53.55
+          - 9.99
+    - Berlin:
+          - 52.52
+          - 13.40
+    - Köln:
+          - 50.94
+          - 6.96
+    - Frankfurt:
+          - 50.11
+          - 8.68
+    - München:
+          - 48.14
+          - 11.58
