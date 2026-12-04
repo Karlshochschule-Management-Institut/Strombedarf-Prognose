@@ -1,11 +1,27 @@
+# Cache
 __pycache__
+
+# Lint
 .DS_Store
+*.tmp
+
+# Binary Paths
 models/
-lab04/team/notebooks
 .ipynb_checkpoints/
-# AUFGABE Tag 9 A4.3: Einträge aus gitignore.txt der Team-Vorlage (Daten und Modelle der DVC-Pipeline nicht in Git)
 notebooks/daten/
+
+
+# Environment
 .venv/
 .coverage
 .dvc/config
-# AUFGABE Tag 12 A4.2: Zeile .env ergänzen, gilt für taxi/ und team/ (die Zugangsdaten kommen nie in Git)
+.env
+
+# Secrets
+*secret
+*.secret
+*secret*
+*secrets
+*.secrets
+*secrets*
+>>>>>>> 2c9623f (ignore secrets)
