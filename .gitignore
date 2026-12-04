@@ -7,4 +7,4 @@ lab04/team/notebooks
 notebooks/daten/
 .venv/
 .coverage
-*.dvc/config
+.dvc/config
