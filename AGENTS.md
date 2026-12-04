@@ -29,6 +29,7 @@ ruff.toml               formatter and linter config
 ci/check.sh             all checks, shared by GitHub Actions and `just check`
 .github/workflows/      GitHub Actions -> ci/check.sh
 tools/md_zeilen.py      Markdown line length: wraps to 80, checks max. 120
+tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage in tools/README.md
 mlflow/, minio/         local services (docker compose)
 dvc/                    tool image and helper scripts for DVC shells
 taxi/                   individual project; MITMACHTUTORIUM-*.md, SELBSTLERNAUFGABE-*.md, tests/
@@ -113,6 +114,10 @@ just check              # everything CI runs: format, markdown, lint, parity, te
 just fmt                # ruff format + wrap Markdown
 bash ci/check.sh tests  # pytest + coverage in taxi/ and team/ (min. 80 %)
 ```
+
+Without local uv/just, use the check image (see `tools/README.md`):
+`docker build -t shango-tools:1 -f tools/Dockerfile tools`, then
+`docker run --rm -v .:/repo -v shango-cache:/cache shango-tools:1`.
 
 Every check is on by default and can be switched off with a repository
 variable `KHMI_CHECK_<NAME>=false` (all: `KHMI_CHECKS=false`).

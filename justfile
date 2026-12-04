@@ -57,3 +57,11 @@ team-build tag="team-dev:0.3":
 # Shell im Team-Image, Arbeitsordner team / shell in the team image
 team-shell tag="team-dev:0.3":
     {{container}} run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI={{mlflow_uri}} -e AUTOR={{autor}} --mount "type=bind,src=.,target=/work" -w /work/team {{tag}} bash
+
+# Prüf-Image bauen (tools/Dockerfile) / build the check image
+tools-build:
+    {{container}} build -t shango-tools:1 -f tools/Dockerfile tools
+
+# Alle Prüfungen im Prüf-Image / run all checks in the check image
+tools-check:
+    {{container}} run --rm -v .:/repo -v shango-cache:/cache shango-tools:1
