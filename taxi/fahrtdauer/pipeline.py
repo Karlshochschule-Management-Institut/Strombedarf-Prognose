@@ -54,7 +54,7 @@ def main():
     args = parser.parse_args()
 
     # Spätere Einträge überschreiben frühere (Dict-Merge mit |)
-    einstellungen = dict(settings | {"n_estimators": args.baeume, "max_depth": args.tiefe})
+    einstellungen = dict(settings["trainieren"]) | {"n_estimators": args.baeume, "max_depth": args.tiefe}
 
     # alle Läufe landen im Experiment taxi-fahrtdauer
     mlflow.set_experiment("taxi-fahrtdauer")
