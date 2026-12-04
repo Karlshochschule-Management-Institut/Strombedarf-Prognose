@@ -1,4 +1,4 @@
-# AUFGABE Tag 9 (Gruppenarbeit 13:00): nach team/ kopieren. 13:50: an euer Projekt anpassen (Pfad der Rohdaten), dann dvc repro
+# AUFGABE A4.4: an euer Projekt anpassen (Pfad der Rohdaten), dann dvc repro
 # Vorlage für die DVC-Pipeline Ihres Teams. Nach lab4/team kopieren.
 # Wartung: statt daten/roh.parquet steht hier daten/CMAPSSData.zip
 stages:

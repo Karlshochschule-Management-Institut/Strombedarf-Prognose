@@ -1,6 +1,7 @@
 # Freigabekriterien Team ...
 
-Diese Datei liegt neben `pipeline.py`. Wir legen die Kriterien fest, bevor wir die Zahlen sehen.
+Diese Datei liegt neben `pipeline.py`. Wir legen die Kriterien fest, bevor wir
+die Zahlen sehen.
 
 ## Modell in der Registry
 
@@ -13,12 +14,17 @@ Diese Datei liegt neben `pipeline.py`. Wir legen die Kriterien fest, bevor wir d
 
 | Nr. | Kriterium | Grenze | Wie geprüft |
 | --- | --- | --- | --- |
-| 1 | Besser als der champion, auf denselben Testdaten | mindestens ... % | Kennzahlen beider Versionen in MLflow vergleichen |
-| 2 | Besser als die einfache Prognose | ... | Kennzahl der einfachen Prognose im selben Lauf |
-| 3 | Herkunft dokumentiert: Tags `code` und `daten_sha256` an der Version | vorhanden | Blick in die Registry |
+| 1 | Besser als der champion, | mindestens ... % | Kennzahlen beider |
+| | auf denselben Testdaten | | Versionen in MLflow |
+| | | | vergleichen |
+| 2 | Besser als die einfache | ... | Kennzahl der einfachen Prognose |
+| | Prognose | | im selben Lauf |
+| 3 | Herkunft dokumentiert: Tags `code` | vorhanden | Blick in die Registry |
+| | und `daten_sha256` an der Version | | |
 | 4 | ... | ... | ... |
 
-Ideen für weitere Kriterien: Modellgröße, Dauer einer Vorhersage, keine Klasse deutlich schlechter als beim champion, Daten nicht älter als ...
+Ideen für weitere Kriterien: Modellgröße, Dauer einer Vorhersage, keine Klasse
+deutlich schlechter als beim champion, Daten nicht älter als ...
 
 ## Wer entscheidet
 
@@ -29,7 +35,8 @@ Ideen für weitere Kriterien: Modellgröße, Dauer einer Vorhersage, keine Klass
 ## Rollback
 
 - Wann: ...
-- Wie: Alias `champion` zurück auf die vorige Version. Die vorige Version ist: ...
+- Wie: Alias `champion` zurück auf die vorige Version. Die vorige Version ist:
+  ...
 
 ## Protokoll
 

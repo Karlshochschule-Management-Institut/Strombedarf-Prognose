@@ -8,6 +8,7 @@ Die Daten werden in drei Teile geteilt:
   Test (20 %)        fassen wir erst ganz am Ende an, für die beste Kombination
 Der Testteil ist derselbe wie in pipeline.py. So ist das Ergebnis mit den Einzelläufen vergleichbar.
 """
+
 import argparse
 import itertools
 import os
@@ -38,7 +39,9 @@ def main():
     y = df["duration"].values
     # derselbe Testteil wie in pipeline.py, der Rest wird noch einmal geteilt
     X_rest, X_test, y_rest, y_test = aufteilen(X, y, EINSTELLUNGEN)
-    X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=EINSTELLUNGEN["seed"])
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_rest, y_rest, test_size=0.25, random_state=EINSTELLUNGEN["seed"]
+    )
 
     mlflow.set_experiment("taxi-fahrtdauer")
     mlflow.sklearn.autolog(log_models=False)

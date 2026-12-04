@@ -4,6 +4,7 @@ Aufruf: python -m fahrtdauer.stufe_vorbereiten (startet normalerweise dvc repro)
 Liest:     daten/roh/fahrten.parquet
 Schreibt:  daten/vorbereitet/fahrten.parquet
 """
+
 import os
 
 import pandas as pd

@@ -1,4 +1,4 @@
-# AUFGABE Tag 9 (Gruppenarbeit 13:00): diese Datei nach team/ kopieren (alte ersetzen), dann im Wurzelordner: docker build -t team-dev:0.3 team
+# AUFGABE A4.1: diese Datei nach team/ kopieren (alte ersetzen), dann im Wurzelordner: docker build -t team-dev:0.3 team
 FROM python:3.14-slim
 # Ab Tag 6: leise Git-Warnungen von MLflow, keine Nutzungsdaten an MLflow, Ausgaben sofort zeigen
 # NEU an Tag 9: auch keine Nutzungsdaten an DVC

@@ -1,4 +1,4 @@
-# AUFGABE Mitmachen 3 (Tag 9): max_depth von 20 auf 15 ändern, dann dvc status, dvc params diff,
+# AUFGABE A3: max_depth von 20 auf 15 ändern, dann dvc status, dvc params diff,
 # dvc repro, dvc metrics diff. Danach zurück mit git checkout params.yaml und dvc repro.
 # Einstellungen der DVC-Pipeline. Ändert sich hier etwas, läuft bei dvc repro nur die Stufe neu, die es braucht.
 trainieren:

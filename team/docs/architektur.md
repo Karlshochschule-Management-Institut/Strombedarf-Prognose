@@ -4,8 +4,10 @@ Stand: [Datum], Version 0.1 (wird jede Woche aktualisiert)
 
 ## Überblick
 
-Die vier Schichten von Tag 3: Daten, Training, Serving, Monitoring. Passen Sie das Diagramm an Ihren Use Case an. Es rendert in GitHub, GitLab und VS Code
-(Erweiterung "Markdown Preview Mermaid Support"). Alternativ zeichnen Sie in draw.io oder Excalidraw
+Die vier Schichten von Tag 3: Daten, Training, Serving, Monitoring. Passen Sie
+das Diagramm an Ihren Use Case an. Es rendert in GitHub, GitLab und VS Code
+(Erweiterung "Markdown Preview Mermaid Support"). Alternativ zeichnen Sie in
+draw.io oder Excalidraw
 und legen das Bild hier ab.
 
 ```mermaid

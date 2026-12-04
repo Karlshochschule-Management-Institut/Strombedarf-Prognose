@@ -1,0 +1,131 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, Codex, Copilot, Cursor, …) and
+human maintainers working on this repository. Read this file before changing
+anything.
+
+## What this repo is
+
+The working repository of team Shango in the KHMI course T2 *KI-Infrastruktur
+& MLOps*. It holds two projects side by side:
+
+- `taxi/` – the individual project of the course (taxi trip duration,
+  package `fahrtdauer`), the same for every participant.
+- `team/` – the group project Strombedarf (hourly grid load in Germany,
+  `pipeline.py`).
+
+Both share one Git repository; DVC runs per project (`dvc init --subdir`).
+Course dates, fees, certificates and exam rules are KHMI's; point people there.
+
+## Layout
+
+```
+README.md               entry point (team-maintained)
+AGENTS.md, CLAUDE.md    agent instructions (CLAUDE.md only imports this file)
+TASKS-DE.md, -EN.md     all tasks of the current course day, with links into the code
+justfile                short commands (just setup, just check, …), via uv
+pyproject.toml, uv.lock Python 3.14 project; groups dev and test
+ruff.toml               formatter and linter config
+ci/check.sh             all checks, shared by GitHub Actions and `just check`
+.github/workflows/      GitHub Actions -> ci/check.sh
+tools/md_zeilen.py      Markdown line length: wraps to 80, checks max. 120
+tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage in tools/README.md
+mlflow/, minio/         local services (docker compose)
+dvc/                    tool image and helper scripts for DVC shells
+taxi/                   individual project; MITMACHTUTORIUM-*.md, SELBSTLERNAUFGABE-*.md, tests/
+team/                   group project; GRUPPENAUFGABE-*.md, docs/, vorlage/, tests/
+```
+
+**Do not add folders named after a day or lab** (no `lab10/`, no
+`aufgaben/2026-12-04_…`). The day is in the branch name; the files keep their
+place in `taxi/` and `team/`.
+
+## Branch model
+
+| Branch | Content |
+| --- | --- |
+| `main` | the team's state; mirrors `upstream/main` until the team decides |
+| | otherwise |
+| `tooling` | checks, CI, justfile, tests, agent instructions; merged into |
+| | every `labNN` |
+| `labNN` | course day NN (`lab09`, `lab10`, …): material and tasks of that |
+| | day; |
+| | starts from `lab<NN-1>` (`lab09` from `main` + `tooling`) |
+
+Remotes: `origin` = `git@github.com:llm-error-contact/mlops-shango.git`
+(push target, key `~/.ssh/khmi-tutorium` via `core.sshCommand`), `upstream` =
+the Karlshochschule repository, **read only** (push URL disabled). Never push
+to `upstream`. Push only after the maintainer says so.
+
+Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
+`Co-Authored-By:` trailer. Commit messages short, imperative, may be bilingual
+(`Tag 10: Aufgaben – DVC II / tasks`).
+
+## Tasks (important)
+
+- **Tasks live in the code** as comments `# AUFGABE Ax.y: …` (YAML too), placed
+  where the change happens. Leave a runnable skeleton.
+- **Day-part files** list the steps, link to the `AUFGABE` places and are at
+  the same time the submission checklist (`- [ ]`); there are no separate
+  submission templates:
+  - `taxi/MITMACHTUTORIUM-DE.md` / `-EN.md` – morning, hands-on tutorial
+  - `team/GRUPPENAUFGABE-DE.md` / `-EN.md` – midday, group task
+  - `taxi/SELBSTLERNAUFGABE-DE.md` / `-EN.md` – afternoon, self-study task
+- **`TASKS-DE.md` / `TASKS-EN.md`** at the root: all tasks of the day in three
+  sections (Selbstlernaufgabe, Gruppenaufgabe, Mitmachtutorium) with links to
+  the code.
+- Each `labNN` branch replaces these files with the content of day NN.
+- **Do not solve tasks.** Add only what the course material gives. Keep course
+  material as close to the original as possible; where the shared repo needs
+  something else, say so in the Markdown as *Abweichung vom Kurs* instead of
+  changing course code.
+
+## Languages
+
+- Code, comments, identifiers, output messages and `# AUFGABE` markers:
+  **German only**.
+- DE/EN pairs (`name-DE.md` + `name-EN.md`, same content): `TASKS-*` and the
+  three day-part files. English texts quote German code names verbatim and use
+  a decimal point; German texts use a decimal comma.
+- Everything else stays in the language the team wrote it in.
+  `bash ci/check.sh parity` checks the pairs.
+
+## Content conventions
+
+- Markdown lines: 80 characters, at most 120 (code blocks exempt).
+  `just fmt` wraps. A table cell that needs a second line gets a continuation
+  row with all other cells empty; no `<br>`.
+- Numbers in task texts (RMSE, file counts) come from actually running the
+  steps (Docker or Podman; with SELinux add `,relabel=private` to bind mounts).
+- GDPR: no personal, customer or employer data. Team members appear only by
+  their pseudonyms. Credentials only in `.dvc/config.local` or `.env`, never in
+  Git; the MinIO login `kurs` / `kurs-minio-2026` is a fixed course value.
+- Authorship: files written by an AI carry a line
+  `Authored by <model name> (<model id>) · <vendor> · <YYYY-MM-DD>` in the
+  file's comment syntax (Markdown: `<sub>✦ …</sub>` footer after `---`). Do not
+  stamp files the team or the course wrote.
+- YAML files use `.yaml` and start with `---` where the tool allows it.
+
+## Checks
+
+```bash
+just setup              # uv: .venv with Python 3.14, groups dev and test
+just check              # everything CI runs: format, markdown, lint, parity, tests
+just fmt                # ruff format + wrap Markdown
+bash ci/check.sh tests  # pytest + coverage in taxi/ and team/ (min. 80 %)
+```
+
+Without local uv/just, use the check image (see `tools/README.md`):
+`docker build -t shango-tools:1 -f tools/Dockerfile tools`, then
+`docker run --rm -v .:/repo -v shango-cache:/cache shango-tools:1`.
+
+Every check is on by default and can be switched off with a repository
+variable `KHMI_CHECK_<NAME>=false` (all: `KHMI_CHECKS=false`).
+
+Tests run offline: downloads, MLflow, Git and DVC are replaced by fakes in
+`conftest.py`. They must pass with the day's tasks open **and** after they are
+solved: skip a check that needs a solved task.
+
+---
+
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
