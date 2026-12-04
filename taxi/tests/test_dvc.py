@@ -1,5 +1,5 @@
-# Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-03
-"""Tests für die DVC-Stufen (Tag 9): holen, stufe_vorbereiten, stufe_trainieren, Vorlagen.
+# Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-03, updated 2026-12-04
+"""Tests für die DVC-Stufen (ab Tag 9): holen, stufe_vorbereiten, stufe_trainieren, dvc.yaml.
 
 Laufen ohne Internet und ohne DVC: Die Stufen sind normale Python-Module, die Tests
 rufen sie in einem leeren Ordner auf, so wie dvc repro es tut.
@@ -68,40 +68,16 @@ def test_params_yaml_hat_alle_einstellungen():
     assert einstellungen == {"test_size": 0.2, "seed": 42, "n_estimators": 30, "max_depth": 20}
 
 
-def _vorlagen():
-    text = "".join(
-        (TAXI / "vorlagen" / name).read_text(encoding="utf-8") for name in ["1-vorbereiten.yaml", "2-trainieren.yaml"]
-    )
-    return yaml.safe_load(text)
-
-
-def test_vorlagen_ergeben_zwei_stufen_in_reihenfolge():
-    stufen = _vorlagen()["stages"]
+def test_dvc_yaml_zwei_stufen_in_reihenfolge():
+    with open(TAXI / "dvc.yaml", encoding="utf-8") as f:
+        stufen = yaml.safe_load(f)["stages"]
     assert list(stufen) == ["vorbereiten", "trainieren"]
     assert stufen["vorbereiten"]["outs"][0] in stufen["trainieren"]["deps"]  # trainieren nach vorbereiten
     assert stufen["trainieren"]["params"] == ["trainieren"]
+    assert stufen["trainieren"]["outs"] == ["models/modell.pkl"]  # protokoll.py liest dieses out aus dvc.lock
     for stufe in stufen.values():
         modul = stufe["cmd"].removeprefix("python -m ").replace(".", "/") + ".py"
         assert (TAXI / modul).exists()
         assert modul in stufe["deps"]  # Code geändert: Stufe läuft neu
         code = [d for d in stufe["deps"] if d.startswith("fahrtdauer/")]
         assert all((TAXI / d).exists() for d in code)
-
-
-def test_dvc_yaml_wie_die_vorlagen():
-    dvc_yaml = TAXI / "dvc.yaml"
-    if not dvc_yaml.exists():
-        pytest.skip("A2 noch offen: dvc.yaml fehlt")
-    with open(dvc_yaml, encoding="utf-8") as f:
-        assert yaml.safe_load(f) == _vorlagen()
-
-
-def test_nachholen_ist_die_pipeline_aus_den_vorlagen():
-    """vorlagen/dvc-nachholen.yaml (Tag 10, ohne Stand von Tag 9) ist die Pipeline aus A2 von Tag 9."""
-    with open(TAXI / "vorlagen" / "dvc-nachholen.yaml", encoding="utf-8") as f:
-        assert yaml.safe_load(f) == _vorlagen()
-
-
-def test_keine_zweite_dvc_yaml_in_den_vorlagen():
-    """DVC liest jede dvc.yaml im Projekt als Pipeline, auch in vorlagen/."""
-    assert not (TAXI / "vorlagen" / "dvc.yaml").exists()

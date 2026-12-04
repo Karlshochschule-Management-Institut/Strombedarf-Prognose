@@ -1,6 +1,16 @@
 FROM python:3.14-slim
 # Ab Tag 6: leise Git-Warnungen von MLflow, keine Nutzungsdaten an MLflow, Ausgaben sofort zeigen
-ENV GIT_PYTHON_REFRESH=quiet MLFLOW_DISABLE_TELEMETRY=true PYTHONUNBUFFERED=1
+# NEU an Tag 9: auch keine Nutzungsdaten an DVC
+ENV GIT_PYTHON_REFRESH=quiet MLFLOW_DISABLE_TELEMETRY=true DVC_NO_ANALYTICS=1 PYTHONUNBUFFERED=1
+# Ausgaben direkt ins Terminal, ohne Blättern
+ENV DVC_PAGER=cat GIT_PAGER=cat
+
+# NEU an Tag 9: Git für DVC, mit neutralem Namen für die Commits im Container
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+RUN git config --system user.name "MLOps-Kurs" \
+ && git config --system user.email "kurs@example.invalid" \
+ && git config --system init.defaultBranch main \
+ && git config --system --add safe.directory "*"
 
 # Pakete installieren (als root)
 COPY requirements.txt /tmp/requirements.txt

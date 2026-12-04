@@ -1,0 +1,24 @@
+# Die DVC-Pipeline. Jede Stufe: Befehl (cmd), was sie braucht (deps), was sie erzeugt (outs).
+stages:
+  vorbereiten:
+    cmd: python -m fahrtdauer.stufe_vorbereiten
+    deps:
+      - daten/roh/fahrten.parquet
+      - fahrtdauer/daten.py
+      - fahrtdauer/stufe_vorbereiten.py
+    outs:
+      - daten/vorbereitet/fahrten.parquet
+  trainieren:
+    cmd: python -m fahrtdauer.stufe_trainieren
+    deps:
+      - daten/vorbereitet/fahrten.parquet
+      - fahrtdauer/merkmale.py
+      - fahrtdauer/training.py
+      - fahrtdauer/stufe_trainieren.py
+    params:
+      - trainieren
+    outs:
+      - models/modell.pkl
+    metrics:
+      - metriken.json:
+          cache: false
