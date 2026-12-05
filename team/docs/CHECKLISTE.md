@@ -10,52 +10,35 @@ sagen, wann das passende Werkzeug drankommt.
 
 ## Versionierung
 
-| Nr. | Frage | Stand | Beleg | Nächster Schritt | Kurstag |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Hat der Code eine Version, sodass wir sagen | | | | Git: Tag 11 |
-| | können, welcher Stand ein Modell erzeugt hat? | | | | |
-| 2 | Ist der Datenstand eindeutig festgehalten: | | | | DVC: Tag 9 und 10 |
-| | Zeitraum, Abfrage, Prüfsumme? | | | | |
-| 3 | Stehen alle Paketversionen fest, auch indirekte wie | | | | Tag 12 |
-| | numpy? | | | | |
-| 4 | Können wir zu jedem gespeicherten Modell | | | | MLflow: Tag 6 bis 8 |
-| | sagen, mit welchen Daten, welchem Code | | | | |
-| | und welchen Einstellungen es entstand? | | | | |
+| Nr. | Frage                                                                                                                  | Stand | Beleg | Nächster Schritt | Kurstag             |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ---------------- | ------------------- |
+| 1   | Hat der Code eine Version, sodass wir sagen können, welcher Stand ein Modell erzeugt hat?                              |       |       |                  | Git: Tag 11         |
+| 2   | Ist der Datenstand eindeutig festgehalten: Zeitraum, Abfrage, Prüfsumme?                                               |       |       |                  | DVC: Tag 9 und 10   |
+| 3   | Stehen alle Paketversionen fest, auch indirekte wie numpy?                                                             |       |       |                  | Tag 12              |
+| 4   | Können wir zu jedem gespeicherten Modell sagen, mit welchen Daten, welchem Code und welchen Einstellungen es entstand? |       |       |                  | MLflow: Tag 6 bis 8 |
 
 ## Trennung von Experiment, Pipeline und Deployment
 
-| Nr. | Frage | Stand | Beleg | Nächster Schritt | Kurstag |
-| --- | --- | --- | --- | --- | --- |
-| 5 | Ist der Code, der regelmäßig läuft, getrennt vom | | | | heute |
-| | Notebook zum Ausprobieren? | | | | |
-| 6 | Nutzt die Vorhersage denselben Code für die | | | | Tag 21 und 22 |
-| | Merkmale wie das Training? | | | | |
-| 7 | Stehen alle Einstellungen an einer Stelle statt | | | | heute |
-| | verstreut im Code? | | | | |
+| Nr. | Frage                                                                       | Stand | Beleg | Nächster Schritt | Kurstag       |
+| --- | --------------------------------------------------------------------------- | ----- | ----- | ---------------- | ------------- |
+| 5   | Ist der Code, der regelmäßig läuft, getrennt vom Notebook zum Ausprobieren? |       |       |                  | heute         |
+| 6   | Nutzt die Vorhersage denselben Code für die Merkmale wie das Training?      |       |       |                  | Tag 21 und 22 |
+| 7   | Stehen alle Einstellungen an einer Stelle statt verstreut im Code?          |       |       |                  | heute         |
 
 ## Automatisierung
 
-| Nr. | Frage | Stand | Beleg | Nächster Schritt | Kurstag |
-| --- | --- | --- | --- | --- | --- |
-| 8 | Läuft die ganze Pipeline mit einem Befehl, ohne Klicks | | | | heute |
-| | und ohne Zellen einzeln auszuführen? | | | | |
-| 9 | Kommt die Pipeline ohne Handgriffe aus, | | | | CI: Tag 13 und 14 |
-| | also ohne Dateien von Hand zu kopieren, | | | | |
-| | umzubenennen oder zu verschicken? Als Beleg | | | | |
-| | die Handgriffe nennen, die es noch gibt. | | | | |
-| 10 | Bricht die Pipeline mit einer klaren Meldung ab, wenn | | | | Tag 24 |
-| | Daten fehlen oder eine Schnittstelle nicht antwortet? | | | | |
+| Nr. | Frage                                                                                                                                                                | Stand | Beleg | Nächster Schritt | Kurstag           |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ---------------- | ----------------- |
+| 8   | Läuft die ganze Pipeline mit einem Befehl, ohne Klicks und ohne Zellen einzeln auszuführen?                                                                          |       |       |                  | heute             |
+| 9   | Kommt die Pipeline ohne Handgriffe aus, also ohne Dateien von Hand zu kopieren, umzubenennen oder zu verschicken? Als Beleg die Handgriffe nennen, die es noch gibt. |       |       |                  | CI: Tag 13 und 14 |
+| 10  | Bricht die Pipeline mit einer klaren Meldung ab, wenn Daten fehlen oder eine Schnittstelle nicht antwortet?                                                          |       |       |                  | Tag 24            |
 
 ## Dokumentation und Wiederholbarkeit
 
-| Nr. | Frage | Stand | Beleg | Nächster Schritt | Kurstag |
-| --- | --- | --- | --- | --- | --- |
-| 11 | Hat ein anderes Team unser Ergebnis nur mit der README | | | | heute |
-| | nachgebaut? Wie weit lag es daneben? (Falls noch | | | | |
-| | unbekannt: eintragen, was ihr selbst beim Nachbau des | | | | |
-| | anderen Projekts erlebt habt) | | | | |
-| 12 | Beschreibt die README erwartetes Ergebnis, Datenquelle | | | | heute |
-| | mit Lizenz und die Grenzen des Modells? | | | | |
+| Nr. | Frage                                                                                                                                                                                       | Stand | Beleg | Nächster Schritt | Kurstag |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----- | ---------------- | ------- |
+| 11  | Hat ein anderes Team unser Ergebnis nur mit der README nachgebaut? Wie weit lag es daneben? (Falls noch unbekannt: eintragen, was ihr selbst beim Nachbau des anderen Projekts erlebt habt) |       |       |                  | heute   |
+| 12  | Beschreibt die README erwartetes Ergebnis, Datenquelle mit Lizenz und die Grenzen des Modells?                                                                                              |       |       |                  | heute   |
 
 ## Die größte Lücke aus meiner Sicht
 

@@ -100,31 +100,21 @@ Wer bei Tag 9 beim Januar geblieben ist: Tiefe 15 ergibt 5,0930, Tiefe 20
 
 ## Wenn es hakt
 
-| Meldung | Lösung |
-| --- | --- |
-| `Unable to locate credentials` | Die zwei Befehle mit `--local` fehlen, etwa |
-| | nach dem Klonen |
-| `Forbidden` oder `403` | Zugangsdaten vertippt, die zwei Befehle noch einmal |
-| `Could not connect to the endpoint URL` | MinIO läuft nicht: |
-| | `docker compose -f minio/compose.yaml up -d` |
-| `Failed to resolve 'host.docker.internal'` | Shell ohne |
-| | `--add-host=host.docker.internal:host-gateway` |
-| | gestartet |
-| `remote 'minio' already exists` | Steht schon in `.dvc/config`, nur die |
-| | `--local`-Befehle |
-| `s3 is supported, but requires 'dvc-s3'` | Shell läuft mit `taxi-dvc:1`, mit |
-| | `taxi-dvc:2` neu starten |
-| `Missing cache files` | Jemand hat `dvc push` vergessen |
-| `Max retries exceeded` | MLflow läuft nicht: `just mlflow-up` |
-| `unsupported URI 'sqlite:////work/mlflow.db'` | Shell ohne `-e MLFLOW_TRACKING_URI` |
-| | gestartet |
-| `Es gibt Änderungen ohne Commit.`, | `git status` im Wurzelordner: |
-| obwohl `taxi/` committet ist | Änderungen in `team/` oder |
-| | `.DS_Store` |
-| `destination path '/tmp/kollegin' already exists` | `rm -rf /tmp/kollegin`, dann noch |
-| | einmal |
-| `vorlagen/dvc.yaml` in `dvc status` | Die Vorlage als `dvc.yaml` in |
-| | `vorlagen/` liegen gelassen: löschen |
+| Meldung                                           | Lösung                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| `Unable to locate credentials`                    | Die zwei Befehle mit `--local` fehlen, etwa nach dem Klonen         |
+| `Forbidden` oder `403`                            | Zugangsdaten vertippt, die zwei Befehle noch einmal                 |
+| `Could not connect to the endpoint URL`           | MinIO läuft nicht: `docker compose -f minio/compose.yaml up -d`     |
+| `Failed to resolve 'host.docker.internal'`        | Shell ohne `--add-host=host.docker.internal:host-gateway` gestartet |
+| `remote 'minio' already exists`                   | Steht schon in `.dvc/config`, nur die `--local`-Befehle             |
+| `s3 is supported, but requires 'dvc-s3'`          | Shell läuft mit `taxi-dvc:1`, mit `taxi-dvc:2` neu starten          |
+| `Missing cache files`                             | Jemand hat `dvc push` vergessen                                     |
+| `Max retries exceeded`                            | MLflow läuft nicht: `just mlflow-up`                                |
+| `unsupported URI 'sqlite:////work/mlflow.db'`     | Shell ohne `-e MLFLOW_TRACKING_URI` gestartet                       |
+| `Es gibt Änderungen ohne Commit.`,                | `git status` im Wurzelordner:                                       |
+| obwohl `taxi/` committet ist                      | Änderungen in `team/` oder `.DS_Store`                              |
+| `destination path '/tmp/kollegin' already exists` | `rm -rf /tmp/kollegin`, dann noch einmal                            |
+| `vorlagen/dvc.yaml` in `dvc status`               | Die Vorlage als `dvc.yaml` in `vorlagen/` liegen gelassen: löschen  |
 
 ---
 

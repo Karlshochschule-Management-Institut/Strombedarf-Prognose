@@ -61,7 +61,7 @@ check_markdown() {
     echo "Zeilenlänge in Markdown ist ausgeschaltet (KHMI_CHECKS/KHMI_CHECK_MARKDOWN=false)."
     return 0
   fi
-  echo "Zeilenlänge in Markdown: höchstens 120 Zeichen, Codeblöcke ausgenommen ..."
+  echo "Zeilenlänge in Markdown: Text höchstens 120 Zeichen, Codeblöcke ausgenommen, Tabellen nur Empfehlung ..."
   if python3 tools/md_zeilen.py --pruefen; then
     echo "OK: Keine Zeile zu lang."
   else

@@ -59,31 +59,26 @@ Alias `champion` setzt danach ein Mensch in der Oberfläche.
 
 ## Erwartetes Ergebnis
 
-| Kennzahl | Wert |
-| --- | --- |
-| MAPE Modell | 0.0251 |
-| MAPE naiv (Last vor einer Woche) | 0.0335 |
-| RMSE Modell | 1734 MWh |
-| RMSE naiv | 2229 MWh |
-| Suche, beste Kombination | learning_rate=0.1, max_iter=300, Validierung MAPE |
-| | 0.0329 |
-| Suche, MAPE Modell auf dem Test | 0.0250 |
-| Freigabe, Version 2 | MAPE 0.0250 gegen 0.0251, Grenze |
-| (learning_rate=0.1, max_iter=300) | 0.0249: nicht bestanden, Version 1 |
-| gegen Version 1 | bleibt champion. Getestet am |
-| | 20.11.2026 |
+| Kennzahl                                                              | Wert                                                                                                        |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| MAPE Modell                                                           | 0.0251                                                                                                      |
+| MAPE naiv (Last vor einer Woche)                                      | 0.0335                                                                                                      |
+| RMSE Modell                                                           | 1734 MWh                                                                                                    |
+| RMSE naiv                                                             | 2229 MWh                                                                                                    |
+| Suche, beste Kombination                                              | learning_rate=0.1, max_iter=300, Validierung MAPE 0.0329                                                    |
+| Suche, MAPE Modell auf dem Test                                       | 0.0250                                                                                                      |
+| Freigabe, Version 2 (learning_rate=0.1, max_iter=300) gegen Version 1 | MAPE 0.0250 gegen 0.0251, Grenze 0.0249: nicht bestanden, Version 1 bleibt champion. Getestet am 20.11.2026 |
 
 Modell und Metadaten liegen danach in `models/modell.pkl` und
 `models/modell.json`.
 
 ## Aufbau
 
-| Datei | Aufgabe |
-| --- | --- |
-| `pipeline.py` | Laden, vorbereiten, trainieren, bewerten, speichern. |
-| | Einstellungen oben in `EINSTELLUNGEN` |
-| `requirements.txt` | Paketversionen |
-| `Dockerfile` | Entwicklungs-Image von Tag 4, hier nur zum Ausführen genutzt |
+| Datei              | Aufgabe                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| `pipeline.py`      | Laden, vorbereiten, trainieren, bewerten, speichern. Einstellungen oben in `EINSTELLUNGEN` |
+| `requirements.txt` | Paketversionen                                                                             |
+| `Dockerfile`       | Entwicklungs-Image von Tag 4, hier nur zum Ausführen genutzt                               |
 
 ## Grenzen und bekannte Abweichungen
 

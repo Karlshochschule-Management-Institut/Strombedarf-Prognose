@@ -33,26 +33,26 @@ flowchart LR
 
 ## Bausteine
 
-| Baustein | Unser Werkzeug | Kommt an Tag | Offene Fragen |
-| --- | --- | --- | --- |
-| Datenquelle |  | 21-24 |  |
-| Aufnahme und Validierung |  | 23, 24 |  |
-| Feature Store |  | 21, 22 |  |
-| Trainingspipeline |  | 15-20 |  |
-| Experiment Tracking |  | 6-8 |  |
-| Model Registry |  | 7, 8 |  |
-| CI/CD |  | 13, 14 |  |
-| Laufzeitumgebung |  | 4, 27-29 |  |
-| Serving |  | 26 |  |
-| Monitoring |  | 33, 34 |  |
+| Baustein                 | Unser Werkzeug | Kommt an Tag | Offene Fragen |
+| ------------------------ | -------------- | ------------ | ------------- |
+| Datenquelle              |                | 21-24        |               |
+| Aufnahme und Validierung |                | 23, 24       |               |
+| Feature Store            |                | 21, 22       |               |
+| Trainingspipeline        |                | 15-20        |               |
+| Experiment Tracking      |                | 6-8          |               |
+| Model Registry           |                | 7, 8         |               |
+| CI/CD                    |                | 13, 14       |               |
+| Laufzeitumgebung         |                | 4, 27-29     |               |
+| Serving                  |                | 26           |               |
+| Monitoring               |                | 33, 34       |               |
 
 ## Querschnittsthemen
 
-| Thema | Unser Ansatz | Offene Fragen |
-| --- | --- | --- |
-| Versionierung von Code und Daten | | |
-| Container und Infrastructure as Code | | |
-| Security und Audit | | |
+| Thema                                | Unser Ansatz | Offene Fragen |
+| ------------------------------------ | ------------ | ------------- |
+| Versionierung von Code und Daten     |              |               |
+| Container und Infrastructure as Code |              |               |
+| Security und Audit                   |              |               |
 
 ## Wichtige Entscheidungen
 

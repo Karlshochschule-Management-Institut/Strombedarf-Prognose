@@ -12,16 +12,12 @@ die Zahlen sehen.
 
 ## Ein challenger wird nur champion, wenn
 
-| Nr. | Kriterium | Grenze | Wie geprüft |
-| --- | --- | --- | --- |
-| 1 | Besser als der champion, | mindestens ... % | Kennzahlen beider |
-| | auf denselben Testdaten | | Versionen in MLflow |
-| | | | vergleichen |
-| 2 | Besser als die einfache | ... | Kennzahl der einfachen Prognose |
-| | Prognose | | im selben Lauf |
-| 3 | Herkunft dokumentiert: Tags `code` | vorhanden | Blick in die Registry |
-| | und `daten_sha256` an der Version | | |
-| 4 | ... | ... | ... |
+| Nr. | Kriterium                                                            | Grenze           | Wie geprüft                                       |
+| --- | -------------------------------------------------------------------- | ---------------- | ------------------------------------------------- |
+| 1   | Besser als der champion, auf denselben Testdaten                     | mindestens ... % | Kennzahlen beider Versionen in MLflow vergleichen |
+| 2   | Besser als die einfache Prognose                                     | ...              | Kennzahl der einfachen Prognose im selben Lauf    |
+| 3   | Herkunft dokumentiert: Tags `code` und `daten_sha256` an der Version | vorhanden        | Blick in die Registry                             |
+| 4   | ...                                                                  | ...              | ...                                               |
 
 Ideen für weitere Kriterien: Modellgröße, Dauer einer Vorhersage, keine Klasse
 deutlich schlechter als beim champion, Daten nicht älter als ...
@@ -40,6 +36,6 @@ deutlich schlechter als beim champion, Daten nicht älter als ...
 
 ## Protokoll
 
-| Datum | challenger | champion | Ergebnis der Prüfung | Entscheidung, wer |
-| --- | --- | --- | --- | --- |
-| | Version 2 | Version 1 | | |
+| Datum | challenger | champion  | Ergebnis der Prüfung | Entscheidung, wer |
+| ----- | ---------- | --------- | -------------------- | ----------------- |
+|       | Version 2  | Version 1 |                      |                   |

@@ -21,20 +21,13 @@ ganze Repo, auch `taxi/`.
 
 ## A4 · Ein Remote für das Team
 
-| Zeit  | Aufgabe                                               | Wo                                                 |
-| ---   | ---                                                   | ---                                                |
-| 13:00 | A4.1: `dvc[s3]` ins Team-Image,                       | [`../dvc/Dockerfile`](../dvc/Dockerfile)           |
-|       | `docker build -t team-dev:0.4 -f dvc/Dockerfile team` |                                                    |
-| 13:00 | A4.2: Funktion `protokoll`, Option                    | [`pipeline.py`](pipeline.py)                       |
-|       | `--protokoll`, Version `0.6.0`                        |                                                    |
-| 13:20 | A4.3: Remote `s3://dvc/team` eintragen, `dvc repro`,  | nur Befehle                                        |
-|       | Commit, `dvc push` (Befehle unten)                    |                                                    |
-| 13:40 | A4.4: Klon in `/tmp/kollegin`, erstes `dvc pull`      | nur Befehle                                        |
-|       | scheitert, Zugangsdaten mit `--local`, `dvc pull`     |                                                    |
-| 13:55 | A4.5:                                                 | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
-|       | `python pipeline.py --protokoll`,                     |                                                    |
-|       | dann gemeinsam `DATENREGELN.md`                       |                                                    |
-|       | ausfüllen                                             |                                                    |
+| Zeit  | Aufgabe                                                                                            | Wo                                                 |
+| ----- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| 13:00 | A4.1: `dvc[s3]` ins Team-Image, `docker build -t team-dev:0.4 -f dvc/Dockerfile team`              | [`../dvc/Dockerfile`](../dvc/Dockerfile)           |
+| 13:00 | A4.2: Funktion `protokoll`, Option `--protokoll`, Version `0.6.0`                                  | [`pipeline.py`](pipeline.py)                       |
+| 13:20 | A4.3: Remote `s3://dvc/team` eintragen, `dvc repro`, Commit, `dvc push` (Befehle unten)            | nur Befehle                                        |
+| 13:40 | A4.4: Klon in `/tmp/kollegin`, erstes `dvc pull` scheitert, Zugangsdaten mit `--local`, `dvc pull` | nur Befehle                                        |
+| 13:55 | A4.5: `python pipeline.py --protokoll`, dann gemeinsam `DATENREGELN.md` ausfüllen                  | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
 
 Shell im Container, statt `kuerzel` Ihr Kürzel (`AUTOR=kuerzel just
 team-shell team-dev:0.4`):

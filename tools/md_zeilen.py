@@ -1,12 +1,12 @@
-# Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-01
-"""Zeilenlänge in Markdown: Ziel 80 Zeichen, höchstens 120.
+# Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-01, updated 2026-12-05
+"""Zeilenlänge in Markdown: Text mit Ziel 80 Zeichen, höchstens 120; Tabellen ausgerichtet.
 
-    python tools/md_zeilen.py --pruefen [DATEI ...]   meldet Zeilen über 120 (ohne Codeblöcke), Exit 1
-    python tools/md_zeilen.py [DATEI ...]             bricht Zeilen über 80 um (Text und Tabellen)
+    python tools/md_zeilen.py --pruefen [DATEI ...]   meldet Textzeilen über 120 (ohne Codeblöcke), Exit 1
+    python tools/md_zeilen.py [DATEI ...]             bricht Text über 80 um, richtet Tabellen aus
 
-Ohne DATEI: alle Markdown-Dateien, die git kennt. Codeblöcke bleiben unverändert, damit Befehle
-kopierbar bleiben. Tabellenzellen werden auf mehrere Zeilen verteilt: Die Folgezeile wiederholt
-die Zeile, alle Zellen ohne Fortsetzung bleiben leer.
+Ohne DATEI: alle Markdown-Dateien, die git kennt (ohne symbolische Links). Codeblöcke bleiben
+unverändert, damit Befehle kopierbar bleiben. Tabellen: alle | stehen übereinander, eine Zeile pro
+Eintrag. 120 Zeichen sind für Tabellen nur eine Empfehlung (Hinweis, kein Fehler).
 """
 
 import os
@@ -101,68 +101,64 @@ def zellen(zeile):
     return teile
 
 
-def tabellenzeile(werte):
-    return "|" + "|".join(f" {w} " if w else " " for w in werte) + "|"
+TRENNER = re.compile(r"^:?-+:?$")
 
 
-def breiten(laengen, platz):
-    """Platz auf Spalten verteilen: kurze behalten ihre Länge, lange teilen sich den Rest."""
-    breite = [0] * len(laengen)
-    offen = sorted(range(len(laengen)), key=lambda i: laengen[i])
-    while offen:
-        anteil = platz // len(offen)
-        i = offen[0]
-        if laengen[i] <= anteil:
-            breite[i] = laengen[i]
-            platz -= laengen[i]
-            offen.pop(0)
+def trennzelle(zelle, breite):
+    links, rechts = zelle.startswith(":"), zelle.endswith(":") and len(zelle) > 1
+    return (":" if links else "") + "-" * (breite - links - rechts) + (":" if rechts else "")
+
+
+def tabelle_ausrichten(zeilen):
+    """Richtet eine Tabelle aus: alle | stehen übereinander.
+
+    Fortsetzungszeilen aus dem alten Umbruch (erste Zelle leer) hängen wieder an der Zeile davor.
+    """
+    einzug = re.match(r"^\s*", zeilen[0]).group(0)
+    reihen = [zellen(z) for z in zeilen]
+    trenner = next((i for i, r in enumerate(reihen) if all(TRENNER.match(c) for c in r if c)), None)
+    if trenner != 1:
+        return zeilen  # keine Markdown-Tabelle mit Kopf und Trennzeile: nicht anfassen
+    daten = []
+    for r in reihen[2:]:
+        if daten and r and r[0] == "" and any(r[1:]):
+            vorher = daten[-1]
+            vorher += [""] * (len(r) - len(vorher))
+            daten[-1] = [f"{a} {b}".strip() for a, b in zip(vorher, r)]
         else:
-            for j in offen:
-                breite[j] = max(anteil, 8)
-            break
-    return breite
+            daten.append(r)
+    spalten = max(len(r) for r in [reihen[0], reihen[1]] + daten)
+    alle = [r + [""] * (spalten - len(r)) for r in [reihen[0]] + daten]
+    trennzeile = reihen[1] + ["---"] * (spalten - len(reihen[1]))
+    breite = [max(3, *(len(r[k]) for r in alle)) for k in range(spalten)]
 
+    def zeile(werte):
+        return einzug + "| " + " | ".join(w.ljust(b) for w, b in zip(werte, breite)) + " |"
 
-def tabellenzeilen(zeile):
-    werte = zellen(zeile)
-    hat_br = any(re.search(r"<br\s*/?>", w) for w in werte)
-    if len(zeile) <= ZIEL and not hat_br:
-        return [zeile]
-    segmente = [[s.strip() for s in re.split(r"\s*<br\s*/?>\s*", w)] for w in werte]
-    platz = ZIEL - (3 * len(werte) + 1)
-    laengen = [max(len(s) for s in seg) for seg in segmente]
-    if sum(laengen) <= platz:
-        breite = laengen
-    else:
-        breite = breiten([len(" ".join(seg)) for seg in segmente], platz)
-    spalten = []
-    for seg, b in zip(segmente, breite):
-        teile = []
-        for s in seg:
-            teile += umbrechen(s, max(b, 1), folge_ok=False) if s else [""]
-        spalten.append(teile)
-    hoehe = max(len(t) for t in spalten)
-    return [tabellenzeile([t[k] if k < len(t) else "" for t in spalten]) for k in range(hoehe)]
+    kopf = zeile(alle[0])
+    trenn = einzug + "| " + " | ".join(trennzelle(c or "---", b) for c, b in zip(trennzeile, breite)) + " |"
+    return [kopf, trenn] + [zeile(r) for r in alle[1:]]
 
 
 def formatieren(text):
-    aus, code, tabelle = [], False, 0
-    for zeile in text.split("\n"):
-        stripped = zeile.lstrip()
+    aus, code, tabelle = [], False, []
+    for zeile in text.split("\n") + [None]:
+        stripped = zeile.lstrip() if zeile is not None else ""
+        if not code and zeile is not None and stripped.startswith("|"):
+            tabelle.append(zeile)
+            continue
+        if tabelle:
+            aus += tabelle_ausrichten(tabelle)
+            tabelle = []
+        if zeile is None:
+            break
         if stripped.startswith(("```", "~~~")):
             code = not code
             aus.append(zeile)
             continue
         if code or len(zeile) <= ZIEL and "<br" not in zeile:
-            tabelle = tabelle + 1 if stripped.startswith("|") else 0
             aus.append(zeile)
             continue
-        if stripped.startswith("|"):
-            tabelle += 1
-            # Kopfzeile (1) und Trennzeile (2) bleiben, sonst wäre die Fortsetzung eine Datenzeile
-            aus += [zeile] if tabelle <= 2 else tabellenzeilen(zeile)
-            continue
-        tabelle = 0
         if stripped.startswith("#") or HTML.match(stripped):
             aus.append(zeile)
             continue
@@ -171,12 +167,13 @@ def formatieren(text):
 
 
 def zu_lang(text):
+    """Zeilen über MAX, ohne Codeblöcke. Tabellenzeilen kommen mit tabelle=True (nur Empfehlung)."""
     code = False
     for nr, zeile in enumerate(text.split("\n"), 1):
         if zeile.lstrip().startswith(("```", "~~~")):
             code = not code
         elif not code and len(zeile) > MAX:
-            yield nr, len(zeile)
+            yield nr, len(zeile), zeile.lstrip().startswith("|")
 
 
 def dateien(argumente):
@@ -184,25 +181,29 @@ def dateien(argumente):
         return argumente
     try:
         aus = subprocess.run(["git", "ls-files", "*.md"], capture_output=True, text=True, check=True).stdout
-        return aus.splitlines()
+        return [d for d in aus.splitlines() if not os.path.islink(d)]
     except (OSError, subprocess.CalledProcessError):
         # ohne git (z. B. im CI-Image python:3.14-slim): Ordner durchsuchen
         liste = []
         for ordner, unter, namen in os.walk("."):
             unter[:] = [u for u in unter if not u.startswith(".") and u != "node_modules"]
             liste += [os.path.join(ordner, n)[2:] for n in namen if n.endswith(".md")]
+            liste = [d for d in liste if not os.path.islink(d)]
         return sorted(liste)
 
 
 def main(argv):
     pruefen = "--pruefen" in argv
     liste = dateien([a for a in argv if a != "--pruefen"])
-    fehler = 0
+    fehler = hinweise = 0
     for pfad in liste:
         with open(pfad, encoding="utf-8") as f:
             text = f.read()
         if pruefen:
-            for nr, n in zu_lang(text):
+            for nr, n, ist_tabelle in zu_lang(text):
+                if ist_tabelle:
+                    hinweise += 1
+                    continue
                 print(f"{pfad}:{nr}: {n} Zeichen (höchstens {MAX})")
                 fehler += 1
         else:
@@ -210,9 +211,11 @@ def main(argv):
             if neu != text:
                 with open(pfad, "w", encoding="utf-8") as f:
                     f.write(neu)
-                print(f"umgebrochen: {pfad}")
+                print(f"formatiert: {pfad}")
     if pruefen:
         print(f"{len(liste)} Markdown-Dateien, {fehler} Zeilen über {MAX} Zeichen.")
+        if hinweise:
+            print(f"Hinweis: {hinweise} Tabellenzeilen über {MAX} Zeichen (Empfehlung, kein Fehler).")
     return 1 if fehler else 0
 
 

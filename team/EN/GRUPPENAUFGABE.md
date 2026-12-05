@@ -20,21 +20,13 @@ needs `cd /tmp/kollegin/team`. `--protokoll` checks the whole repo with
 
 ## A4 · One remote for the team
 
-| Time | Task | Where |
-| --- | --- | --- |
-| 13:00 | A4.1: `dvc[s3]` into the team | [`../dvc/Dockerfile`](../dvc/Dockerfile) |
-| | image, | |
-| | `docker build -t team-dev:0.4 -f dvc/Dockerfile team` | |
-| 13:00 | A4.2: function `protokoll`, option | [`pipeline.py`](pipeline.py) |
-| | `--protokoll`, version `0.6.0` | |
-| 13:20 | A4.3: add remote `s3://dvc/team`, `dvc repro`, | commands only |
-| | commit, `dvc push` (commands below) | |
-| 13:40 | A4.4: clone into `/tmp/kollegin`, first `dvc pull` | commands only |
-| | fails, credentials with `--local`, `dvc pull` | |
-| 13:55 | A4.5: | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
-| | `python pipeline.py --protokoll`, | |
-| | then fill in `DATENREGELN.md` | |
-| | together | |
+| Time  | Task                                                                                             | Where                                              |
+| ----- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| 13:00 | A4.1: `dvc[s3]` into the team image, `docker build -t team-dev:0.4 -f dvc/Dockerfile team`       | [`../dvc/Dockerfile`](../dvc/Dockerfile)           |
+| 13:00 | A4.2: function `protokoll`, option `--protokoll`, version `0.6.0`                                | [`pipeline.py`](pipeline.py)                       |
+| 13:20 | A4.3: add remote `s3://dvc/team`, `dvc repro`, commit, `dvc push` (commands below)               | commands only                                      |
+| 13:40 | A4.4: clone into `/tmp/kollegin`, first `dvc pull` fails, credentials with `--local`, `dvc pull` | commands only                                      |
+| 13:55 | A4.5: `python pipeline.py --protokoll`, then fill in `DATENREGELN.md` together                   | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
 
 Shell in the container, your initials instead of `kuerzel` (`AUTOR=kuerzel just
 team-shell team-dev:0.4`):

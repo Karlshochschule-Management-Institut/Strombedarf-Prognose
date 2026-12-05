@@ -33,12 +33,12 @@ Container als Benutzer mit der Nummer 1000 und eurer Benutzer hat eine andere
 
 ## Erwartetes Ergebnis
 
-| Kennzahl | Wert | Erlaubte Abweichung |
-| --- | --- | --- |
-| modell_mape |0.0614 | <zum Beispiel ± 0,2 Prozentpunkte> |
-| modell_rmse | 4344.4847| ± 0,2 Prozent |
-| naiv_mape |  0.0519| ± 0,2 Prozent  |
-| naiv_rmse | 4030.0086| ± 0,2 Prozent |
+| Kennzahl    | Wert      | Erlaubte Abweichung                |
+| ----------- | --------- | ---------------------------------- |
+| modell_mape | 0.0614    | <zum Beispiel ± 0,2 Prozentpunkte> |
+| modell_rmse | 4344.4847 | ± 0,2 Prozent                      |
+| naiv_mape   | 0.0519    | ± 0,2 Prozent                      |
+| naiv_rmse   | 4030.0086 | ± 0,2 Prozent                      |
 
 Warum kann die Zahl abweichen? Zum Beispiel: Die Quelle ergänzt alte Daten,
 anderer Prozessor.
@@ -94,38 +94,19 @@ project/
 ```
 
 
-| Datei | Aufgabe |
-| ---                | ---                          |
+| Datei              | Aufgabe                      |
+| ------------------ | ---------------------------- |
 | `pipeline.py`      | Vohersage pipeline ausführen |
-| `requirements.txt` | Python Abhängigkeiten |
-| `Dockerfile`       | Definiere die Docker image |
-| `models/`          | gespeichertes Modell |
+| `requirements.txt` | Python Abhängigkeiten        |
+| `Dockerfile`       | Definiere die Docker image   |
+| `models/`          | gespeichertes Modell         |
 =======
-| Ordner | Inhalt | Ersetzt |
-| --- | --- | --- |
-| `taxi/` | Taxi-Paket `fahrtdauer` (Version | `lab4/taxi` … `lab9/taxi` |
-| | 0.10.0) mit MLflow-Tracking, Suche, | |
-| | Registry, Freigabe und den DVC-Stufen | |
-| | `vorbereiten`/`trainieren`, dazu | |
-| | `params.yaml`, `vorlagen/` für | |
-| | `dvc.yaml`, `Dockerfile` und | |
-| | `Dockerfile-dvc` | |
-| `team/` | Team-Projekt **Strombedarf** im | `lab4/team` + Anleitungen aus |
-| | Stand nach Tag 8: `pipeline.py` | lab5 bis lab9 |
-| | (Version 0.4.0 mit Registry), | |
-| | Image `team-dev:0.2`, | |
-| | `KONVENTION.md`, `FREIGABE.md`, | |
-| | Startnotebook und | |
-| | Team-Dokumente. In | |
-| | `team/vorlage/` das Material | |
-| | für Tag 9 (Anleitung, Image mit | |
-| | Git und DVC, `dvc.yaml`, | |
-| | `params.yaml`, `gitignore.txt`) | |
-| `mlflow/` | MLflow-Server für den Kurs | `lab6/mlflow` |
-| | (`docker compose up -d`, Oberfläche | |
-| | http://localhost:5050) | |
-| `aufgaben/` | Aufgaben je Kurstag, aufgeteilt in Mitmachen, | – |
-| | Gruppenarbeit und Selbstlernzeit | |
+| Ordner      | Inhalt                                                                                                                                                                                                                                                                                                         | Ersetzt                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| `taxi/`     | Taxi-Paket `fahrtdauer` (Version 0.10.0) mit MLflow-Tracking, Suche, Registry, Freigabe und den DVC-Stufen `vorbereiten`/`trainieren`, dazu `params.yaml`, `vorlagen/` für `dvc.yaml`, `Dockerfile` und `Dockerfile-dvc`                                                                                       | `lab4/taxi` … `lab9/taxi`                   |
+| `team/`     | Team-Projekt **Strombedarf** im Stand nach Tag 8: `pipeline.py` (Version 0.4.0 mit Registry), Image `team-dev:0.2`, `KONVENTION.md`, `FREIGABE.md`, Startnotebook und Team-Dokumente. In `team/vorlage/` das Material für Tag 9 (Anleitung, Image mit Git und DVC, `dvc.yaml`, `params.yaml`, `gitignore.txt`) | `lab4/team` + Anleitungen aus lab5 bis lab9 |
+| `mlflow/`   | MLflow-Server für den Kurs (`docker compose up -d`, Oberfläche http://localhost:5050)                                                                                                                                                                                                                          | `lab6/mlflow`                               |
+| `aufgaben/` | Aufgaben je Kurstag, aufgeteilt in Mitmachen, Gruppenarbeit und Selbstlernzeit                                                                                                                                                                                                                                 | –                                           |
 
 ## Ein Git-Repo, zwei DVC-Projekte
 

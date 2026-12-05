@@ -30,7 +30,7 @@ pyproject.toml, uv.lock Python 3.14 project; groups dev and test
 ruff.toml               formatter and linter config
 ci/check.sh             all checks, shared by GitHub Actions and `just check`
 .github/workflows/      GitHub Actions -> ci/check.sh
-tools/md_zeilen.py      Markdown line length: wraps to 80, checks max. 120
+tools/md_zeilen.py      Markdown: wraps text to 80, checks max. 120, aligns tables
 tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage in tools/README.md
 mlflow/, minio/         local services (docker compose)
 dvc/                    tool image and helper scripts for DVC shells
@@ -45,15 +45,11 @@ place in `taxi/` and `team/`.
 
 ## Branch model
 
-| Branch | Content |
-| --- | --- |
-| `main` | the team's state; mirrors `upstream/main` until the team decides |
-| | otherwise |
-| `tooling` | checks, CI, justfile, tests, agent instructions; merged into |
-| | every `labNN` |
-| `labNN` | course day NN (`lab09`, `lab10`, …): material and tasks of that |
-| | day; |
-| | starts from `lab<NN-1>` (`lab09` from `main` + `tooling`) |
+| Branch    | Content                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `main`    | the team's state; mirrors `upstream/main` until the team decides otherwise                                                     |
+| `tooling` | checks, CI, justfile, tests, agent instructions; merged into every `labNN`                                                     |
+| `labNN`   | course day NN (`lab09`, `lab10`, …): material and tasks of that day; starts from `lab<NN-1>` (`lab09` from `main` + `tooling`) |
 
 Remotes: `origin` = `git@github.com:llm-error-contact/mlops-shango.git`
 (push target, key `~/.ssh/khmi-tutorium` via `core.sshCommand`), `upstream` =
@@ -95,9 +91,12 @@ Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
 
 ## Content conventions
 
-- Markdown lines: 80 characters, at most 120 (code blocks exempt).
-  `just fmt` wraps. A table cell that needs a second line gets a continuation
-  row with all other cells empty; no `<br>`.
+- Markdown text lines: 80 characters, at most 120 (code blocks exempt; CI
+  fails above 120). `just fmt` wraps.
+- Tables: one row per entry, columns padded so every `|` sits above the one in
+  the row below (`just fmt` aligns them). For tables 120 characters is a
+  recommendation, not a limit: keep cells short, but do not split a cell over
+  continuation rows; no `<br>`.
 - Numbers in task texts (RMSE, file counts) come from actually running the
   steps (Docker or Podman; with SELinux add `,relabel=private` to bind mounts).
 - GDPR: no personal, customer or employer data. Team members appear only by
