@@ -23,6 +23,8 @@ Course dates, fees, certificates and exam rules are KHMI's; point people there.
 README.md               entry point (team-maintained)
 AGENTS.md, CLAUDE.md    agent instructions (CLAUDE.md only imports this file)
 TASKS-DE.md, -EN.md     all tasks of the current course day, with links into the code
+PAPERS.md               further reading of all days, each source once (German)
+TODO.md                 open repo work outside the course tasks
 justfile                short commands (just setup, just check, …), via uv
 pyproject.toml, uv.lock Python 3.14 project; groups dev and test
 ruff.toml               formatter and linter config
@@ -32,6 +34,7 @@ tools/md_zeilen.py      Markdown line length: wraps to 80, checks max. 120
 tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage in tools/README.md
 mlflow/, minio/         local services (docker compose)
 dvc/                    tool image and helper scripts for DVC shells
+notebooks/              start notebooks from the course
 taxi/                   individual project; MITMACHTUTORIUM-*.md, SELBSTLERNAUFGABE-*.md, tests/
 team/                   group project; GRUPPENAUFGABE-*.md, docs/, vorlage/, tests/
 ```
@@ -105,6 +108,14 @@ Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
   file's comment syntax (Markdown: `<sub>✦ …</sub>` footer after `---`). Do not
   stamp files the team or the course wrote.
 - YAML files use `.yaml` and start with `---` where the tool allows it.
+- Further reading: papers, books and docs found for a day go into `PAPERS.md`
+  under `### Tag NN · <topic>` (papers) or the sections *Bücher* / *Online*.
+  Each source appears once, at the day it first came up; a later day only adds
+  a note to the existing entry. Cite only what a trustworthy source confirms
+  (publisher, DOI, arXiv, proceedings, official docs): authors, year, title,
+  venue, no invented links.
+- `TODO.md`: remove items that are done; add repo work you notice that is not
+  a course task.
 
 ## Checks
 
