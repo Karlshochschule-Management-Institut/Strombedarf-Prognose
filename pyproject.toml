@@ -12,6 +12,7 @@ requires-python = ">=3.14"
 dependencies = [
     "dvc==3.67.1",
     "mlflow-skinny==3.18.0",
+    "pre-commit==4.7.0",
 ]
 
 [dependency-groups]
