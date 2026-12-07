@@ -1,0 +1,18 @@
+# AUFGABE A5: im Wurzelordner als .pre-commit-config.yaml kopieren (pre-commit liest sie nur dort), dann pre-commit install
+# Prüfungen vor jedem Commit. Einrichten mit: pre-commit install
+# Einmal über alle Dateien: pre-commit run --all-files
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      # Linter für Python, behebt einfache Befunde selbst. Notebooks prüfen wir nicht, sie dienen der Erkundung.
+      - id: ruff-check
+        args: [--fix]
+        types_or: [python, pyi]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # params.yaml, dvc.yaml und Co. müssen gültiges YAML sein
+      - id: check-yaml
+      # Keine neuen Dateien über 500 KB in Git. Daten und Modelle gehören zu DVC.
+      - id: check-added-large-files

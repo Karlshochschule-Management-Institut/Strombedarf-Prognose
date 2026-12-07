@@ -91,12 +91,27 @@ stehen hier Titel, über die man das Original findet.
 - Gundersen, Kjensmo (2018): *State of the Art: Reproducibility in Artificial
   Intelligence*, AAAI-18.
 
+### Tag 11 · Git, Branching und Pull Requests
+
+- Bacchelli, Bird (2013): *Expectations, Outcomes, and Challenges of Modern Code
+  Review*, ICSE 2013. Reviews finden weniger Fehler als erhofft, verbreiten aber
+  Wissen.
+- Sadowski, Söderberg, Church, Sipko, Bacchelli (2018): *Modern Code Review: A
+  Case Study at Google*, ICSE-SEIP 2018. Kleine Änderungen, schnelle Reviews.
+- Gousios, Pinzger, van Deursen (2014): *An Exploratory Study of the Pull-based
+  Software Development Model*, ICSE 2014. Wovon abhängt, ob ein Pull Request
+  angenommen wird.
+- Potvin, Levenberg (2016): *Why Google Stores Billions of Lines of Code in a
+  Single Repository*, Communications of the ACM 59(7). Zu ADR-0003.
+
 ## Bücher (optional)
 
 - Huyen (2022): *Designing Machine Learning Systems*, O'Reilly.
 - Kleppmann (2017): *Designing Data-Intensive Applications*, O'Reilly.
 - Humble, Farley (2010): *Continuous Delivery*, Addison-Wesley. Freigabe und
   Rollback (Tag 08).
+- Chacon, Straub (2014): *Pro Git*, 2. Auflage, Apress, frei auf
+  git-scm.com/book (Tag 11).
 
 ## Online
 
@@ -115,6 +130,10 @@ stehen hier Titel, über die man das Original findet.
   Pipelines*, *Remote Storage*
 - pytest-Dokumentation: *Get Started*, *How to use fixtures*, *How to
   monkeypatch*
+- GitHub Docs: *About pull request reviews*, *About rulesets* (Tag 11);
+  pre-commit.com, ruff (docs.astral.sh/ruff)
+- Driessen (2010): *A successful Git branching model*, nvie.com (Git Flow);
+  trunkbaseddevelopment.com (Tag 11)
 
 ## Tipps aus den Labs
 

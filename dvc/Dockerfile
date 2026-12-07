@@ -15,7 +15,7 @@ RUN git config --system user.name "MLOps-Kurs" \
  && git config --system --add safe.directory "*"
 
 # Pakete installieren (als root)
-# AUFGABE A4.1: in der Liste dvc==3.67.1 durch "dvc[s3]==3.67.1" ersetzen (S3-Zugang für MinIO),
+# AUFGABE Tag 10 A4.1: in der Liste dvc==3.67.1 durch "dvc[s3]==3.67.1" ersetzen (S3-Zugang für MinIO),
 # dann docker build -t team-dev:0.4 -f dvc/Dockerfile team
 COPY <<"EOT" /tmp/requirements.txt
 pandas==2.3.3

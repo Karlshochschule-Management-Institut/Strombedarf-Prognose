@@ -1,54 +1,47 @@
-# Tasks day 10 · Data versioning with DVC II
+# Tasks day 11 · Git, branching and pull requests
 
-Friday, 2026-12-04 · branch `lab10` · [Deutsch](TASKS-DE.md)
+Monday, 2026-12-07 · branch `lab11` · [Deutsch](TASKS-DE.md)
 
 The tasks are comments `# AUFGABE Ax.y` in the code, where you change it. The
-day-part files double as submission checklists. Open spots from day 9 are
-marked `# AUFGABE Tag 9 …`; their texts are on branch `lab09`.
+day-part files double as submission checklists. Open spots from days 9 and 10
+are marked `# AUFGABE Tag 9 …` and `# AUFGABE Tag 10 …`; their texts are on
+branches `lab09` and `lab10`. From today Git runs in the VS Code terminal, not
+in the container.
 
 ## Self-study task (14:30–16:00)
 
-[`taxi/SELBSTLERNAUFGABE-EN.md`](taxi/SELBSTLERNAUFGABE-EN.md), everyone on
+[`taxi/EN/SELBSTLERNAUFGABE.md`](taxi/EN/SELBSTLERNAUFGABE.md), everyone on
 their own, submission 23:59.
 
-| Task | What                                                                       | Where         |
-| ---- | -------------------------------------------------------------------------- | ------------- |
-| A5   | Bring back the depth-15 run via its commit, `dvc repro --force`            | commands only |
-| A6   | The same run in a fresh clone without cache, `md5sum` against `modell_md5` | commands only |
+| Task | What                                                          | Where                                                                              |
+| ---- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| A5   | pre-commit with ruff in the root folder, block on large files | [`taxi/vorlagen/pre-commit-config.yaml`](taxi/vorlagen/pre-commit-config.yaml)     |
+| A6   | One pull request on one of four topics, two reviews           | [`team/pipeline.py`](team/pipeline.py) (topic 2), [`team/vorlage/`](team/vorlage/) |
 
 ## Group task (13:00–14:30)
 
-[`team/GRUPPENAUFGABE-EN.md`](team/GRUPPENAUFGABE-EN.md), one submission per
+[`team/EN/GRUPPENAUFGABE.md`](team/EN/GRUPPENAUFGABE.md), one submission per
 team, 23:59.
 
-| Task | What                                                    | Where                                                                                                |
-| ---- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A4.1 | Team image with S3 access (`team-dev:0.4`)              | [`dvc/Dockerfile`](dvc/Dockerfile), [`team/vorlage/requirements.txt`](team/vorlage/requirements.txt) |
-| A4.2 | `protokoll()` and `--protokoll`, version 0.6.0          | [`team/pipeline.py`](team/pipeline.py)                                                               |
-| A4.3 | Remote `s3://dvc/team`, `dvc repro`, commit, `dvc push` | commands only                                                                                        |
-| A4.4 | A colleague clones                                      | commands only                                                                                        |
-| A4.5 | Run in MLflow, the team's data rules                    | [`team/vorlage/DATENREGELN.md`](team/vorlage/DATENREGELN.md)                                         |
+| Task | What                                                            | Where                                                                                            |
+| ---- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| A4.1 | Check the state: no password, no `config.local`                 | commands only                                                                                    |
+| A4.2 | Ruleset "main schützen", squash and merge only                  | GitHub, Settings                                                                                 |
+| A4.3 | Six questions on the branching strategy                         | [`team/vorlage/adr-0002-branching-strategie.md`](team/vorlage/adr-0002-branching-strategie.md)   |
+| A4.4 | Pull requests: PR template, ADR-0002, README sections, ADR-0003 | [`team/vorlage/`](team/vorlage/), guide [`team/vorlage/ANLEITUNG.md`](team/vorlage/ANLEITUNG.md) |
 
 ## Hands-on tutorial (08:00–12:15)
 
-[`taxi/MITMACHTUTORIUM-EN.md`](taxi/MITMACHTUTORIUM-EN.md), no submission.
+[`taxi/EN/MITMACHTUTORIUM.md`](taxi/EN/MITMACHTUTORIUM.md), no submission.
 
-| Task | What                                               | Where                                                                     |
-| ---- | -------------------------------------------------- | ------------------------------------------------------------------------- |
-| A1.1 | Start MinIO                                        | [`minio/compose.yaml`](minio/compose.yaml)                                |
-| A1.2 | Image `taxi-dvc:2` with S3 access                  | [`taxi/Dockerfile-dvc`](taxi/Dockerfile-dvc)                              |
-| A1.3 | Version 0.11.0                                     | [`taxi/fahrtdauer/__init__.py`](taxi/fahrtdauer/__init__.py)              |
-| A1.4 | Credentials with `--local`, `dvc push`             | commands only                                                             |
-| A2.1 | A colleague clones, `dvc pull`                     | commands only                                                             |
-| A2.2 | Depth 15 without `dvc push`: `Missing cache files` | [`taxi/params.yaml`](taxi/params.yaml)                                    |
-| A3.1 | State as a run in MLflow                           | [`taxi/fahrtdauer/protokoll.py`](taxi/fahrtdauer/protokoll.py) (run only) |
-| A3.2 | Back to depth 20, log before and after the commit  | [`taxi/params.yaml`](taxi/params.yaml)                                    |
-
-Without the state of day 9:
-[`taxi/vorlagen/dvc-nachholen.yaml`](taxi/vorlagen/dvc-nachholen.yaml).
+| Task | What                                                          | Where                                 |
+| ---- | ------------------------------------------------------------- | ------------------------------------- |
+| A1   | Clone the practice repository, branch, push to `main` fails   | `git-uebung` on GitHub, commands only |
+| A2   | Review in pairs: suggestion, Request changes, Approve, squash | GitHub                                |
+| A3   | Resolve a merge conflict in `params.yaml`, close the PR       | `git-uebung`, commands only           |
 
 All spots in the code: `git grep -n "AUFGABE A"`.
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>
