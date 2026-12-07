@@ -1,50 +1,70 @@
 """Pipeline Strombedarf: Netzlast in Deutschland für jede Stunde vorhersagen.
 
-Aufruf im Team-Image von Tag 4 (im Ordner mit dieser Datei):
-docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 --mount "type=bind,src=.,target=/work" team-dev:0.2 python pipeline.py
+Aufruf im Team-Image (im Ordner mit dieser Datei):
+docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.4 python pipeline.py
 """
-
-# AUFGABE Tag 9 A4.2: hier import yaml ergänzen
-from datetime import UTC, datetime
-from mlflow import MlflowClient
-from mlflow.exceptions import MlflowException
-from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
 
 import argparse
 import hashlib
 import itertools
 import json
+import os
+import pickle
+import platform
+import subprocess
+import time
+from datetime import UTC, datetime
+
 import mlflow
 import mlflow.sklearn
 import numpy as np
-import os
 import pandas as pd
-import pickle
-import platform
 import requests
 import sklearn
-import time
 import yaml
+from mlflow import MlflowClient
+from mlflow.exceptions import MlflowException
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
 
-__version__ = "0.5.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE Tag 10 A4.2: danach auf "0.6.0". AUFGABE A6 (Thema 2): nach den ruff-Befunden auf "0.6.1"
+__version__ = "0.6.0"
 EXPERIMENT = "team-strombedarf"
 TEAM = "strombedarf"  # Konvention: Pflicht-Tag team
-# NEU an Tag 7: Raster für die Hyperparameter-Suche, jede Kombination wird ein Kindlauf
+# Raster für die Hyperparameter-Suche, jede Kombination wird ein Kindlauf
 RASTER = {"learning_rate": [0.05, 0.1, 0.2], "max_iter": [100, 300]}
 ZIEL = "modell_mape"  # nach dieser Kennzahl wählt die Suche, kleiner ist besser
-# NEU an Tag 8: Name in der Model Registry, Einstellungen des Modells für den Einzellauf, Freigabekriterium
+# Name in der Model Registry, Einstellungen des Modells für den Einzellauf, Freigabekriterium
 MODELL = "strombedarf-last"
-PARAMETER = {}  # für die zweite Version: die beste Kombination aus der Suche von Tag 7
+PARAMETER = {}  # für die zweite Version: die beste Kombination aus der Suche
 KLEINER_IST_BESSER = True
 VERGLEICH = "naiv_mape"  # die einfache Prognose, die der challenger schlagen muss
 MINDESTENS_BESSER = 0.01  # der challenger muss um mindestens 1 % besser sein als der champion, siehe FREIGABE.md
-DEFAULT_DATA_PATH = f"data/{MODELL}.parquet"
 DEFAULT_CONFIG_FILE = "params.yaml"
-datastore = ""
-EINSTELLUNGEN = ""
 
-# Alle Einstellungen an einer Stelle. Fester Zeitraum statt „die letzten 104 Wochen“.
+# Dateien der DVC-Stufen
+ROH = "daten/roh.parquet"  # Stufe holen
+TEILE = "daten/teile.pkl"  # Stufe vorbereiten
+MODELL_DVC = "models/dvc-modell.pkl"  # Stufe trainieren
+METRIKEN = "metriken.json"  # Stufe trainieren
+DEFAULT_DATA_PATH = ROH
+datastore = DEFAULT_DATA_PATH
+
+# Standardwerte für Import und Tests. main() liest params.yaml darüber.
+EINSTELLUNGEN = {
+    "seed": 42,
+    "daten_von": "2024-11-04",
+    "daten_bis": "2026-11-02",
+    "test_wochen": 8,
+    "staedte": {
+        "Hamburg": [53.55, 9.99],
+        "Berlin": [52.52, 13.40],
+        "Köln": [50.94, 6.96],
+        "Frankfurt": [50.11, 8.68],
+        "München": [48.14, 11.58],
+    },
+    "learning_rate": 0.1,
+    "max_iter": 100,
+}
 MERKMALE = ["stunde", "wochentag", "monat", "temperatur", "last_vor_2_tagen", "last_vor_1_woche"]
 SMARD = "https://www.smard.de/app/chart_data/410/DE"
 
@@ -65,6 +85,17 @@ def json_holen(url, params=None, versuche=3):
         time.sleep(10 * versuch)
     antwort.raise_for_status()
     return antwort.json()
+
+
+def einstellungen_lesen(config_file=DEFAULT_CONFIG_FILE):
+    """Liest params.yaml. Der Abschnitt trainieren wird flach übernommen, damit learning_rate und max_iter in EINSTELLUNGEN stehen."""
+    if not os.path.exists(config_file):
+        print(f"{config_file} fehlt, es gelten die Standardwerte")
+        return {}
+    with open(config_file, encoding="utf-8") as f:
+        daten = yaml.safe_load(f)
+    trainieren = daten.pop("trainieren", {})
+    return daten | trainieren
 
 
 def laden():
@@ -111,6 +142,7 @@ def laden():
         "stunden": len(df),
         "sha256": pruefsumme(df),
     }
+    os.makedirs(os.path.dirname(datastore), exist_ok=True)
     df.to_parquet(datastore)
     return pd.read_parquet(datastore), datenstand
 
@@ -120,7 +152,7 @@ def vorbereiten(daten):
     df = daten.copy()
     lokal = df.index.tz_convert("Europe/Berlin")
     df["stunde"] = lokal.hour
-    df["wochentag"] = lokal.dayofweek
+    df["wochentag"] = lokal.day_of_week
     df["monat"] = lokal.month
     df["last_vor_2_tagen"] = df["last_mwh"].shift(48)
     df["last_vor_1_woche"] = df["last_mwh"].shift(168)
@@ -135,20 +167,14 @@ def vorbereiten(daten):
         "y_test": test["last_mwh"],
     }
 
-def einstellungen_lesen(config_file):
-    print(f"thisisourconfigfile: {config_file}")
-    with open(config_file, "r", encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    print(data)
-
 
 def trainieren(teile, **parameter):
     """Trainiert ein Modell. parameter überschreibt einzelne Einstellungen, etwa bei der Suche."""
-    # AUFGABE Tag 9 A4.2: Damit die Werte aus params.yaml ankommen, learning_rate und max_iter aus EINSTELLUNGEN lesen,
-    # z. B. .
-    # Hinweis: Ohne DVC-Stufe stehen die beiden Werte nicht in EINSTELLUNGEN, sie brauchen dort dann einen Standardwert.
-
-    modell = HistGradientBoostingRegressor(learning_rate=EINSTELLUNGEN["learning_rate"], max_iter=..., random_state=EINSTELLUNGEN["seed"])
+    modell = HistGradientBoostingRegressor(
+        learning_rate=EINSTELLUNGEN["learning_rate"],
+        max_iter=EINSTELLUNGEN["max_iter"],
+        random_state=EINSTELLUNGEN["seed"],
+    )
     modell.set_params(**parameter)
     modell.fit(teile["X_train"], teile["y_train"])
     return modell
@@ -189,52 +215,111 @@ def speichern(modell, metadaten, ziel="models"):
         json.dump(metadaten, f, indent=2, ensure_ascii=False)
 
 
-# AUFGABE Tag 9 A4.2: vor main() die Konstanten ROH und TEILE und die drei Funktionen
-# holen(), stufe_vorbereiten() und stufe_trainieren() einfügen. Code: Branch lab09, team/vorlage/ANLEITUNG.md, Abschnitt 2.
-# holen() legt die Rohdaten in daten/roh.parquet ab, stufe_vorbereiten() schreibt daten/teile.pkl,
-# stufe_trainieren() liest params.yaml und schreibt models/dvc-modell.pkl und metriken.json.
+# DVC-Stufen: jede liest und schreibt nur die Dateien aus dvc.yaml
 
-# AUFGABE Tag 10 A4.2: vor main() die Funktion protokoll(autor) einfügen (Code: Branch lab10, team/vorlage/ANLEITUNG.md, Abschnitt 2).
-# Sie hält den committeten und gepushten Stand als Lauf in MLflow fest (Tags git_commit, daten_md5).
+
+def holen():
+    """DVC-Stufe holen: Rohdaten für den Zeitraum aus params.yaml nach ROH."""
+    _, datenstand = laden()
+    print(f"Rohdaten: {datenstand['stunden']} Stunden nach {datastore}")
+
+
+def stufe_vorbereiten():
+    """DVC-Stufe vorbereiten: Merkmale und Zeitsplit aus den Rohdaten, Ergebnis nach TEILE."""
+    teile = vorbereiten(pd.read_parquet(ROH))
+    os.makedirs(os.path.dirname(TEILE), exist_ok=True)
+    with open(TEILE, "wb") as f:
+        pickle.dump(teile, f)
+    print(f"Vorbereitet: {len(teile['X_train'])} Trainings- und {len(teile['X_test'])} Testzeilen")
+
+
+def stufe_trainieren():
+    """DVC-Stufe trainieren: Modell aus TEILE mit den Einstellungen aus params.yaml, Kennzahlen nach METRIKEN."""
+    with open(TEILE, "rb") as f:
+        teile = pickle.load(f)
+    modell = trainieren(teile)
+    kennzahlen = bewerten(modell, teile)
+    os.makedirs(os.path.dirname(MODELL_DVC), exist_ok=True)
+    with open(MODELL_DVC, "wb") as f:
+        pickle.dump(modell, f)
+    with open(METRIKEN, "w", encoding="utf-8") as f:
+        json.dump({name: round(float(wert), 4) for name, wert in kennzahlen.items()}, f, indent=2)
+    print(f"learning_rate={EINSTELLUNGEN['learning_rate']}, max_iter={EINSTELLUNGEN['max_iter']}: {ZIEL} {kennzahlen[ZIEL]:.4f}")
+
+
+def dvc_md5(pfad):
+    """Prüfsumme einer DVC-Ausgabe, aus dvc.lock gelesen."""
+    with open("dvc.lock", encoding="utf-8") as f:
+        lock = yaml.safe_load(f)
+    for stufe in lock["stages"].values():
+        for ausgabe in stufe.get("outs", []):
+            if ausgabe["path"] == pfad:
+                return ausgabe["md5"]
+    raise KeyError(f"{pfad} steht nicht in dvc.lock. Erst dvc repro.")
+
+
+def protokoll(autor):
+    """NEU an Tag 10: den committeten und gepushten Stand als Lauf in MLflow festhalten."""
+    if subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip():
+        print("Es gibt Änderungen ohne Commit. Erst git add und git commit, dann protokollieren.")
+        return
+    if subprocess.run(["dvc", "status", "--cloud", "--quiet"]).returncode != 0:
+        print("Im Remote fehlen Daten. Erst dvc push, dann protokollieren.")
+        return
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    daten_md5 = dvc_md5(ROH)
+    with open(METRIKEN, encoding="utf-8") as f:
+        kennzahlen = json.load(f)
+    parameter = {"learning_rate": EINSTELLUNGEN["learning_rate"], "max_iter": EINSTELLUNGEN["max_iter"]}
+    mlflow.set_experiment(EXPERIMENT)
+    with mlflow.start_run(run_name=f"{datetime.now():%Y-%m-%d} dvc {commit[:7]}"):
+        mlflow.set_tags({
+            "team": TEAM,
+            "autor": autor,
+            "zweck": "dvc",
+            "code": __version__,
+            "git_commit": commit,
+            "daten_md5": daten_md5,
+        })
+        mlflow.log_params(parameter)
+        mlflow.log_metrics(kennzahlen)
+        mlflow.log_artifact("dvc.lock")
+    print(f"Lauf protokolliert: Commit {commit[:7]}, Daten {daten_md5[:8]}")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Team-Pipeline: ein Lauf oder eine Hyperparameter-Suche.")
+    parser = argparse.ArgumentParser(description="Team-Pipeline: ein Lauf, eine Hyperparameter-Suche oder eine DVC-Stufe.")
     parser.add_argument("--suche", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
-    parser.add_argument("--config", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
-    parser.add_argument("--freigabe", action="store_true", help="NEU an Tag 8: champion und challenger vergleichen")
-    parser.add_argument(
-        "--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet"
-    )
-    parser.add_argument("--datastore", action="store_true", default=DEFAULT_DATA_PATH, help="Data Storage Location")
-    # AUFGABE Tag 9 A4.2: hier die Optionen --holen und --stufe {vorbereiten,trainieren} ergänzen (Branch lab09: team/vorlage/ANLEITUNG.md)
-    # AUFGABE Tag 10 A4.2: hier die Option --protokoll ergänzen (action="store_true")
+    parser.add_argument("--freigabe", action="store_true", help="champion und challenger vergleichen")
+    parser.add_argument("--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet")
+    parser.add_argument("--config", default=DEFAULT_CONFIG_FILE, help="Datei mit den Einstellungen")
+    parser.add_argument("--holen", action="store_true", help="DVC-Stufe holen: Rohdaten laden")
+    parser.add_argument("--stufe", choices=["vorbereiten", "trainieren"], help="eine DVC-Stufe ausführen")
+    parser.add_argument("--protokoll", action="store_true", help="den committeten Stand in MLflow festhalten")
     args = parser.parse_args()
-    # AUFGABE Tag 10 A4.2: hier bei --protokoll protokoll(args.autor) aufrufen und return
-    global datastore
-    print(DEFAULT_CONFIG_FILE) #debug
-    DEFAULT_DATA_PATH
+    EINSTELLUNGEN.update(einstellungen_lesen(args.config))
 
-    if not args.datastore:
-        datastore = DEFAULT_DATA_PATH
-    else:
-        datastore = args.datastore
-
-    if not args.config:
-        EINSTELLUNGEN = einstellungen_lesen(DEFAULT_CONFIG_FILE)
-    else:
-        EINSTELLUNGEN = einstellungen_lesen(args.config)
-
-
-    # AUFGABE Tag 9 A4.2: hier je nach --holen bzw. --stufe holen(), stufe_vorbereiten() oder stufe_trainieren() aufrufen und return
+    if args.holen:
+        holen()
+        return
+    if args.stufe == "vorbereiten":
+        stufe_vorbereiten()
+        return
+    if args.stufe == "trainieren":
+        stufe_trainieren()
+        return
+    if args.protokoll:
+        protokoll(args.autor)
+        return
     if args.freigabe:
         freigabe()
         return
+
     zweck = "suche" if args.suche else "einzellauf"
     mlflow.set_experiment(EXPERIMENT)
-    # NEU an Tag 7: Autologging, das Modell loggen wir weiter selbst
+    # Autologging, das Modell loggen wir weiter selbst
     mlflow.sklearn.autolog(log_models=False)
-    # NEU an Tag 7: Laufname und Pflicht-Tags nach unserer Konvention
+    # Laufname und Pflicht-Tags nach unserer Konvention
     with mlflow.start_run(run_name=f"{datetime.now():%Y-%m-%d} {zweck}"):
         mlflow.set_tags({"team": TEAM, "autor": args.autor, "zweck": zweck})
         if args.suche:
@@ -244,7 +329,7 @@ def main():
 
 
 def suche():
-    """NEU an Tag 7: Hyperparameter-Suche. Elternlauf mit einem Kindlauf pro Kombination."""
+    """Hyperparameter-Suche. Elternlauf mit einem Kindlauf pro Kombination."""
     daten, datenstand = laden()
     print("Datenstand:", datenstand)
     mlflow.set_tags({"code": __version__, "daten_sha256": datenstand["sha256"]})
@@ -303,7 +388,7 @@ def lauf():
     print("Gespeichert: models/modell.pkl und models/modell.json")
     # Metadaten und Modell als Artefakte in MLflow
     mlflow.log_dict(metadaten, "metadaten.json")
-    # NEU an Tag 8: gleich registrieren, jeder Einzellauf wird eine neue Version
+    # gleich registrieren, jeder Einzellauf wird eine neue Version
     info = mlflow.sklearn.log_model(
         modell, name="modell", serialization_format="cloudpickle", registered_model_name=MODELL
     )
@@ -311,7 +396,7 @@ def lauf():
 
 
 def als_challenger(version, metadaten):
-    """NEU an Tag 8: neue Version beschreiben und als challenger markieren."""
+    """Neue Version beschreiben und als challenger markieren."""
     client = MlflowClient()
     parameter = metadaten["parameter"] or "Standard"
     client.update_model_version(
@@ -324,7 +409,7 @@ def als_challenger(version, metadaten):
 
 
 def freigabe():
-    """NEU an Tag 8: champion und challenger auf demselben Testteil bewerten.
+    """champion und challenger auf demselben Testteil bewerten.
     Das Ergebnis kommt als Tags an den challenger. Den Alias champion setzt ein Mensch in der Oberfläche."""
     client = MlflowClient()
     versionen = {}
