@@ -3,4 +3,4 @@
     remote = minio
 ['remote "minio"']
     url = s3://dvc/taxi
-    endpointurl = http://host.docker.internal:9000
+    endpointurl = http://khmi-training.vnet.pwd.red:9000/

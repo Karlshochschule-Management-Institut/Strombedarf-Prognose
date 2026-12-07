@@ -1,22 +1,34 @@
-# AUFGABE Tag 9 A4.4: an euer Projekt anpassen (Pfad der Rohdaten), dann dvc repro
-# Vorlage für die DVC-Pipeline Ihres Teams. Nach lab4/team kopieren.
-# Wartung: statt daten/roh.parquet steht hier daten/CMAPSSData.zip
+# Die DVC-Pipeline des Teams. Jede Stufe: Befehl (cmd), was sie braucht (deps, params), was sie erzeugt (outs).
 stages:
-  vorbereiten:
-    cmd: python pipeline.py --laden
+  holen:
+    cmd: python pipeline.py --holen
     deps:
-      - pipeline.py
-    outs:
-      - daten/strombedarf-last.parquet
-  trainieren:
-    cmd: python pipeline.py
-    deps:
-      - daten/strombedarf-last.parquet
       - pipeline.py
     params:
+      - daten_von
+      - daten_bis
+      - staedte
+    outs:
+      - daten/roh.parquet
+  vorbereiten:
+    cmd: python pipeline.py --stufe vorbereiten
+    deps:
+      - daten/roh.parquet
+      - pipeline.py
+    params:
+      - test_wochen
+    outs:
+      - daten/teile.pkl
+  trainieren:
+    cmd: python pipeline.py --stufe trainieren
+    deps:
+      - daten/teile.pkl
+      - pipeline.py
+    params:
+      - seed
       - trainieren
     outs:
-      - models/strombedarf-last.pkl
+      - models/dvc-modell.pkl
     metrics:
       - metriken.json:
           cache: false
