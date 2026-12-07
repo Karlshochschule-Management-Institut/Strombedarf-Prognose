@@ -1,87 +1,101 @@
-# Day 10 · Group task: one remote for the team
+# Day 11 · Group task: the team repository on GitHub
 
-13:00–14:30 · folder `team/` · [All tasks](../TASKS-EN.md) ·
-[Deutsch](GRUPPENAUFGABE-DE.md)
+13:00–14:30 · folders `team/` and `.github/` · [All tasks](../../TASKS-EN.md) ·
+[Deutsch](../DE/GRUPPENAUFGABE.md)
 
-One person shares the screen; MinIO and MLflow run on their machine. No
-plenary. The code for A4.2 is in [`vorlage/ANLEITUNG.md`](vorlage/ANLEITUNG.md),
-section 2 (German).
+Following [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md) (German). One
+person shares the screen. No plenary. Git in the VS Code terminal, not in the
+container.
 
-**Prerequisite:** the group task of day 9 is done (version 0.5.0, `dvc.yaml`
-with `vorbereiten` and `trainieren`). Open spots from day 9 are marked
-`# AUFGABE Tag 9 …` in the code; their guide is on branch `lab09`.
+**Deviations from the course:**
 
-**Differences from the course:** `lab4/team` is `team/`, the packages of the
-team image are in [`../dvc/Dockerfile`](../dvc/Dockerfile) (the list from
-[`vorlage/requirements.txt`](vorlage/requirements.txt) is already there, except
-`dvc[s3]`). The shell starts in the repo root with `-w /work/team`, the clone
-needs `cd /tmp/kollegin/team`. `--protokoll` checks the whole repo with
-`git status`, including `taxi/`.
+- Our team repository already exists: this repo,
+  `Karlshochschule-Management-Institut/mlops-shango`, with `taxi/` and `team/`.
+  `git remote add origin` and the first push are not needed. If you work with
+  a fork, the team repository is your `upstream`.
+- `.gitattributes` with `* text=auto eol=lf` is already in the root folder.
+- `git log --all --oneline -S kurs-minio-2026` finds commits here (5 as of
+  07.12.): the MinIO password is a fixed course value and appears in the task
+  texts. Instead, check that no `.dvc/config.local` is in Git
+  (`git ls-files | grep config.local` without output) and no real password.
+- The ADRs go into `team/docs/adr/`, the pull request template into `.github/`
+  in the root folder (GitHub only reads it there). The templates are in
+  [`vorlage/`](../vorlage/), not in `lab11/team/vorlagen`.
+- The ruleset applies to the whole repo, including `taxi/`.
 
-## A4 · One remote for the team
+## A4 · The team project on GitHub
 
-| Time  | Task                                                                                             | Where                                              |
-| ----- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| 13:00 | A4.1: `dvc[s3]` into the team image, `docker build -t team-dev:0.4 -f dvc/Dockerfile team`       | [`../dvc/Dockerfile`](../dvc/Dockerfile)           |
-| 13:00 | A4.2: function `protokoll`, option `--protokoll`, version `0.6.0`                                | [`pipeline.py`](pipeline.py)                       |
-| 13:20 | A4.3: add remote `s3://dvc/team`, `dvc repro`, commit, `dvc push` (commands below)               | commands only                                      |
-| 13:40 | A4.4: clone into `/tmp/kollegin`, first `dvc pull` fails, credentials with `--local`, `dvc pull` | commands only                                      |
-| 13:55 | A4.5: `python pipeline.py --protokoll`, then fill in `DATENREGELN.md` together                   | [`vorlage/DATENREGELN.md`](vorlage/DATENREGELN.md) |
+| Time  | Task                                                                                             | Where                                                                                   |
+| ----- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| 13:00 | A4.1: check the state: `git status`, no password, no `config.local`; everyone clones             | commands only                                                                           |
+| 13:15 | A4.2: ruleset "main schützen", squash and merge only, automatically delete head branches         | GitHub, Settings                                                                        |
+| 13:25 | A4.3: answer the six questions on the branching strategy together                                | [`vorlage/adr-0002-branching-strategie.md`](../vorlage/adr-0002-branching-strategie.md) |
+| 13:35 | A4.4 A: pull request template as `.github/pull_request_template.md`                              | [`vorlage/pull_request_template.md`](../vorlage/pull_request_template.md)               |
+| 13:35 | A4.4 B: `team/docs/adr/0002-branching-strategie.md`                                              | [`vorlage/adr-0002-branching-strategie.md`](../vorlage/adr-0002-branching-strategie.md) |
+| 13:35 | A4.4 C: two sections in `team/README.md`, ADR-0001 from day 3 as `team/docs/adr/0001-<thema>.md` | [`vorlage/readme-abschnitt.md`](../vorlage/readme-abschnitt.md)                         |
+| 13:35 | A4.4 D: `team/docs/adr/0003-ein-repository.md`                                                   | [`vorlage/adr-0003-ein-repository.md`](../vorlage/adr-0003-ein-repository.md)           |
+| Extra | Release `v0.6.0` on GitHub                                                                       | GitHub, Releases                                                                        |
 
-Shell in the container, your initials instead of `kuerzel` (`AUTOR=kuerzel just
-team-shell team-dev:0.4`):
+Ruleset (A4.2) on GitHub: Settings, Rules, Rulesets, New branch ruleset, name
+`main schützen`, Active, Include default branch, Require a pull request before
+merging with 1 approval, Dismiss stale pull request approvals, Require
+conversation resolution. Then Settings, General, Pull Requests: only Allow
+squash merging, Automatically delete head branches on. This needs the Admin
+role in the repository.
+
+Pull requests (A4.4), each person, your initials instead of `ab`:
 
 ```bash
-docker run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.4
+git switch main
+git pull
+git switch -c ab/pr-vorlage
+git add .github
+git commit -m "Vorlage für Pull Requests"
+git push -u origin ab/pr-vorlage
 ```
 
-Rootless Podman: `--userns=keep-id` after `podman run`, the image runs as user
-`kurs`.
+Reviews go round: A by B, B by C, C by D, D by A. Each review has at least one
+comment on a line. After the approval: Squash and merge. A best merges first,
+so all later pull requests have the template.
 
-A4.3 and A4.4 in the shell:
-
-```bash
-dvc remote add -d minio s3://dvc/team
-dvc remote modify minio endpointurl http://host.docker.internal:9000
-dvc remote modify --local minio access_key_id kurs
-dvc remote modify --local minio secret_access_key kurs-minio-2026
-dvc repro
-git add .
-git commit -m "Team: Remote MinIO und protokoll"
-dvc push
-git clone /work /tmp/kollegin
-cd /tmp/kollegin/team
-dvc pull
-dvc remote modify --local minio access_key_id kurs
-dvc remote modify --local minio secret_access_key kurs-minio-2026
-dvc pull
-dvc status
-cd /work/team
-```
+ADR-0003 concerns us directly: this repo is already a monorepo with two
+projects. Write down whether it should stay that way when Terraform (day 12)
+and GitHub Actions (day 13) are added.
 
 ## Submission
 
-One person per team by 23:59, under *Aufgaben*.
+One person per team by 23:59, under *Assignments*.
 
-- [ ] `team/DATENREGELN.md` (from `vorlage/DATENREGELN.md`)
-- [ ] `team/.dvc/config`
-- [ ] `team/pipeline.py`
-- [ ] Screenshot of the run in MLflow with the tags
+- [ ] `team/docs/adr/0002-branching-strategie.md`
+- [ ] Screenshot of the Rulesets page
+- [ ] Link to the repository as a comment
 - [ ] AI use (whether and what for)
 
 Check first:
 
-- [ ] `__version__` is `0.6.0`
-- [ ] `.dvc/config.local` is **not** included, `DATENREGELN.md` contains no
-      password, only `<passwort>`
-- [ ] `dvc push` reported `3 files pushed`, the clone fetched three files
-- [ ] The run carries `git_commit`, `daten_md5`, `zweck` = `dvc` and `autor`
-- [ ] `DATENREGELN.md` names at least three typical mistakes with consequence
-      and remedy, and says how you restore an old run
+- [ ] No `.dvc/config.local` in Git, no real password in the history
+- [ ] Ruleset "main schützen" is Active, only squash and merge allowed
+- [ ] ADR-0002 answers all six questions, the alternatives are filled in
+- [ ] Each person has a pull request with review; each review has a comment on
+      a line
+- [ ] Whatever wasn't merged by 14:30 is merged by 23:59
 
-More messages and fixes: [`vorlage/ANLEITUNG.md`](vorlage/ANLEITUNG.md),
-section *Wenn es hakt*.
+## Troubleshooting
+
+| Message                                                  | Fix                                                                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `remote: Repository not found`                           | Invitation to the organisation not accepted yet, or signed in with another GitHub account               |
+| `GH013: Repository rule violations found`                | Branch protection works. Create a branch, `git push -u origin <branch>`                                 |
+| `rejected ... (fetch first)`                             | GitHub has newer commits, e.g. from Commit suggestion. First `git pull`, then `git push`                |
+| `Merging is blocked`                                     | The approval is missing, or a comment is open: Resolve conversation                                     |
+| `This branch has conflicts that must be resolved`        | `git fetch`, `git merge origin/main`, resolve in VS Code, `git add`, `git commit --no-edit`, `git push` |
+| `GH007: Your push would publish a private email address` | Set the noreply address, `git commit --amend --reset-author --no-edit`, push again                      |
+| `detected dubious ownership in repository`               | Run the `git config --global --add safe.directory …` command from the message                           |
+| The log shows `MLOps-Kurs`                               | The commit ran in the container. From today Git runs in the VS Code terminal                            |
+
+More: [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md), section *Wenn es
+hakt*.
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>

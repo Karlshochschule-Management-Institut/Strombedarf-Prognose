@@ -1,78 +1,95 @@
-# Day 10 · Self-study task: bringing back an old run
+# Day 11 · Self-study task: pre-commit and two reviews
 
-14:30–16:00 · folder `taxi/` · [All tasks](../TASKS-EN.md) ·
-[Deutsch](SELBSTLERNAUFGABE-DE.md)
+14:30–16:00 · folders `taxi/` and `team/` · [All tasks](../../TASKS-EN.md) ·
+[Deutsch](../DE/SELBSTLERNAUFGABE.md)
 
-Everyone on their own, in the shell with `taxi-dvc:2` as in the
-[hands-on tutorial](MITMACHTUTORIUM-EN.md). MLflow and MinIO are running.
+Each person individually, in the VS Code terminal, not in the container.
 
-**Differences from the course:** go back to your own branch with `git switch -`
-instead of `git checkout main`. The fresh clone needs `cd /tmp/frisch/taxi`, go
-back with `cd /work/taxi`.
+**Deviations from the course:**
 
-## A5 · Bringing back an old run
+- pre-commit only reads `.pre-commit-config.yaml` in the root folder of the Git
+  repo. So the file goes into `mlops-shango/`, not into `taxi/`, and applies to
+  `taxi/` and `team/` together.
+- `taxi/` is already clean: ruff finds nothing there; instead of
+  `Found 6 errors (4 fixed, 2 remaining)` you see `Passed`. Over all files,
+  ruff reports one finding in `team/pipeline.py`
+  (`F841 Local variable EINSTELLUNGEN is assigned to but never used`). Topic 2
+  in A6 fixes it, not A5.
+- The raw data only exists for whoever ran `dvc pull`. Without
+  `taxi/daten/roh/fahrten.parquet`: test with `gross.bin` (below).
 
-Commands only. In MLflow (experiment `taxi-fahrtdauer`, filter
-`tags.zweck = "dvc"`) open the run with `max_depth` 15 and note the commit from
-`git_commit`:
+## A5 · pre-commit with ruff
 
-```bash
-git checkout <commit>
-dvc checkout
-dvc status
-cat metriken.json
-dvc repro --force
-git status --short
-git switch -
-dvc checkout
-```
-
-Three sentences: what did Git bring back, what did DVC, and why is the RMSE
-the same?
-
-Self-check: depth 15 with the February data gives 5.0738, before and after,
-and `git status --short` stays empty. Still on January: 5.0930.
-
-## A6 · The same run without your cache
-
-Commands only, the commit from A5 instead of `<commit>`:
+In [`../vorlagen/pre-commit-config.yaml`](../vorlagen/pre-commit-config.yaml).
+Activate the environment (`source .venv/bin/activate`, Windows
+`.venv\Scripts\Activate.ps1`, or the one from day 1), then in the root folder:
 
 ```bash
-git clone /work /tmp/frisch
-cd /tmp/frisch/taxi
-dvc remote modify --local minio access_key_id kurs
-dvc remote modify --local minio secret_access_key kurs-minio-2026
-git checkout <commit>
-dvc pull
-md5sum models/modell.pkl
-cd /work/taxi
+python -m pip install pre-commit==4.7.0
+git status
+cp taxi/vorlagen/pre-commit-config.yaml .pre-commit-config.yaml
+pre-commit install
+pre-commit run --files $(git ls-files taxi)
+pre-commit run --all-files
+git add .pre-commit-config.yaml
+git commit -m "pre-commit mit ruff"
+python -c "open('gross.bin', 'wb').write(b'0' * 600000)"
+git add gross.bin
+git commit -m "Große Datei"
+git restore --staged gross.bin
+rm gross.bin
 ```
 
-Five sentences: what else would you need to record so that the run comes out
-the same in a year? Think of the five versions from day 5.
+Expected: three times `Passed` for `taxi`. `--all-files` reports
+`ruff check ... Failed` with the finding in `team/pipeline.py` (see above);
+commit anyway: on commit ruff only checks the changed files. The second commit
+is blocked: `gross.bin (586 KB) exceeds 500 KB.` With the raw data:
+`git add -f taxi/daten/roh/fahrten.parquet`,
+`git commit -m "Rohdaten in Git"`, message
+`taxi/daten/roh/fahrten.parquet (1254 KB) exceeds 500 KB.`, then
+`git restore --staged taxi/daten/roh/fahrten.parquet`.
+
+## A6 · One pull request and two reviews in the team repository
+
+Agree in the team who takes which topic. `git switch main`, `git pull`,
+`git switch -c ab/thema`. Pull request by 15:30.
+
+| Topic                             | What                                                                                                                                               | Where                                                                                            |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 1. pre-commit for the team        | Already in the root folder after A5. In `team/README.md` a section "pre-commit einrichten" with the commands from A5                               | [`../../team/vorlage/pre-commit-config.yaml`](../../team/vorlage/pre-commit-config.yaml)         |
+| 2. ruff findings in `pipeline.py` | `ruff check team/pipeline.py`, `--fix`, the rest by hand until `All checks passed!`, `__version__` to `0.6.1`. Then `dvc repro`, commit `dvc.lock` | [`../../team/pipeline.py`](../../team/pipeline.py)                                               |
+| 3. Git rules in `DATENREGELN.md`  | Section "Git und Pull Requests": five rules, three typical mistakes with consequence and remedy                                                    | `team/DATENREGELN.md`                                                                            |
+| 4. ADR-0003 or CODEOWNERS         | ADR-0003 if not finished. Otherwise `.github/CODEOWNERS` with `* @Karlshochschule-Management-Institut/<team>`                                      | [`../../team/vorlage/adr-0003-ein-repository.md`](../../team/vorlage/adr-0003-ein-repository.md) |
+
+Topic 2: `pipeline.py` is a dependency in `team/dvc.yaml`. The person with the
+data fetches your branch, runs `dvc repro` and `dvc push` in the container
+(same metrics; in `dvc.lock` only the checksum of `pipeline.py` changes) and
+commits `dvc.lock`. If that's not possible today, tomorrow morning before the
+merge.
+
+Then review two pull requests of team members, each with at least one comment
+on a line, submitted with Approve or Request changes. With two people in the
+team, or without a second pull request by 18:00: one more from another team.
 
 ## Submission
 
-Everyone by 23:59 under *Aufgaben*.
+Each person by 23:59, under *Assignments*.
 
-- [ ] A5: screenshot of the run with the tags
-- [ ] A5: output of `dvc repro --force`
-- [ ] A5: three sentences: what Git brought back, what DVC, why the RMSE is
-      the same
-- [ ] A6: output of `md5sum models/modell.pkl`
-- [ ] A6: five sentences: what else you would need to record
+- [ ] A5: output of `pre-commit run` with all `Passed`
+- [ ] A5: output of the blocked commit
+- [ ] A6: link to your pull request
+- [ ] A6: links to the two pull requests you reviewed
 - [ ] AI use (what for, if any), one sentence at the end
 
 Check first:
 
-- [ ] `dvc repro --force` gave the same RMSE as the run
-- [ ] `git status --short` was empty afterwards
-- [ ] You went back with `git switch -` and `dvc checkout`
-- [ ] `3 files fetched and 3 files added`, and the checksum from `md5sum`
-      equals the tag `modell_md5`
-- [ ] Linux with Docker only: `exit`, then in the repo root
-      `sudo chown -R $USER .`
+- [ ] `.pre-commit-config.yaml` is in the root folder and committed
+- [ ] The commit with the large file was blocked with `exceeds 500 KB`; the
+      file is out again
+- [ ] Topic 2: `ruff check team/pipeline.py` reports `All checks passed!`,
+      `__version__` is `0.6.1`
+- [ ] Your two reviews each have a comment on a line
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>

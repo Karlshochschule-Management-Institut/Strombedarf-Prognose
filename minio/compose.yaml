@@ -1,7 +1,7 @@
 # MinIO für den Kurs: ein Speicher wie S3, als Remote für DVC. Starten mit: docker compose up -d
 # Konsole im Browser: http://localhost:9001, Anmeldung mit kurs und kurs-minio-2026
 # Nur für den eigenen Rechner. Echte Zugangsdaten gehören nie in eine Datei im Repository (Tag 12).
-# AUFGABE A1.1: im Wurzelordner docker compose -f minio/compose.yaml up -d, dann http://localhost:9001
+# AUFGABE Tag 10 A1.1: im Wurzelordner docker compose -f minio/compose.yaml up -d, dann http://localhost:9001
 name: kurs-minio
 
 services:

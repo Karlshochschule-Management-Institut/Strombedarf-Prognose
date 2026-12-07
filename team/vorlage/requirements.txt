@@ -1,5 +1,5 @@
 # Entwicklungsumgebung für das Team-Projekt (Tag 4, ab Tag 6 mit MLflow, ab Tag 9 mit DVC, ab Tag 10 mit S3-Zugang)
-# AUFGABE A4.1: dvc[s3] statt dvc; im Repo steht die Liste in dvc/Dockerfile
+# AUFGABE Tag 10 A4.1: dvc[s3] statt dvc; im Repo steht die Liste in dvc/Dockerfile
 pandas==2.3.3
 pyarrow==22.0.0
 scikit-learn==1.7.2

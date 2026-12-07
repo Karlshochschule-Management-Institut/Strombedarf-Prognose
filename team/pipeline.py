@@ -27,7 +27,7 @@ import sklearn
 import time
 import yaml
 
-__version__ = "0.5.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE A4.2: danach auf "0.6.0"
+__version__ = "0.5.0"  # AUFGABE Tag 9 A4.2: auf "0.5.0" setzen. AUFGABE Tag 10 A4.2: danach auf "0.6.0". AUFGABE A6 (Thema 2): nach den ruff-Befunden auf "0.6.1"
 EXPERIMENT = "team-strombedarf"
 TEAM = "strombedarf"  # Konvention: Pflicht-Tag team
 # NEU an Tag 7: Raster für die Hyperparameter-Suche, jede Kombination wird ein Kindlauf
@@ -194,7 +194,7 @@ def speichern(modell, metadaten, ziel="models"):
 # holen() legt die Rohdaten in daten/roh.parquet ab, stufe_vorbereiten() schreibt daten/teile.pkl,
 # stufe_trainieren() liest params.yaml und schreibt models/dvc-modell.pkl und metriken.json.
 
-# AUFGABE A4.2: vor main() die Funktion protokoll(autor) einfügen (Code: vorlage/ANLEITUNG.md, Abschnitt 2).
+# AUFGABE Tag 10 A4.2: vor main() die Funktion protokoll(autor) einfügen (Code: Branch lab10, team/vorlage/ANLEITUNG.md, Abschnitt 2).
 # Sie hält den committeten und gepushten Stand als Lauf in MLflow fest (Tags git_commit, daten_md5).
 
 
@@ -208,9 +208,9 @@ def main():
     )
     parser.add_argument("--datastore", action="store_true", default=DEFAULT_DATA_PATH, help="Data Storage Location")
     # AUFGABE Tag 9 A4.2: hier die Optionen --holen und --stufe {vorbereiten,trainieren} ergänzen (Branch lab09: team/vorlage/ANLEITUNG.md)
-    # AUFGABE A4.2: hier die Option --protokoll ergänzen (action="store_true")
+    # AUFGABE Tag 10 A4.2: hier die Option --protokoll ergänzen (action="store_true")
     args = parser.parse_args()
-    # AUFGABE A4.2: hier bei --protokoll protokoll(args.autor) aufrufen und return
+    # AUFGABE Tag 10 A4.2: hier bei --protokoll protokoll(args.autor) aufrufen und return
     global datastore
     print(DEFAULT_CONFIG_FILE) #debug
     DEFAULT_DATA_PATH

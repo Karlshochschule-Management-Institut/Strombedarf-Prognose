@@ -1,5 +1,5 @@
 # Die DVC-Pipeline. Jede Stufe: Befehl (cmd), was sie braucht (deps), was sie erzeugt (outs).
-# AUFGABE A1 (nur ohne Stand von Tag 9): als taxi/dvc.yaml kopieren (nicht hier als dvc.yaml liegen lassen: DVC würde sie als zweite Pipeline lesen), siehe taxi/MITMACHTUTORIUM-DE.md
+# AUFGABE Tag 10 A1 (nur ohne Stand von Tag 9): als taxi/dvc.yaml kopieren (nicht hier als dvc.yaml liegen lassen: DVC würde sie als zweite Pipeline lesen), siehe taxi/MITMACHTUTORIUM-DE.md
 stages:
   vorbereiten:
     cmd: python -m fahrtdauer.stufe_vorbereiten

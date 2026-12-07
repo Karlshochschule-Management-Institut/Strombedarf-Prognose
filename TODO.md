@@ -7,6 +7,14 @@
 
 ## Repo upkeep (not course tasks)
 
+- [ ] `taxi/MITMACHTUTORIUM.md`, `taxi/SELBSTLERNAUFGABE.md` and
+      `team/GRUPPENAUFGABE.md` are committed symlinks to an absolute path on
+      one person's Mac (`/Users/…`): broken for everyone else. Make them
+      relative (`DE/MITMACHTUTORIUM.md`) or drop them and let
+      `tools/set_language.sh` create them, git-ignored
+- [ ] after the move to `DE/` and `EN/` folders: `AGENTS.md` still describes
+      `name-DE.md`, and `ci/check.sh parity` only checks `-DE.md`/`-EN.md`
+      names, so `taxi/DE/x.md` ↔ `taxi/EN/x.md` is not checked
 - [ ] get `main` green again: `bash ci/check.sh all` currently fails
   - [ ] ruff format for `notebooks/*.ipynb` (and any new code): `just fmt`
   - [ ] team coverage is 50 % because `team/pipeline-duplicate.py` has no

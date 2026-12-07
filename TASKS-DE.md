@@ -1,54 +1,47 @@
-# Aufgaben Tag 10 · Data Versioning mit DVC II
+# Aufgaben Tag 11 · Git, Branching und Pull Requests
 
-Freitag, 04.12.2026 · Branch `lab10` · [English](TASKS-EN.md)
+Montag, 07.12.2026 · Branch `lab11` · [English](TASKS-EN.md)
 
 Die Aufgaben stehen als `# AUFGABE Ax.y` im Code, dort wo geändert wird. Die
 Dateien der Tagesteile sind zugleich die Abgabe-Checklisten. Offene Stellen von
-Tag 9 heißen `# AUFGABE Tag 9 …`; ihre Texte liegen im Branch `lab09`.
+Tag 9 und 10 heißen `# AUFGABE Tag 9 …` und `# AUFGABE Tag 10 …`; ihre Texte
+liegen in den Branches `lab09` und `lab10`. Git läuft ab heute im Terminal von
+VS Code, nicht im Container.
 
 ## Selbstlernaufgabe (14:30–16:00)
 
-[`taxi/SELBSTLERNAUFGABE-DE.md`](taxi/SELBSTLERNAUFGABE-DE.md), jede Person
+[`taxi/DE/SELBSTLERNAUFGABE.md`](taxi/DE/SELBSTLERNAUFGABE.md), jede Person
 einzeln, Abgabe 23:59.
 
-| Aufgabe | Was                                                                          | Wo          |
-| ------- | ---------------------------------------------------------------------------- | ----------- |
-| A5      | Den Lauf mit Tiefe 15 über seinen Commit zurückholen, `dvc repro --force`    | nur Befehle |
-| A6      | Derselbe Lauf in einem frischen Klon ohne Cache, `md5sum` gegen `modell_md5` | nur Befehle |
+| Aufgabe | Was                                                           | Wo                                                                                 |
+| ------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| A5      | pre-commit mit ruff im Wurzelordner, Sperre für große Dateien | [`taxi/vorlagen/pre-commit-config.yaml`](taxi/vorlagen/pre-commit-config.yaml)     |
+| A6      | Ein Pull Request zu einem von vier Themen, zwei Reviews       | [`team/pipeline.py`](team/pipeline.py) (Thema 2), [`team/vorlage/`](team/vorlage/) |
 
 ## Gruppenaufgabe (13:00–14:30)
 
-[`team/GRUPPENAUFGABE-DE.md`](team/GRUPPENAUFGABE-DE.md), eine Abgabe pro
+[`team/DE/GRUPPENAUFGABE.md`](team/DE/GRUPPENAUFGABE.md), eine Abgabe pro
 Team, 23:59.
 
-| Aufgabe | Was                                                     | Wo                                                                                                   |
-| ------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| A4.1    | Team-Image mit S3-Zugang (`team-dev:0.4`)               | [`dvc/Dockerfile`](dvc/Dockerfile), [`team/vorlage/requirements.txt`](team/vorlage/requirements.txt) |
-| A4.2    | `protokoll()` und `--protokoll`, Version 0.6.0          | [`team/pipeline.py`](team/pipeline.py)                                                               |
-| A4.3    | Remote `s3://dvc/team`, `dvc repro`, Commit, `dvc push` | nur Befehle                                                                                          |
-| A4.4    | Eine Kollegin klont                                     | nur Befehle                                                                                          |
-| A4.5    | Lauf in MLflow, Datenregeln des Teams                   | [`team/vorlage/DATENREGELN.md`](team/vorlage/DATENREGELN.md)                                         |
+| Aufgabe | Was                                                              | Wo                                                                                                   |
+| ------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| A4.1    | Stand prüfen: kein Passwort, keine `config.local`                | nur Befehle                                                                                          |
+| A4.2    | Ruleset „main schützen“, nur Squash and merge                    | GitHub, Settings                                                                                     |
+| A4.3    | Sechs Fragen zur Branching-Strategie                             | [`team/vorlage/adr-0002-branching-strategie.md`](team/vorlage/adr-0002-branching-strategie.md)       |
+| A4.4    | Pull Requests: PR-Vorlage, ADR-0002, README-Abschnitte, ADR-0003 | [`team/vorlage/`](team/vorlage/), Anleitung [`team/vorlage/ANLEITUNG.md`](team/vorlage/ANLEITUNG.md) |
 
 ## Mitmachtutorium (08:00–12:15)
 
-[`taxi/MITMACHTUTORIUM-DE.md`](taxi/MITMACHTUTORIUM-DE.md), keine Abgabe.
+[`taxi/DE/MITMACHTUTORIUM.md`](taxi/DE/MITMACHTUTORIUM.md), keine Abgabe.
 
-| Aufgabe | Was                                                         | Wo                                                                             |
-| ------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| A1.1    | MinIO starten                                               | [`minio/compose.yaml`](minio/compose.yaml)                                     |
-| A1.2    | Image `taxi-dvc:2` mit S3-Zugang                            | [`taxi/Dockerfile-dvc`](taxi/Dockerfile-dvc)                                   |
-| A1.3    | Version 0.11.0                                              | [`taxi/fahrtdauer/__init__.py`](taxi/fahrtdauer/__init__.py)                   |
-| A1.4    | Zugangsdaten mit `--local`, `dvc push`                      | nur Befehle                                                                    |
-| A2.1    | Eine Kollegin klont, `dvc pull`                             | nur Befehle                                                                    |
-| A2.2    | Tiefe 15 ohne `dvc push`: `Missing cache files`             | [`taxi/params.yaml`](taxi/params.yaml)                                         |
-| A3.1    | Stand als Lauf in MLflow                                    | [`taxi/fahrtdauer/protokoll.py`](taxi/fahrtdauer/protokoll.py) (nur ausführen) |
-| A3.2    | Zurück auf Tiefe 20, protokollieren vor und nach dem Commit | [`taxi/params.yaml`](taxi/params.yaml)                                         |
-
-Ohne Stand von Tag 9:
-[`taxi/vorlagen/dvc-nachholen.yaml`](taxi/vorlagen/dvc-nachholen.yaml).
+| Aufgabe | Was                                                           | Wo                                   |
+| ------- | ------------------------------------------------------------- | ------------------------------------ |
+| A1      | Übungsrepository klonen, Branch, Push auf `main` scheitert    | `git-uebung` auf GitHub, nur Befehle |
+| A2      | Review zu zweit: Vorschlag, Request changes, Approve, Squash  | GitHub                               |
+| A3      | Merge-Konflikt in `params.yaml` lösen, Pull Request schließen | `git-uebung`, nur Befehle            |
 
 Alle Stellen im Code: `git grep -n "AUFGABE A"`.
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>

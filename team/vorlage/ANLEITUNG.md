@@ -1,195 +1,207 @@
-> **Hinweis zum gemeinsamen Repo:** `lab4/team` ist hier der Ordner `team/`,
-> `lab10/team` ist `team/vorlage/`, `lab10/minio` ist `minio/`, `lab6/mlflow`
-> ist `mlflow/`. Die Pakete des Team-Images stehen in `dvc/Dockerfile`.
-> `docker`-Befehle im Wurzelordner des Repos starten (`-w /work/team`), Klone
-> mit `cd /tmp/kollegin/team`. Details:
-> [`team/GRUPPENAUFGABE-DE.md`](../GRUPPENAUFGABE-DE.md).
+# Team-Repository auf GitHub: geschützt und strukturiert (Gruppenarbeit Tag 11)
 
-# Team-Pipeline: Remote, Klonen und MLflow (Gruppenarbeit Tag 10)
+Ihr Team bekommt ein eigenes Repository in der Organisation
+Karlshochschule-Management-Institut: `team-strombedarf-<gruppe>` (zwei
+Strom-Teams, etwa `team-strombedarf-2`), `team-github-triage` oder
+`team-predictive-maintenance`. Es ist noch leer, alle im Team haben darin die
+Rolle Admin. Der Stand von Tag 10 liegt im Ordner `lab4/team` bei einer Person.
+Diese Person nennen wir unten **A**, die anderen **B**, **C** und **D**, in
+alphabetischer Reihenfolge der Vornamen.
 
-Sie arbeiten im Ordner `lab4/team`, mit dem DVC-Projekt von gestern (Version
-0.5.0, `dvc.yaml` mit vorbereiten und trainieren). Eine Person teilt den
-Bildschirm. Bei ihr laufen MinIO (Ordner `lab10/minio`) und MLflow (Ordner
-`lab6/mlflow`).
+Zeitplan: 13:00 Repository auf GitHub, 13:15 Branch-Schutz, 13:25 gemeinsam
+entscheiden, 13:35 Pull Requests mit Review. Was bis 14:30 nicht gemergt ist,
+bis 23:59. Ein Plenum gibt es nicht. Wer früher fertig ist: Zusatz unten.
 
-Zeitplan: 13:00 Image und Code, 13:20 Remote und `dvc push`, 13:40 Kollegin
-klont, 13:55 Lauf in MLflow und `DATENREGELN.md`. Was bis 14:30 nicht fertig
-ist, bis 23:59. Ein Plenum gibt es nicht.
+**Allein im Team** (GitHub Issue Triage): Sie sind A, B, C und D. Die Pull
+Requests machen Sie nacheinander. Das Review mit Approve macht die Kursleitung:
+rechts unter Reviewers die Kursleitung eintragen und im Chat Bescheid geben. Den
+eigenen Pull Request kann man auf GitHub nicht selbst freigeben.
 
-Allein im Team: Sie übernehmen alle Schritte und spielen in Schritt 4 die
-Kollegin selbst.
+Ab heute läuft Git im Terminal von VS Code, mit Ihrem eigenen Namen. Python und
+DVC bleiben im Container. Docker brauchen Sie für die Gruppenarbeit nicht. Die
+Rolle Reviewer der Woche achtet darauf, dass jedes Review mindestens einen
+Kommentar an einer Zeile hat.
 
-## 1. Image mit S3-Zugang (10 Minuten)
+Fehlt A heute: sofort im Chat melden. Die Kursleitung lädt die Beispiellösung
+von Tag 10 für Ihr Projekt als Startstand hoch, alle klonen, und alle rücken
+einen Buchstaben auf: B wird A, C wird B, D wird C.
 
-Kopieren Sie im Finder, Explorer oder Dateimanager `requirements.txt` aus
-`lab10/team` nach `lab4/team` und ersetzen Sie die alte. Neu ist `dvc[s3]`,
-damit DVC mit MinIO sprechen kann. Kopieren Sie auch `DATENREGELN.md`. Dann im
-Terminal von VS Code im Ordner `lab4/team`:
+## 1. Das Repository auf GitHub (15 Minuten)
 
-```
-docker build -t team-dev:0.4 .
-```
-
-## 2. Den Stand in MLflow festhalten (10 Minuten)
-
-`__version__` auf `"0.6.0"` setzen. Vor `def main():` einfügen:
-
-```python
-def protokoll(autor):
-    """NEU an Tag 10: den committeten und gepushten Stand als Lauf in MLflow festhalten."""
-    import subprocess
-    if subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True).stdout.strip():
-        print("Es gibt Änderungen ohne Commit. Erst git add und git commit, dann protokollieren.")
-        return
-    if subprocess.run(["dvc", "status", "--cloud", "--quiet"]).returncode != 0:
-        print("Im Remote fehlen Daten. Erst dvc push, dann protokollieren.")
-        return
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-    with open(ROH + ".dvc", encoding="utf-8") as f:
-        daten_md5 = yaml.safe_load(f)["outs"][0]["md5"]
-    with open("params.yaml", encoding="utf-8") as f:
-        parameter = yaml.safe_load(f)["trainieren"] or {}
-    with open("metriken.json", encoding="utf-8") as f:
-        kennzahlen = json.load(f)
-    mlflow.set_experiment(EXPERIMENT)
-    with mlflow.start_run(run_name=f"{datetime.now():%Y-%m-%d} dvc {commit[:7]}"):
-        mlflow.set_tags({"team": TEAM, "autor": autor, "zweck": "dvc", "code": __version__, "git_commit": commit, "daten_md5": daten_md5})
-        mlflow.log_params(parameter)
-        mlflow.log_metrics(kennzahlen)
-        mlflow.log_artifact("dvc.lock")
-    print(f"Lauf protokolliert: Commit {commit[:7]}, Daten {daten_md5[:8]}")
-```
-
-In `main` nach der Zeile mit `--stufe`:
-
-```python
-    parser.add_argument("--protokoll", action="store_true", help="NEU an Tag 10: den committeten Stand in MLflow festhalten")
-```
-
-und direkt nach `args = parser.parse_args()`:
-
-```python
-    if args.protokoll:
-        protokoll(args.autor)
-        return
-```
-
-Speichern.
-
-## 3. Remote eintragen und hochladen (20 Minuten)
-
-Prüfen, dass MinIO läuft: im Ordner `lab10/minio` `docker compose ps`, sonst
-`docker compose up -d`. Dann die Shell im Container starten, statt `kuerzel` Ihr
-Kürzel:
+**A** teilt den Bildschirm. Terminal von VS Code im Ordner `lab4/team` (rechte
+Maustaste auf den Ordner, Open in Integrated Terminal). Zuerst nachsehen, ob
+alles committet ist und kein Schlüssel in der Geschichte steht:
 
 ```
-docker run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" team-dev:0.4 bash
+git status
 ```
 
-Dort:
+Zeigt `git status` geänderte Dateien, meist `DATENREGELN.md` vom Freitag:
+
+Steht in `DATENREGELN.md` das Passwort `kurs-minio-2026`? Dann vorher durch
+`<passwort>` ersetzen, sonst landet es in der Geschichte.
 
 ```
-dvc remote add -d minio s3://dvc/team
-dvc remote modify minio endpointurl http://host.docker.internal:9000
-dvc remote modify --local minio access_key_id kurs
-dvc remote modify --local minio secret_access_key kurs-minio-2026
-dvc repro
-git add .
-git commit -m "Remote MinIO und protokoll"
-dvc push
+git add DATENREGELN.md
+git commit -m "Datenregeln vom Freitag"
 ```
 
-`dvc repro` vor dem Commit, weil sich `pipeline.py` geändert hat: Die Datei
-steht in `dvc.yaml` bei beiden Stufen unter deps, darum laufen beide Stufen neu.
-Die Kennzahlen bleiben gleich, aber `dvc.lock` passt danach wieder zum Code.
-Ohne diesen Schritt meldet `dvc status` bei der Kollegin `changed deps`.
+Das ist Ihr erster Commit mit eigenem Namen. Stehen dort `params.yaml` oder
+`dvc.lock`, holen Sie die Kursleitung.
 
-Erwartet: `3 files pushed`. In der Konsole von MinIO (http://localhost:9001)
-liegen die Dateien unter `dvc/team/files/md5`.
-
-## 4. Eine Kollegin klont (15 Minuten)
-
-In derselben Shell:
+Dann einheitliche Zeilenenden für Mac, Linux und Windows. In VS Code im Ordner
+`lab4/team` eine neue Datei `.gitattributes` mit dieser einen Zeile anlegen und
+speichern:
 
 ```
-git clone /work /tmp/kollegin
-cd /tmp/kollegin
-dvc pull
-dvc remote modify --local minio access_key_id kurs
-dvc remote modify --local minio secret_access_key kurs-minio-2026
-dvc pull
-dvc status
-cd /work
+* text=auto eol=lf
 ```
 
-Erwartet: Das erste `dvc pull` scheitert mit `Unable to locate credentials`, das
-zweite holt drei Dateien, `dvc status` meldet
-`Data and pipelines are up to date.` Wer mag, probiert den Fehler mit
-vergessenem `dvc push` aus, wie am Vormittag.
-
-## 5. Lauf in MLflow und Datenregeln (20 Minuten)
-
 ```
-python pipeline.py --protokoll
+git add .gitattributes
+git commit -m "Zeilenenden einheitlich"
+git status
 ```
 
-Erwartet: `Lauf protokolliert: Commit …, Daten …`. In MLflow im Experiment Ihres
-Teams steht ein Lauf `… dvc …` mit den Tags `git_commit` und `daten_md5`. Meldet
-die Pipeline, dass es Änderungen ohne Commit gibt oder Daten im Remote fehlen:
-erst committen oder `dvc push`, dann noch einmal.
-
-Füllen Sie gemeinsam `DATENREGELN.md` aus: wo was liegt, Ihr Ablauf nach jeder
-Änderung, mindestens drei typische Fehler mit Folge und Gegenmittel, und wie Sie
-einen alten Lauf wiederherstellen. Zugangsdaten gehören nicht in diese Datei:
-Statt des Passworts schreiben Sie `<passwort>`.
-
-## Zusatz, wenn Zeit bleibt: Die Kollegin ändert etwas
-
-Die Kollegin ändert eine Einstellung, rechnet neu und lädt hoch. Sie holen sich
-den Stand danach. In der Shell im Container, statt `<alt>` und `<neu>` eine
-Zeile aus Ihrer `params.yaml`, etwa `max_iter: 100` und `max_iter: 300`:
+Dann immer:
 
 ```
-cd /tmp/kollegin
-sed -i 's/<alt>/<neu>/' params.yaml
-dvc repro
-git commit -am "Kollegin: neue Einstellung"
-dvc push
-cd /work
-git pull /tmp/kollegin main
-dvc pull
-dvc metrics show
+git add --renormalize .
+git status
 ```
 
-`git pull` mit dem Pfad, weil Ihr Repository kein Remote auf GitHub hat (das
-kommt an Tag 11). `sed` ändert die Zeile ohne Editor, im Image gibt es keinen.
+Stehen dort Dateien (nur möglich, wenn Dateien mit Windows-Zeilenenden committet
+wurden): `git commit -m "Zeilenenden normalisiert"`. Sind pipeline.py,
+params.yaml oder dvc.yaml dabei, holen Sie die Kursleitung, dann passt dvc.lock
+nicht mehr. Warum das Ganze: DVC berechnet die Prüfsumme von pipeline.py über
+die Bytes. Mit Windows-Zeilenenden sähe DVC bei anderen eine geänderte Datei.
+
+Jetzt prüfen, dass kein Schlüssel in der Geschichte steht, auch nicht in
+DATENREGELN.md:
+
+```
+git log --all --oneline -S kurs-minio-2026
+```
+
+Erwartet: keine Ausgabe. Steht dort ein Commit, nicht pushen und die Kursleitung
+holen. Dann nach GitHub, statt `<projekt>` den Namen Ihres Repositorys:
+
+```
+git log --format="%h  %an  %s"
+git remote add origin https://github.com/Karlshochschule-Management-Institut/team-<projekt>.git
+git push -u origin main
+```
+
+Im Log steht bei den alten Commits `MLOps-Kurs`, das war Git im Container. Bei
+den neuen steht Ihr Name. Nach dem Push zeigt GitHub die Dateien. Prüfen Sie im
+Browser im Ordner `.dvc`: Dort liegen `config` und `.gitignore`, aber keine
+`config.local`.
+
+**B, C und D** klonen, jede Person auf dem eigenen Rechner, im Terminal von VS
+Code im Ordner `Kurs`:
+
+```
+git clone https://github.com/Karlshochschule-Management-Institut/team-<projekt>.git
+```
+
+Die Daten kommen nicht mit. `dvc pull` geht erst mit einem gemeinsamen Speicher.
+Den bereiten wir ab Tag 12 mit Terraform vor, bis dahin liegen die Daten bei A.
+Heute arbeiten B, C und D nur an Dateien, die in Git liegen.
+
+## 2. Branch-Schutz (10 Minuten)
+
+**B** auf GitHub im Repository: Settings, links Rules, Rulesets, New ruleset,
+New branch ruleset.
+
+| Feld                                  | Eintrag                                                                                                                                               |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ruleset Name                          | `main schützen`                                                                                                                                       |
+| Enforcement status                    | Active                                                                                                                                                |
+| Target branches                       | Add target, Include default branch                                                                                                                    |
+| Restrict deletions                    | an (ist schon an)                                                                                                                                     |
+| Block force pushes                    | an (ist schon an)                                                                                                                                     |
+| Require a pull request before merging | an, dazu Required approvals 1, Dismiss stale pull request approvals when new commits are pushed an, Require conversation resolution before merging an |
+
+Unten Create. Dann Settings, General, Abschnitt Pull Requests: nur Allow squash
+merging anlassen, Allow merge commits und Allow rebase merging aus. Weiter unten
+Automatically delete head branches an. Das darf Ihr ADR später ändern.
+
+## 3. Gemeinsam entscheiden (10 Minuten)
+
+Öffnen Sie `lab11/team/vorlagen/adr-0002-branching-strategie.md`. Besprechen Sie
+die sechs Fragen unter Entscheidung und halten Sie die Antworten in Stichpunkten
+fest. B schreibt sie gleich ins ADR.
+
+## 4. Pull Requests mit Review (30 Minuten)
+
+Jede Person macht einen Pull Request. Reviews gehen reihum: Den Pull Request von
+A reviewt B, den von B reviewt C, den von C reviewt D, den von D reviewt A. Bei
+drei Personen reviewt A den von C. Bei zwei Personen reviewen sich A und B
+gegenseitig, A übernimmt zusätzlich die README und das Release, B zusätzlich
+ADR-0003.
+
+| Wer | Branch              | Was                                                                                                                                                                                   | Aufnehmen mit            |
+| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| A   | `kürzel/pr-vorlage` | Ordner `.github` anlegen, darin `pull_request_template.md` aus `lab11/team/vorlagen`, an Ihr Projekt anpassen (Kennzahl, Befehle)                                                     | `git add .github`        |
+| B   | `kürzel/adr-0002`   | Ordner `docs/adr`, darin `0002-branching-strategie.md` aus der Vorlage, ausgefüllt mit den Antworten aus Schritt 3                                                                    | `git add docs`           |
+| C   | `kürzel/readme`     | In `README.md` die zwei Abschnitte aus `lab11/team/vorlagen/readme-abschnitt.md`, angepasst. Dazu Ihr ADR-0001 von Tag 3 (aus Ihrer Abgabe vom 25.11.) als `docs/adr/0001-<thema>.md` | `git add README.md docs` |
+| D   | `kürzel/adr-0003`   | `docs/adr/0003-ein-repository.md` aus der Vorlage. Bei drei Personen schreibt das, wer zuerst fertig ist                                                                              | `git add docs`           |
+
+So geht es für jede Person, im Terminal von VS Code in Ihrem Klon (A in
+`lab4/team`). Statt `ab` Ihr Kürzel, statt `.github` Ihre Dateien aus der
+Tabelle:
+
+```
+git switch main
+git pull
+git switch -c ab/pr-vorlage
+```
+
+Dateien in VS Code anlegen und speichern, dann:
+
+```
+git add .github
+git commit -m "Vorlage für Pull Requests"
+git push -u origin ab/pr-vorlage
+```
+
+Den Link aus der Ausgabe öffnen, Pull Request anlegen, rechts unter Reviewers
+Ihre Person eintragen. Die reviewt unter Files changed, schreibt mindestens
+einen Kommentar an eine Zeile und schickt das Review mit Comment, Approve oder
+Request changes ab. Nach dem Approve: Squash and merge, Confirm squash and
+merge.
+
+Tipp: A mergt am besten zuerst. Dann haben alle späteren Pull Requests schon die
+Vorlage.
+
+## Zusatz, wenn Zeit bleibt: Das erste Release (5 Minuten)
+
+**C** (bei zwei Personen A) auf GitHub: rechts Releases, Create a new release.
+Bei Choose a tag `v0.6.0` eintippen, dann Create new tag. Target: main. Generate
+release notes, dann Publish release. Die Versionsnummer passt zu `__version__`
+in pipeline.py.
 
 ## 6. Abgabe
 
-Eine Person pro Team lädt unter Aufgaben hoch: `DATENREGELN.md`, `.dvc/config`,
-`pipeline.py` und einen Screenshot des Laufs in MLflow mit den Tags.
-`.dvc/config.local` gehört nicht dazu, darin stehen die Zugangsdaten.
+Eine Person pro Team lädt unter Aufgaben hoch:
+`docs/adr/0002-branching-strategie.md`, einen Screenshot der Seite Rulesets und
+den Link zum Repository als Kommentar. Die Kursleitung hat Zugriff auf das
+Repository und sieht die Pull Requests dort.
 
 ## Wenn es hakt
 
-| Meldung                                                  | Lösung                                                                                                  |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `Unable to locate credentials`                           | Die zwei Befehle mit `--local` fehlen, etwa nach dem Klonen                                             |
-| `Could not connect to the endpoint URL`                  | MinIO läuft nicht. In `lab10/minio`: `docker compose up -d`                                             |
-| `Failed to resolve 'host.docker.internal'`               | Die Shell lief ohne                                                                                     |
-| oder                                                     | `--add-host=host.docker.internal:host-gateway`,                                                         |
-| `Could not connect to the endpoint URL`,                 | unter Linux kennt der Container den                                                                     |
-| obwohl MinIO und MLflow laufen                           | Namen dann nicht. `exit`, dann mit dem Befehl aus Schritt 3 neu starten                                 |
-| `The specified bucket does not exist`                    | In `lab10/minio` noch einmal `docker compose up -d`, das legt den Bucket `dvc` an                       |
-| `s3 is supported, but requires 'dvc-s3' to be installed` | Altes Image ohne S3-Zugang. `docker build -t team-dev:0.4 .` und die Shell mit `team-dev:0.4` starten   |
-| `name 'subprocess' is not defined`                       | Die Zeile `import subprocess` am Anfang der Funktion fehlt                                              |
-| `Max retries exceeded` beim                              | MLflow läuft nicht. Die Meldung                                                                         |
-| Protokollieren                                           | kommt erst nach ein paar Minuten, vorher mit Strg+C abbrechen. In `lab6/mlflow`: `docker compose up -d` |
-| `unsupported URI 'sqlite:////work/mlflow.db'`            | Die Shell lief ohne                                                                                     |
-| beim Protokollieren                                      | `-e MLFLOW_TRACKING_URI=…`. `exit`, dann mit dem Befehl aus Schritt 3 neu starten                       |
-| `Missing cache files` bei `dvc pull`                     | `dvc push` im Ordner mit den Daten vergessen                                                            |
-| `Unable to acquire lock`                                 | Vor allem unter Windows möglich: `dvc config --local core.hardlink_lock true`                           |
-| `Es gibt Änderungen ohne Commit`,                        | Auf dem Mac legt der Finder                                                                             |
-| obwohl alles committet ist                               | `.DS_Store` an. `echo .DS_Store >> .gitignore`, dann `git add .gitignore` und `git commit`              |
-| `dvc status` meldet                                      | Nach der Änderung an `pipeline.py`                                                                      |
-| `changed deps: modified: pipeline.py`                    | fehlt `dvc repro`. Nachholen, dann `git add .`, `git commit`, `dvc push`                                |
+| Meldung                                                                        | Lösung                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `remote: Repository not found`                                                 | Die Einladung in die Organisation ist noch nicht angenommen (github.com/orgs/Karlshochschule-Management-Institut/invitation), oder Sie sind mit einem anderen GitHub-Konto angemeldet                                                                                        |
+| `GH013: Repository rule violations found`                                      | Der Branch-Schutz wirkt. Erst einen Branch anlegen, dann `git push -u origin <branch>`                                                                                                                                                                                       |
+| `GH007: Your push would publish a private email address`                       | Am einfachsten: auf GitHub unter Settings, Emails „Block command line pushes that expose my email“ ausschalten und noch einmal pushen. Wer seine Adresse nicht zeigen will: noreply-Adresse eintragen und die Kursleitung holen, dann schreiben Sie gemeinsam die Commits um |
+| `error: remote origin already exists`                                          | Das Remote ist schon eingetragen. `git remote -v` zeigt die Adresse, mit `git remote set-url origin <adresse>` ändern                                                                                                                                                        |
+| `src refspec main does not match any`                                          | Der Branch heißt anders. `git branch -M main`, dann noch einmal pushen                                                                                                                                                                                                       |
+| `rejected ... (fetch first)` bei `git push`                                    | Auf GitHub gibt es neuere Commits auf diesem Branch, etwa durch Commit suggestion. Erst `git pull`, dann `git push`                                                                                                                                                          |
+| `git status` zeigt viele geänderte Dateien, `old mode 100644, new mode 100755` | Unter Windows möglich: `git config core.fileMode false`                                                                                                                                                                                                                      |
+| `LF will be replaced by CRLF`                                                  | Unter Windows harmlos, weitermachen                                                                                                                                                                                                                                          |
+| `detected dubious ownership in repository`                                     | Den Befehl `git config --global --add safe.directory …` aus der Meldung ausführen                                                                                                                                                                                            |
+| Linux: `detected dubious ownership` oder `Permission denied` in `lab4/team`    | Ein Container hat dort Dateien als root oder als anderer Benutzer angelegt, `safe.directory` reicht hier nicht. Einmal `sudo chown -R $USER ~/Kurs`, dann noch einmal                                                                                                        |
+| Im Log steht wieder `MLOps-Kurs`                                               | Der Commit lief im Container. Git ab heute im Terminal von VS Code                                                                                                                                                                                                           |
+| Merging is blocked                                                             | Es fehlt das Approve, oder ein Kommentar ist noch offen: Resolve conversation                                                                                                                                                                                                |
+| `This branch has conflicts that must be resolved`                              | `git switch <ihr-branch>`, `git fetch`, `git merge origin/main`, Konflikt in VS Code lösen, `git add <datei>`, `git commit --no-edit`, `git push`                                                                                                                            |
