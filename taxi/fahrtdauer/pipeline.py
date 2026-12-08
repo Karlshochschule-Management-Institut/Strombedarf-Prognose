@@ -50,7 +50,9 @@ def main():
     parser.add_argument("--monat", default=os.environ.get("MONAT", "2024-01"), help="Datenmonat, zum Beispiel 2024-01")
     parser.add_argument("--ziel", default="models", help="Ordner für Modell und Metadaten")
     parser.add_argument("--baeume", type=int, default=settings["trainieren"]["n_estimators"], help="Anzahl der Bäume")
-    parser.add_argument("--tiefe", type=int, default=settings["trainieren"]["max_depth"], help="maximale Tiefe der Bäume")
+    parser.add_argument(
+        "--tiefe", type=int, default=settings["trainieren"]["max_depth"], help="maximale Tiefe der Bäume"
+    )
     args = parser.parse_args()
 
     # Spätere Einträge überschreiben frühere (Dict-Merge mit |)
@@ -119,15 +121,17 @@ def lauf(args, einstellungen):
     mlflow.log_metric("modell_mb", os.path.getsize(pfad) / 1_000_000)
     modell_md5, modell_sha256 = datei_hashes(pfad)
 
-    mlflow.set_tags({
-        "zweck": "dvc",
-        "code": __version__,
-        "git_commit": get_last_commit(),
-        "daten_md5": datenstand["md5"],
-        "daten_sha256": datenstand["sha256"],
-        "modell_md5": modell_md5,
-        "modell_sha256": modell_sha256,
-    })
+    mlflow.set_tags(
+        {
+            "zweck": "dvc",
+            "code": __version__,
+            "git_commit": get_last_commit(),
+            "daten_md5": datenstand["md5"],
+            "daten_sha256": datenstand["sha256"],
+            "modell_md5": modell_md5,
+            "modell_sha256": modell_sha256,
+        }
+    )
 
     # Metadaten und Modell als Artefakte in MLflow
     mlflow.log_dict(metadaten, "metadaten.json")

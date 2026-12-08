@@ -3,6 +3,7 @@
 Aufruf im Team-Image von Tag 4 (im Ordner mit dieser Datei):
 docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 --mount "type=bind,src=.,target=/work" team-dev:0.2 python pipeline.py
 """
+
 import argparse
 import hashlib
 import itertools
@@ -23,6 +24,7 @@ import numpy as np
 import pandas as pd
 import requests
 import sklearn
+
 # AUFGABE Tag 9 (Gruppenarbeit 13:00): hier import yaml ergänzen
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error
@@ -141,7 +143,12 @@ def vorbereiten(daten):
 
     grenze = df.index.max() - pd.DateOffset(weeks=EINSTELLUNGEN["test_wochen"])
     train, test = df[df.index <= grenze], df[df.index > grenze]
-    return {"X_train": train[MERKMALE], "X_test": test[MERKMALE], "y_train": train["last_mwh"], "y_test": test["last_mwh"]}
+    return {
+        "X_train": train[MERKMALE],
+        "X_test": test[MERKMALE],
+        "y_train": train["last_mwh"],
+        "y_test": test["last_mwh"],
+    }
 
 
 def trainieren(teile, **parameter):
@@ -160,8 +167,12 @@ def validierung(teile, daten):
     Nicht zufällige Stunden, sonst kennt das Modell den Tag davor und danach. Der Testteil bleibt unberührt."""
     X, y = teile["X_train"], teile["y_train"]
     grenze = X.index.max() - pd.DateOffset(weeks=EINSTELLUNGEN["test_wochen"])
-    return {"X_train": X[X.index <= grenze], "y_train": y[y.index <= grenze],
-            "X_test": X[X.index > grenze], "y_test": y[y.index > grenze]}
+    return {
+        "X_train": X[X.index <= grenze],
+        "y_train": y[y.index <= grenze],
+        "X_test": X[X.index > grenze],
+        "y_test": y[y.index > grenze],
+    }
 
 
 def bewerten(modell, teile):
@@ -196,7 +207,9 @@ def main():
     parser = argparse.ArgumentParser(description="Team-Pipeline: ein Lauf oder eine Hyperparameter-Suche.")
     parser.add_argument("--suche", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
     parser.add_argument("--freigabe", action="store_true", help="NEU an Tag 8: champion und challenger vergleichen")
-    parser.add_argument("--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet")
+    parser.add_argument(
+        "--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet"
+    )
     parser.add_argument("--laden", action="store_true", help="Rohdaten herunterladen")
     parser.add_argument("--lauf", action="store_true")
     # AUFGABE Tag 9: hier die Optionen --holen und --stufe {vorbereiten,trainieren} ergänzen (vorlage/ANLEITUNG.md)
@@ -204,12 +217,12 @@ def main():
     # AUFGABE Tag 9: hier je nach --holen bzw. --stufe holen(), stufe_vorbereiten() oder stufe_trainieren() aufrufen und return
     if args.laden:
         laden()
-        return 
-    
+        return
+
     if args.freigabe:
         freigabe()
         return
-    
+
     zweck = "suche" if args.suche else "einzellauf"
     mlflow.set_experiment(EXPERIMENT)
     # NEU an Tag 7: Autologging, das Modell loggen wir weiter selbst
@@ -285,7 +298,9 @@ def lauf():
     # Metadaten und Modell als Artefakte in MLflow
     mlflow.log_dict(metadaten, "metadaten.json")
     # NEU an Tag 8: gleich registrieren, jeder Einzellauf wird eine neue Version
-    info = mlflow.sklearn.log_model(modell, name="modell", serialization_format="cloudpickle", registered_model_name=MODELL)
+    info = mlflow.sklearn.log_model(
+        modell, name="modell", serialization_format="cloudpickle", registered_model_name=MODELL
+    )
     als_challenger(info.registered_model_version, metadaten)
 
 
@@ -293,7 +308,9 @@ def als_challenger(version, metadaten):
     """NEU an Tag 8: neue Version beschreiben und als challenger markieren."""
     client = MlflowClient()
     parameter = metadaten["parameter"] or "Standard"
-    client.update_model_version(MODELL, version, description=f"Parameter {parameter}. {ZIEL} auf dem Test: {metadaten['kennzahlen'][ZIEL]}")
+    client.update_model_version(
+        MODELL, version, description=f"Parameter {parameter}. {ZIEL} auf dem Test: {metadaten['kennzahlen'][ZIEL]}"
+    )
     client.set_model_version_tag(MODELL, version, "code", metadaten["code"])
     client.set_model_version_tag(MODELL, version, "daten_sha256", metadaten["daten"]["sha256"])
     client.set_registered_model_alias(MODELL, "challenger", version)
@@ -320,7 +337,9 @@ def freigabe():
     for alias, v in versionen.items():
         modell = mlflow.sklearn.load_model(f"models:/{MODELL}@{alias}")
         werte[alias] = bewerten(modell, teile)
-        daten_gleich = "gleiche Daten" if v.tags.get("daten_sha256") == datenstand["sha256"] else "beim Training andere Daten"
+        daten_gleich = (
+            "gleiche Daten" if v.tags.get("daten_sha256") == datenstand["sha256"] else "beim Training andere Daten"
+        )
         print(f"{alias:<10} Version {v.version}: {ZIEL} {werte[alias][ZIEL]:.4f} ({daten_gleich})")
     neu, alt, einfach = werte["challenger"][ZIEL], werte["champion"][ZIEL], werte["challenger"][VERGLEICH]
     if KLEINER_IST_BESSER:
@@ -339,7 +358,6 @@ def freigabe():
     client.set_model_version_tag(MODELL, v, "pruefung_champion_" + ZIEL, f"{alt:.4f}")
     client.set_model_version_tag(MODELL, v, "pruefung_ergebnis", ergebnis)
     print(f"Tags an Version {v} geschrieben. Den Alias champion setzt ein Mensch in der Oberfläche.")
-
 
 
 if __name__ == "__main__":

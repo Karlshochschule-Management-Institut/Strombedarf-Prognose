@@ -244,7 +244,9 @@ def stufe_trainieren():
         pickle.dump(modell, f)
     with open(METRIKEN, "w", encoding="utf-8") as f:
         json.dump({name: round(float(wert), 4) for name, wert in kennzahlen.items()}, f, indent=2)
-    print(f"learning_rate={EINSTELLUNGEN['learning_rate']}, max_iter={EINSTELLUNGEN['max_iter']}: {ZIEL} {kennzahlen[ZIEL]:.4f}")
+    print(
+        f"learning_rate={EINSTELLUNGEN['learning_rate']}, max_iter={EINSTELLUNGEN['max_iter']}: {ZIEL} {kennzahlen[ZIEL]:.4f}"
+    )
 
 
 def dvc_md5(pfad):
@@ -273,14 +275,16 @@ def protokoll(autor):
     parameter = {"learning_rate": EINSTELLUNGEN["learning_rate"], "max_iter": EINSTELLUNGEN["max_iter"]}
     mlflow.set_experiment(EXPERIMENT)
     with mlflow.start_run(run_name=f"{datetime.now():%Y-%m-%d} dvc {commit[:7]}"):
-        mlflow.set_tags({
-            "team": TEAM,
-            "autor": autor,
-            "zweck": "dvc",
-            "code": __version__,
-            "git_commit": commit,
-            "daten_md5": daten_md5,
-        })
+        mlflow.set_tags(
+            {
+                "team": TEAM,
+                "autor": autor,
+                "zweck": "dvc",
+                "code": __version__,
+                "git_commit": commit,
+                "daten_md5": daten_md5,
+            }
+        )
         mlflow.log_params(parameter)
         mlflow.log_metrics(kennzahlen)
         mlflow.log_artifact("dvc.lock")
@@ -288,10 +292,14 @@ def protokoll(autor):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Team-Pipeline: ein Lauf, eine Hyperparameter-Suche oder eine DVC-Stufe.")
+    parser = argparse.ArgumentParser(
+        description="Team-Pipeline: ein Lauf, eine Hyperparameter-Suche oder eine DVC-Stufe."
+    )
     parser.add_argument("--suche", action="store_true", help="Suche mit einem Kindlauf pro Kombination aus RASTER")
     parser.add_argument("--freigabe", action="store_true", help="champion und challenger vergleichen")
-    parser.add_argument("--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet")
+    parser.add_argument(
+        "--autor", default=os.environ.get("AUTOR", "unbekannt"), help="Kürzel der Person, die den Lauf startet"
+    )
     parser.add_argument("--config", default=DEFAULT_CONFIG_FILE, help="Datei mit den Einstellungen")
     parser.add_argument("--holen", action="store_true", help="DVC-Stufe holen: Rohdaten laden")
     parser.add_argument("--stufe", choices=["vorbereiten", "trainieren"], help="eine DVC-Stufe ausführen")

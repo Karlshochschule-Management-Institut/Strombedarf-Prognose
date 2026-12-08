@@ -9,7 +9,8 @@ Welches Problem löst der Pull Request? Gibt es ein ADR oder eine Absprache dazu
 ## Wie geprüft?
 
 - [ ] Läuft: `dvc repro` oder `python pipeline.py`, im Container
-- [ ] Kennzahlen vorher und nachher, falls sich Modell, Daten oder Einstellungen ändern (Ausgabe von `dvc metrics diff`)
+- [ ] Kennzahlen vorher und nachher, falls sich Modell, Daten oder Einstellungen
+      ändern (Ausgabe von `dvc metrics diff`)
 
 ## Checkliste
 

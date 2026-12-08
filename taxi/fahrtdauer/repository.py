@@ -18,6 +18,7 @@ import pygit2.repository
 #         else:
 #             print(f"COMMITTED    {f}")
 
+
 def get_last_commit():
     # consistency_check("dvc.yaml", ".")
     repo = pygit2.Repository(".")
