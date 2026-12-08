@@ -104,6 +104,21 @@ stehen hier Titel, über die man das Original findet.
 - Potvin, Levenberg (2016): *Why Google Stores Billions of Lines of Code in a
   Single Repository*, Communications of the ACM 59(7). Zu ADR-0003.
 
+### Tag 12 · Lockfile, Secrets und Infrastruktur als Code
+
+- Meli, McNiece, Reaves (2019): *How Bad Can It Git? Characterizing Secret
+  Leakage in Public GitHub Repositories*, NDSS 2019. Wie viele Schlüssel in
+  öffentlichen Repositories stehen und wie lange.
+- Rahman, Parnin, Williams (2019): *The Seven Sins: Security Smells in
+  Infrastructure as Code Scripts*, ICSE 2019. Fehlermuster in IaC-Skripten,
+  darunter hart codierte Geheimnisse.
+- Rahman, Mahdavi-Hezaveh, Williams (2019): *A systematic mapping study of
+  infrastructure as code research*, Information and Software Technology 108.
+  Überblick über die Forschung zu IaC.
+- Lamb, Zacchiroli (2022): *Reproducible Builds: Increasing the Integrity of
+  Software Supply Chains*, IEEE Software 39(2). Warum feste Versionen und
+  gleiche Builds zählen.
+
 ## Bücher (optional)
 
 - Huyen (2022): *Designing Machine Learning Systems*, O'Reilly.
@@ -112,6 +127,7 @@ stehen hier Titel, über die man das Original findet.
   Rollback (Tag 08).
 - Chacon, Straub (2014): *Pro Git*, 2. Auflage, Apress, frei auf
   git-scm.com/book (Tag 11).
+- Morris (2020): *Infrastructure as Code*, 2. Auflage, O'Reilly (Tag 12).
 
 ## Online
 
@@ -134,6 +150,16 @@ stehen hier Titel, über die man das Original findet.
   pre-commit.com, ruff (docs.astral.sh/ruff)
 - Driessen (2010): *A successful Git branching model*, nvie.com (Git Flow);
   trunkbaseddevelopment.com (Tag 11)
+
+- Wiggins: *The Twelve-Factor App*, 12factor.net, Abschnitt *III. Config*
+  (Tag 12); uv-Dokumentation (docs.astral.sh/uv): *Locking and syncing*,
+  `uv pip compile`
+- Terraform-Dokumentation (developer.hashicorp.com/terraform): *State*,
+  *Dependency Lock File*; Provider aminueza/minio in der Terraform Registry;
+  OpenTofu (opentofu.org) als freier Ableger (Tag 12)
+- gitleaks (github.com/gitleaks/gitleaks), git filter-repo
+  (github.com/newren/git-filter-repo); GitHub Docs: *Removing sensitive data
+  from a repository*, *About secret scanning* (Tag 12)
 
 ## Tipps aus den Labs
 

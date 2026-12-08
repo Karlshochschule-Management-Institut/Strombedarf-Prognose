@@ -1,3 +1,4 @@
+# AUFGABE A3.4: Adresse auf den Bucket von Terraform umstellen: dvc remote modify minio url s3://taxi-daten/taxi
 [core]
     remote = minio
 ['remote "minio"']

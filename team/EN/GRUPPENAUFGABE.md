@@ -1,101 +1,152 @@
-# Day 11 · Group task: the team repository on GitHub
+# Day 12 · Group task: make the team repository reproducible
 
-13:00–14:30 · folders `team/` and `.github/` · [All tasks](../../TASKS-EN.md) ·
+13:00–14:30 · folder `team/` · [All tasks](../../TASKS-EN.md) ·
 [Deutsch](../DE/GRUPPENAUFGABE.md)
 
-Following [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md) (German). One
-person shares the screen. No plenary. Git in the VS Code terminal, not in the
-container.
+Following [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md) (German), through
+pull requests with review as on day 11. **A** is the person running MinIO and
+MLflow. Your initials instead of `ab`. No plenary.
 
 **Deviations from the course:**
 
-- Our team repository already exists: this repo,
-  `Karlshochschule-Management-Institut/mlops-shango`, with `taxi/` and `team/`.
-  `git remote add origin` and the first push are not needed. If you work with
-  a fork, the team repository is your `upstream`.
-- `.gitattributes` with `* text=auto eol=lf` is already in the root folder.
-- `git log --all --oneline -S kurs-minio-2026` finds commits here (5 as of
-  07.12.): the MinIO password is a fixed course value and appears in the task
-  texts. Instead, check that no `.dvc/config.local` is in Git
-  (`git ls-files | grep config.local` without output) and no real password.
-- The ADRs go into `team/docs/adr/`, the pull request template into `.github/`
-  in the root folder (GitHub only reads it there). The templates are in
-  [`vorlage/`](../vorlage/), not in `lab11/team/vorlagen`.
-- The ruleset applies to the whole repo, including `taxi/`.
+- Instead of `lab4/team` the folder `team/` in this repo, instead of
+  `lab12/team` the folder [`vorlage/`](../vorlage/). All commands in the
+  **root folder** `mlops-shango/`, the container with `-w /work/team`.
+- A4.2: the line `.env` goes into the `.gitignore` in the root folder, so it
+  applies to `taxi/` and `team/`. `team/README.md` has no section “Ab Tag 10
+  mit Remote und MLflow” and no password; only the new section is needed.
+- A4.5: `team/.dvc/config` is not in Git. So instead of `dvc remote modify`:
+  `dvc remote add -d minio s3://team-strombedarf/daten` and
+  `dvc remote modify minio endpointurl http://host.docker.internal:9000`.
+- Rootless Podman: `--userns=keep-id` after `podman run` with `team-dev:0.5`,
+  the image runs as user `kurs`.
 
-## A4 · The team project on GitHub
+## A4 · Three pull requests
 
-| Time  | Task                                                                                             | Where                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| 13:00 | A4.1: check the state: `git status`, no password, no `config.local`; everyone clones             | commands only                                                                           |
-| 13:15 | A4.2: ruleset "main schützen", squash and merge only, automatically delete head branches         | GitHub, Settings                                                                        |
-| 13:25 | A4.3: answer the six questions on the branching strategy together                                | [`vorlage/adr-0002-branching-strategie.md`](../vorlage/adr-0002-branching-strategie.md) |
-| 13:35 | A4.4 A: pull request template as `.github/pull_request_template.md`                              | [`vorlage/pull_request_template.md`](../vorlage/pull_request_template.md)               |
-| 13:35 | A4.4 B: `team/docs/adr/0002-branching-strategie.md`                                              | [`vorlage/adr-0002-branching-strategie.md`](../vorlage/adr-0002-branching-strategie.md) |
-| 13:35 | A4.4 C: two sections in `team/README.md`, ADR-0001 from day 3 as `team/docs/adr/0001-<thema>.md` | [`vorlage/readme-abschnitt.md`](../vorlage/readme-abschnitt.md)                         |
-| 13:35 | A4.4 D: `team/docs/adr/0003-ein-repository.md`                                                   | [`vorlage/adr-0003-ein-repository.md`](../vorlage/adr-0003-ein-repository.md)           |
-| Extra | Release `v0.6.0` on GitHub                                                                       | GitHub, Releases                                                                        |
+Everyone first: `git switch main`, `git pull`.
 
-Ruleset (A4.2) on GitHub: Settings, Rules, Rulesets, New branch ruleset, name
-`main schützen`, Active, Include default branch, Require a pull request before
-merging with 1 approval, Dismiss stale pull request approvals, Require
-conversation resolution. Then Settings, General, Pull Requests: only Allow
-squash merging, Automatically delete head branches on. This needs the Admin
-role in the repository.
+| Time  | Task                                                        | Where                                                                        |
+| ----- | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 13:05 | A4.1 B: lockfile with uv, branch `ab/lockfile`              | [`requirements.txt`](../requirements.txt)                                    |
+| 13:05 | A4.2 C: `team/.env.example`, `.env` in `.gitignore`, README | [`env-vorlage.txt`](../vorlage/env-vorlage.txt), [`README.md`](../README.md) |
+| 13:05 | A4.3 A: bucket `team-strombedarf` with Terraform            | [`main.tf`](../vorlage/main.tf)                                              |
+| 13:45 | A4.4: reviews in turn, squash and merge                     | GitHub                                                                       |
+| Extra | A4.5 A: build `team-dev:0.5`, switch remote, recompute      | [`Dockerfile`](../Dockerfile)                                                |
 
-Pull requests (A4.4), each person, your initials instead of `ab`:
+A4.1 (B):
 
 ```bash
-git switch main
-git pull
-git switch -c ab/pr-vorlage
-git add .github
-git commit -m "Vorlage für Pull Requests"
-git push -u origin ab/pr-vorlage
+git switch -c ab/lockfile
+git mv team/requirements.txt team/requirements.in
+docker run --rm --mount "type=bind,src=.,target=/work" -w /work/team ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim uv pip compile requirements.in -o requirements.txt --exclude-newer 2026-11-21
+git add team/requirements.in team/requirements.txt
+git commit -m "Lockfile mit uv"
+git push -u origin ab/lockfile
 ```
 
-Reviews go round: A by B, B by C, C by D, D by A. Each review has at least one
-comment on a line. After the approval: Squash and merge. A best merges first,
-so all later pull requests have the template.
+Expected: `Resolved 210 packages`, including `numpy==2.5.5` and
+`dvc==3.67.1`. Put both in the description.
 
-ADR-0003 concerns us directly: this repo is already a monorepo with two
-projects. Write down whether it should stay that way when Terraform (day 12)
-and GitHub Actions (day 13) are added.
+A4.2 (C): `git switch -c ab/env`,
+`cp team/vorlage/env-vorlage.txt team/.env.example`, the line `.env` in the
+root [`.gitignore`](../../.gitignore). In `team/README.md` at the marked spot
+at the end of “Reproduzieren” (German, like the README):
+
+````markdown
+Ab Tag 12 mit Lockfile und .env (Image `team-dev:0.5`). Vorher `.env.example`
+nach `.env` kopieren und die Werte eintragen. Die `.env` kommt nie in Git. Im
+Wurzelordner des Repos:
+
+```
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file
+team/.env --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.5 bash
+```
+````
+
+Then `git add team/.env.example .gitignore team/README.md`,
+`git commit -m ".env für Zugangsdaten"`, `git push -u origin ab/env`.
+
+A4.3 (A):
+
+```bash
+git switch -c ab/terraform
+mkdir team/infra
+cp team/vorlage/main.tf team/infra/
+cp team/vorlage/infra-gitignore.txt team/infra/.gitignore
+cp team/vorlage/env-vorlage.txt team/.env
+```
+
+In `team/infra/main.tf` replace `team-PROJEKT` with `team-strombedarf` and
+delete the comments above it. In `team/.env` the values from this morning and
+your initials at `AUTOR`. Then:
+
+```bash
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file team/.env --mount "type=bind,src=.,target=/work" -w /work/team/infra --entrypoint sh hashicorp/terraform:1.17.2
+```
+
+There `terraform init`, `plan`, `apply` (with `yes`), `plan` again, `exit`.
+Then `git add team/infra`, `git status`,
+`git commit -m "Bucket mit Terraform"`, `git push -u origin ab/terraform`.
+**Only `git add team/infra`, never `git add .`:** until A4.2 is merged,
+`git status` shows `team/.env` as a new file.
+
+A4.4: B reviews A's pull request, C reviews B's, A reviews C's. Check: no key,
+no `terraform.tfstate`, no `.terraform/`, no `.env`, every lockfile line with
+`==`.
+
+A4.5 (extra, A): after A4.1 is merged `git switch main`, `git pull`,
+`docker build -t team-dev:0.5 team`. Once all three are merged:
+
+```bash
+git pull
+rm team/.dvc/config.local
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file team/.env --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.5 bash
+```
+
+In the container `dvc remote add -d minio s3://team-strombedarf/daten`,
+`dvc remote modify minio endpointurl http://host.docker.internal:9000`,
+`dvc repro --force` (same metric as before), `dvc push`, `exit`.
+`team/.dvc/config` (and maybe `team/dvc.lock`) as a small pull request.
+
+Alone in the team: all three in a row (A4.2 first, then A4.1, then A4.3); the
+course instructor gives the approval. With two people, B does A4.1 and A4.2.
 
 ## Submission
 
-One person per team by 23:59, under *Assignments*.
+One person per team by 23:59, in their self-study task under *Aufgaben*.
 
-- [ ] `team/docs/adr/0002-branching-strategie.md`
-- [ ] Screenshot of the Rulesets page
-- [ ] Link to the repository as a comment
-- [ ] AI use (whether and what for)
+- [ ] Links to the three pull requests
+- [ ] Screenshot of the MinIO console with the bucket `team-strombedarf` (with
+      the folder `daten` if A4.5 worked)
+- [ ] Number of packages in the lockfile
 
-Check first:
+Check before:
 
-- [ ] No `.dvc/config.local` in Git, no real password in the history
-- [ ] Ruleset "main schützen" is Active, only squash and merge allowed
-- [ ] ADR-0002 answers all six questions, the alternatives are filled in
-- [ ] Each person has a pull request with review; each review has a comment on
-      a line
-- [ ] Whatever wasn't merged by 14:30 is merged by 23:59
+- [ ] Every line in `team/requirements.txt` has `==`, 210 packages
+- [ ] `team/.env.example` is in Git, `team/.env` is not
+- [ ] `team/infra` holds in Git only `.gitignore`, `.terraform.lock.hcl` and
+      `main.tf`
+- [ ] The second `terraform plan` reported `No changes`; the output is in the
+      description of A4.3
+- [ ] What was not merged by 14:30 is merged by 23:59
 
 ## Troubleshooting
 
-| Message                                                  | Fix                                                                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `remote: Repository not found`                           | Invitation to the organisation not accepted yet, or signed in with another GitHub account               |
-| `GH013: Repository rule violations found`                | Branch protection works. Create a branch, `git push -u origin <branch>`                                 |
-| `rejected ... (fetch first)`                             | GitHub has newer commits, e.g. from Commit suggestion. First `git pull`, then `git push`                |
-| `Merging is blocked`                                     | The approval is missing, or a comment is open: Resolve conversation                                     |
-| `This branch has conflicts that must be resolved`        | `git fetch`, `git merge origin/main`, resolve in VS Code, `git add`, `git commit --no-edit`, `git push` |
-| `GH007: Your push would publish a private email address` | Set the noreply address, `git commit --amend --reset-author --no-edit`, push again                      |
-| `detected dubious ownership in repository`               | Run the `git config --global --add safe.directory …` command from the message                           |
-| The log shows `MLOps-Kurs`                               | The commit ran in the container. From today Git runs in the VS Code terminal                            |
+| Message                                               | Fix                                                                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `cp: … No such file or directory`                     | The terminal is not in the root folder `mlops-shango`                                                |
+| `.env` is in the pull request                         | At once `git rm --cached team/.env`, commit, push. Real keys would now have to be changed            |
+| `variable '…' contains whitespaces`                   | Spaces around the equals sign in `.env`                                                              |
+| `Unable to locate credentials`                        | The shell ran without `--env-file team/.env`, or `.env` lacks values                                 |
+| `bucket already exists!`                              | `terraform import minio_s3_bucket.daten team-strombedarf`, then `terraform plan`                     |
+| `Access Denied.` or `signature … does not match`      | `MINIO_USER` or `MINIO_PASSWORD` in `team/.env` are missing or wrong                                 |
+| `terraform.tfstate` shows up in `git status`          | `team/infra/.gitignore` is missing: copy it from the template                                        |
+| `This branch has conflicts` in `.gitignore` or README | `git fetch`, `git merge origin/main`, keep both parts, `git add`, `git commit --no-edit`, `git push` |
+| `Permission denied` when saving (Linux)               | A container wrote as root: `sudo chown -R $USER ~/Kurs`                                              |
 
 More: [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md), section *Wenn es
 hakt*.
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>

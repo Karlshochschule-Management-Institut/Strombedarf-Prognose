@@ -1,95 +1,84 @@
-# Day 11 · Self-study task: pre-commit and two reviews
+# Day 12 · Self-study task: find and remove keys
 
-14:30–16:00 · folders `taxi/` and `team/` · [All tasks](../../TASKS-EN.md) ·
-[Deutsch](../DE/SELBSTLERNAUFGABE.md)
+14:30–16:00 · exercise repository and this repo ·
+[All tasks](../../TASKS-EN.md) · [Deutsch](../DE/SELBSTLERNAUFGABE.md)
 
-Each person individually, in the VS Code terminal, not in the container.
+Each person individually, in the VS Code terminal. All keys in the exercise
+repository are made up. This task has no place in the code.
 
 **Deviations from the course:**
 
-- pre-commit only reads `.pre-commit-config.yaml` in the root folder of the Git
-  repo. So the file goes into `mlops-shango/`, not into `taxi/`, and applies to
-  `taxi/` and `team/` together.
-- `taxi/` is already clean: ruff finds nothing there; instead of
-  `Found 6 errors (4 fixed, 2 remaining)` you see `Passed`. Over all files,
-  ruff reports one finding in `team/pipeline.py`
-  (`F841 Local variable EINSTELLUNGEN is assigned to but never used`). Topic 2
-  in A6 fixes it, not A5.
-- The raw data only exists for whoever ran `dvc pull`. Without
-  `taxi/daten/roh/fahrten.parquet`: test with `gross.bin` (below).
+- The exercise repository is
+  [`../vorlagen/geheim-uebung.bundle`](../vorlagen/geheim-uebung.bundle) in
+  this repo. Clone it **next to** `mlops-shango` (in the `Kurs` folder), not
+  into it.
+- A5.3: `taxi/` and `team/` are one repository. One run with `git` checks
+  both, `dir` only `taxi/` (where your `.env` is).
+- Podman: under SELinux add `,relabel=private` to every `--mount`.
 
-## A5 · pre-commit with ruff
+## A5.1 · Run the scanner
 
-In [`../vorlagen/pre-commit-config.yaml`](../vorlagen/pre-commit-config.yaml).
-Activate the environment (`source .venv/bin/activate`, Windows
-`.venv\Scripts\Activate.ps1`, or the one from day 1), then in the root folder:
+In the VS Code terminal in the `Kurs` folder:
 
 ```bash
-python -m pip install pre-commit==4.7.0
-git status
-cp taxi/vorlagen/pre-commit-config.yaml .pre-commit-config.yaml
-pre-commit install
-pre-commit run --files $(git ls-files taxi)
-pre-commit run --all-files
-git add .pre-commit-config.yaml
-git commit -m "pre-commit mit ruff"
-python -c "open('gross.bin', 'wb').write(b'0' * 600000)"
-git add gross.bin
-git commit -m "Große Datei"
-git restore --staged gross.bin
-rm gross.bin
+git clone -c core.autocrlf=false mlops-shango/taxi/vorlagen/geheim-uebung.bundle geheim-uebung
+cd geheim-uebung
+git log --oneline
+docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e "GIT_CONFIG_VALUE_0=*" --mount "type=bind,src=.,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo -v
 ```
 
-Expected: three times `Passed` for `taxi`. `--all-files` reports
-`ruff check ... Failed` with the finding in `team/pipeline.py` (see above);
-commit anyway: on commit ruff only checks the changed files. The second commit
-is blocked: `gross.bin (586 KB) exceeds 500 KB.` With the raw data:
-`git add -f taxi/daten/roh/fahrten.parquet`,
-`git commit -m "Rohdaten in Git"`, message
-`taxi/daten/roh/fahrten.parquet (1254 KB) exceeds 500 KB.`, then
-`git restore --staged taxi/daten/roh/fahrten.parquet`.
+`-c core.autocrlf=false`: Git on Windows does not change line endings,
+otherwise `git filter-repo` aborts in A5.2.
 
-## A6 · One pull request and two reviews in the team repository
+- [ ] `3 commits scanned` and `leaks found: 2`, both in `.env` in commit
+      `e1348d5`, although the file is gone in the last commit
 
-Agree in the team who takes which topic. `git switch main`, `git pull`,
-`git switch -c ab/thema`. Pull request by 15:30.
+## A5.2 · Remove the file from the history
 
-| Topic                             | What                                                                                                                                               | Where                                                                                            |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1. pre-commit for the team        | Already in the root folder after A5. In `team/README.md` a section "pre-commit einrichten" with the commands from A5                               | [`../../team/vorlage/pre-commit-config.yaml`](../../team/vorlage/pre-commit-config.yaml)         |
-| 2. ruff findings in `pipeline.py` | `ruff check team/pipeline.py`, `--fix`, the rest by hand until `All checks passed!`, `__version__` to `0.6.1`. Then `dvc repro`, commit `dvc.lock` | [`../../team/pipeline.py`](../../team/pipeline.py)                                               |
-| 3. Git rules in `DATENREGELN.md`  | Section "Git und Pull Requests": five rules, three typical mistakes with consequence and remedy                                                    | `team/DATENREGELN.md`                                                                            |
-| 4. ADR-0003 or CODEOWNERS         | ADR-0003 if not finished. Otherwise `.github/CODEOWNERS` with `* @Karlshochschule-Management-Institut/<team>`                                      | [`../../team/vorlage/adr-0003-ein-repository.md`](../../team/vorlage/adr-0003-ein-repository.md) |
+With the image `taxi-dvc:3` from the hands-on tutorial:
 
-Topic 2: `pipeline.py` is a dependency in `team/dvc.yaml`. The person with the
-data fetches your branch, runs `dvc repro` and `dvc push` in the container
-(same metrics; in `dvc.lock` only the checksum of `pipeline.py` changes) and
-commits `dvc.lock`. If that's not possible today, tomorrow morning before the
-merge.
+```bash
+docker run --rm --mount "type=bind,src=.,target=/work" taxi-dvc:3 git filter-repo --path .env --invert-paths
+git log --oneline
+```
 
-Then review two pull requests of team members, each with at least one comment
-on a line, submitted with Approve or Request changes. With two people in the
-team, or without a second pull request by 18:00: one more from another team.
+Then run the scanner from A5.1 again.
+
+- [ ] `2 commits scanned`, `no leaks found`
+- [ ] The last commit has a new ID (`7479000` instead of `bb3248e`)
+
+## A5.3 · Check your own repositories
+
+In the root folder `mlops-shango` the same command as in A5.1. Then only
+`taxi/` with `dir` instead of `git`; the scanner then checks all files in the
+folder, including your `.env`:
+
+```bash
+docker run --rm --mount "type=bind,src=./taxi,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo -v
+```
+
+As of 8 Dec both report `no leaks found`. If it finds something: do not clean
+it up, describe in your submission what it is.
+
+**Linux only, at the end:** `git filter-repo` ran as root; in the VS Code
+terminal `sudo chown -R $USER ~/Kurs`.
+
+## A5.4 · Five sentences
+
+- What else would you have had to do with a real key, and in which order?
+- Why does the scanner not find `kurs-minio-2026` in your `.env`?
 
 ## Submission
 
-Each person by 23:59, under *Assignments*.
+Each person by 23:59, under *Aufgaben*.
 
-- [ ] A5: output of `pre-commit run` with all `Passed`
-- [ ] A5: output of the blocked commit
-- [ ] A6: link to your pull request
-- [ ] A6: links to the two pull requests you reviewed
+- [ ] gitleaks output before and after the cleanup
+- [ ] Output for `mlops-shango` (with `git`) and `taxi/` (with `dir`)
+- [ ] The five sentences
 - [ ] AI use (what for, if any), one sentence at the end
-
-Check first:
-
-- [ ] `.pre-commit-config.yaml` is in the root folder and committed
-- [ ] The commit with the large file was blocked with `exceeds 500 KB`; the
-      file is out again
-- [ ] Topic 2: `ruff check team/pipeline.py` reports `All checks passed!`,
-      `__version__` is `0.6.1`
-- [ ] Your two reviews each have a comment on a line
+- [ ] One person per team in addition: the
+      [group task](../../team/EN/GRUPPENAUFGABE.md) submission
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>

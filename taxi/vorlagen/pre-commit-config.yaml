@@ -1,4 +1,4 @@
-# AUFGABE A5: im Wurzelordner als .pre-commit-config.yaml kopieren (pre-commit liest sie nur dort), dann pre-commit install
+# AUFGABE Tag 11 A5: im Wurzelordner als .pre-commit-config.yaml kopieren (pre-commit liest sie nur dort), dann pre-commit install
 # Prüfungen vor jedem Commit. Einrichten mit: pre-commit install
 # Einmal über alle Dateien: pre-commit run --all-files
 repos:

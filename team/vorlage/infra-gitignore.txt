@@ -1,0 +1,4 @@
+# Terraform: Arbeitsordner und Zustand nicht in Git. Der Zustand kann Geheimnisse enthalten.
+.terraform/
+*.tfstate
+*.tfstate.*

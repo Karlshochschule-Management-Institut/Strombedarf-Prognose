@@ -33,8 +33,14 @@
 - [ ] remove duplicates and leftovers in `team/`: `team-steckbrief.md` vs.
       `docs/team-steckbrief.md`, `README-broken.md`, `timing-build.txt`
 - [ ] `.envrc`: `MLFLOW_TRACKING_URI` points to an internal host and
-      `T2_DAY=09` is fixed; move both into a git-ignored `.env`
-      (`dotenv_if_exists .env` is already there) with a `.env.example`
+      `T2_DAY=09` is fixed; move both into the git-ignored `.env` (day 12
+      adds `taxi/.env.example` and `team/.env.example`;
+      `dotenv_if_exists .env` only reads a root `.env`)
+- [ ] secret scan in CI and pre-commit: gitleaks (`ghcr.io/gitleaks/gitleaks`,
+      pinned) on every push, same as the day-12 self-study task
+- [ ] Terraform state (`taxi/infra`, `team/infra` from day 12) is local per
+      person; a shared backend with locking (S3 on MinIO) before the team
+      relies on it
 - [ ] tests that `taxi/vorlagen/dvc-nachholen.yaml` matches `taxi/dvc.yaml`
       (dropped from `taxi/tests/test_dvc.py` in the merge) and that no
       `dvc.yaml` sits in `vorlagen/`

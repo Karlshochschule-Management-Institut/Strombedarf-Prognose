@@ -1,0 +1,9 @@
+# Vorlage für die Datei .env: kopieren, Werte eintragen. Die .env selbst kommt nie in Git.
+# Zugang zu MinIO für DVC (MinIO spricht S3, darum heißen die Variablen wie bei Amazon)
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+# Zugang zu MinIO für Terraform
+MINIO_USER=
+MINIO_PASSWORD=
+# Adresse von MLflow, vom Container aus gesehen
+MLFLOW_TRACKING_URI=http://host.docker.internal:5050

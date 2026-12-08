@@ -1,47 +1,54 @@
-# Tasks day 11 · Git, branching and pull requests
+# Tasks day 12 · Lockfile, .env and Terraform
 
-Monday, 2026-12-07 · branch `lab11` · [Deutsch](TASKS-DE.md)
+Tuesday, 8 Dec 2026 · branch `lab12` · [Deutsch](TASKS-DE.md)
 
 The tasks are comments `# AUFGABE Ax.y` in the code, where you change it. The
-day-part files double as submission checklists. Open spots from days 9 and 10
-are marked `# AUFGABE Tag 9 …` and `# AUFGABE Tag 10 …`; their texts are on
-branches `lab09` and `lab10`. From today Git runs in the VS Code terminal, not
-in the container.
+day-part files are also the submission checklists. Open spots of earlier days
+are marked `# AUFGABE Tag N …`; their texts are on the branches `lab09` to
+`lab11`. Git in the VS Code terminal; Python, DVC and Terraform in containers;
+all commands in the root folder.
 
 ## Self-study task (14:30–16:00)
 
 [`taxi/EN/SELBSTLERNAUFGABE.md`](taxi/EN/SELBSTLERNAUFGABE.md), everyone on
-their own, submission 23:59.
+their own, due 23:59.
 
-| Task | What                                                          | Where                                                                              |
-| ---- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| A5   | pre-commit with ruff in the root folder, block on large files | [`taxi/vorlagen/pre-commit-config.yaml`](taxi/vorlagen/pre-commit-config.yaml)     |
-| A6   | One pull request on one of four topics, two reviews           | [`team/pipeline.py`](team/pipeline.py) (topic 2), [`team/vorlage/`](team/vorlage/) |
+| Task | What                                                      | Where                                                                      |
+| ---- | --------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A5.1 | gitleaks over the exercise repository's history           | [`taxi/vorlagen/geheim-uebung.bundle`](taxi/vorlagen/geheim-uebung.bundle) |
+| A5.2 | Remove `.env` from all commits with `git filter-repo`     | exercise repository, commands only                                         |
+| A5.3 | Check this repo with `git`, `taxi/` with `dir`            | commands only                                                              |
+| A5.4 | Five sentences: real key, why `kurs-minio-2026` is missed | submission                                                                 |
 
 ## Group task (13:00–14:30)
 
 [`team/EN/GRUPPENAUFGABE.md`](team/EN/GRUPPENAUFGABE.md), one submission per
 team, 23:59.
 
-| Task | What                                                            | Where                                                                                            |
-| ---- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| A4.1 | Check the state: no password, no `config.local`                 | commands only                                                                                    |
-| A4.2 | Ruleset "main schützen", squash and merge only                  | GitHub, Settings                                                                                 |
-| A4.3 | Six questions on the branching strategy                         | [`team/vorlage/adr-0002-branching-strategie.md`](team/vorlage/adr-0002-branching-strategie.md)   |
-| A4.4 | Pull requests: PR template, ADR-0002, README sections, ADR-0003 | [`team/vorlage/`](team/vorlage/), guide [`team/vorlage/ANLEITUNG.md`](team/vorlage/ANLEITUNG.md) |
+| Task | What                                                   | Where                                                          |
+| ---- | ------------------------------------------------------ | -------------------------------------------------------------- |
+| A4.1 | Pull request: lockfile with uv (210 packages)          | [`team/requirements.txt`](team/requirements.txt)               |
+| A4.2 | Pull request: `.env.example`, `.gitignore`, README     | [`.gitignore`](.gitignore), [`team/README.md`](team/README.md) |
+| A4.3 | Pull request: bucket `team-strombedarf` with Terraform | [`team/vorlage/main.tf`](team/vorlage/main.tf)                 |
+| A4.4 | Reviews in turn, squash and merge                      | GitHub                                                         |
+| A4.5 | Extra: `team-dev:0.5`, switch remote, recompute        | [`team/Dockerfile`](team/Dockerfile)                           |
+
+Instructions (German): [`team/vorlage/ANLEITUNG.md`](team/vorlage/ANLEITUNG.md).
 
 ## Hands-on tutorial (08:00–12:15)
 
 [`taxi/EN/MITMACHTUTORIUM.md`](taxi/EN/MITMACHTUTORIUM.md), no submission.
 
-| Task | What                                                          | Where                                 |
-| ---- | ------------------------------------------------------------- | ------------------------------------- |
-| A1   | Clone the practice repository, branch, push to `main` fails   | `git-uebung` on GitHub, commands only |
-| A2   | Review in pairs: suggestion, Request changes, Approve, squash | GitHub                                |
-| A3   | Resolve a merge conflict in `params.yaml`, close the PR       | `git-uebung`, commands only           |
+| Task | What                                                  | Where                                                            |
+| ---- | ----------------------------------------------------- | ---------------------------------------------------------------- |
+| A1.1 | `requirements.in` and lockfile with uv (53 packages)  | [`taxi/requirements.txt`](taxi/requirements.txt)                 |
+| A1.2 | New `Dockerfile-dvc`, image `taxi-dvc:3`, `dvc repro` | [`taxi/Dockerfile-dvc`](taxi/Dockerfile-dvc)                     |
+| A2   | Credentials in `taxi/.env`, delete `config.local`     | [`taxi/vorlagen/env-vorlage.txt`](taxi/vorlagen/env-vorlage.txt) |
+| A3   | Bucket `taxi-daten` with Terraform, state not in Git  | [`taxi/vorlagen/infra/`](taxi/vorlagen/infra/)                   |
+| A3.4 | If done: DVC remote to `taxi-daten`                   | [`taxi/.dvc/config`](taxi/.dvc/config)                           |
 
 All spots in the code: `git grep -n "AUFGABE A"`.
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-07</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>

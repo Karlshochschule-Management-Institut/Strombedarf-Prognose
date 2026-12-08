@@ -1,207 +1,177 @@
-# Team-Repository auf GitHub: geschützt und strukturiert (Gruppenarbeit Tag 11)
+# Team-Repository: Lockfile, .env und Terraform (Gruppenarbeit Tag 12)
 
-Ihr Team bekommt ein eigenes Repository in der Organisation
-Karlshochschule-Management-Institut: `team-strombedarf-<gruppe>` (zwei
-Strom-Teams, etwa `team-strombedarf-2`), `team-github-triage` oder
-`team-predictive-maintenance`. Es ist noch leer, alle im Team haben darin die
-Rolle Admin. Der Stand von Tag 10 liegt im Ordner `lab4/team` bei einer Person.
-Diese Person nennen wir unten **A**, die anderen **B**, **C** und **D**, in
-alphabetischer Reihenfolge der Vornamen.
+Sie bringen heute das, was Sie am Vormittag beim Taxi gemacht haben, in Ihr
+Team-Repository, und zwar über Pull Requests mit Review wie an Tag 11. Wie
+gestern: **A** ist die Person mit dem Stand in `lab4/team`, bei ihr laufen MinIO
+und MLflow. **B** und **C** arbeiten in ihrem Klon, bei vier Personen auch
+**D**. Statt `ab` Ihr Kürzel, statt `<projekt>` Ihr Projekt
+(`predictive-maintenance`, `strombedarf` oder `github-triage`).
 
-Zeitplan: 13:00 Repository auf GitHub, 13:15 Branch-Schutz, 13:25 gemeinsam
-entscheiden, 13:35 Pull Requests mit Review. Was bis 14:30 nicht gemergt ist,
-bis 23:59. Ein Plenum gibt es nicht. Wer früher fertig ist: Zusatz unten.
+Zeitplan: 13:00 alle auf main, Aufgaben verteilen. 13:05 drei Pull Requests
+parallel. 13:45 Reviews und Merge, bis 14:30, der Rest bis 23:59. Ein Plenum
+gibt es nicht. Wer früher fertig ist: Zusatz unten.
 
-**Allein im Team** (GitHub Issue Triage): Sie sind A, B, C und D. Die Pull
-Requests machen Sie nacheinander. Das Review mit Approve macht die Kursleitung:
-rechts unter Reviewers die Kursleitung eintragen und im Chat Bescheid geben. Den
-eigenen Pull Request kann man auf GitHub nicht selbst freigeben.
+**Allein im Team** (GitHub Issue Triage): Sie sind A, B und C und arbeiten nur
+in `lab4/team`, mit den Pfaden `../../lab12`. Die Pull Requests machen Sie
+nacheinander: erst 2 (.env), dann 1 (Lockfile), dann 3 (Bucket), nach jedem
+Merge `git switch main` und `git pull`. Das Approve gibt die Kursleitung, tragen
+Sie die Kursleitung als Reviewer ein.
 
-Ab heute läuft Git im Terminal von VS Code, mit Ihrem eigenen Namen. Python und
-DVC bleiben im Container. Docker brauchen Sie für die Gruppenarbeit nicht. Die
-Rolle Reviewer der Woche achtet darauf, dass jedes Review mindestens einen
-Kommentar an einer Zeile hat.
+Bei zwei Personen macht B die Pull Requests 1 und 2 und A und B reviewen sich
+gegenseitig. Bei vier Personen arbeitet D bei Pull Request 3 am geteilten
+Bildschirm von A mit und schreibt dessen Beschreibung, denn MinIO und Terraform
+laufen bei A.
 
-Fehlt A heute: sofort im Chat melden. Die Kursleitung lädt die Beispiellösung
-von Tag 10 für Ihr Projekt als Startstand hoch, alle klonen, und alle rücken
-einen Buchstaben auf: B wird A, C wird B, D wird C.
-
-## 1. Das Repository auf GitHub (15 Minuten)
-
-**A** teilt den Bildschirm. Terminal von VS Code im Ordner `lab4/team` (rechte
-Maustaste auf den Ordner, Open in Integrated Terminal). Zuerst nachsehen, ob
-alles committet ist und kein Schlüssel in der Geschichte steht:
-
-```
-git status
-```
-
-Zeigt `git status` geänderte Dateien, meist `DATENREGELN.md` vom Freitag:
-
-Steht in `DATENREGELN.md` das Passwort `kurs-minio-2026`? Dann vorher durch
-`<passwort>` ersetzen, sonst landet es in der Geschichte.
-
-```
-git add DATENREGELN.md
-git commit -m "Datenregeln vom Freitag"
-```
-
-Das ist Ihr erster Commit mit eigenem Namen. Stehen dort `params.yaml` oder
-`dvc.lock`, holen Sie die Kursleitung.
-
-Dann einheitliche Zeilenenden für Mac, Linux und Windows. In VS Code im Ordner
-`lab4/team` eine neue Datei `.gitattributes` mit dieser einen Zeile anlegen und
-speichern:
-
-```
-* text=auto eol=lf
-```
-
-```
-git add .gitattributes
-git commit -m "Zeilenenden einheitlich"
-git status
-```
-
-Dann immer:
-
-```
-git add --renormalize .
-git status
-```
-
-Stehen dort Dateien (nur möglich, wenn Dateien mit Windows-Zeilenenden committet
-wurden): `git commit -m "Zeilenenden normalisiert"`. Sind pipeline.py,
-params.yaml oder dvc.yaml dabei, holen Sie die Kursleitung, dann passt dvc.lock
-nicht mehr. Warum das Ganze: DVC berechnet die Prüfsumme von pipeline.py über
-die Bytes. Mit Windows-Zeilenenden sähe DVC bei anderen eine geänderte Datei.
-
-Jetzt prüfen, dass kein Schlüssel in der Geschichte steht, auch nicht in
-DATENREGELN.md:
-
-```
-git log --all --oneline -S kurs-minio-2026
-```
-
-Erwartet: keine Ausgabe. Steht dort ein Commit, nicht pushen und die Kursleitung
-holen. Dann nach GitHub, statt `<projekt>` den Namen Ihres Repositorys:
-
-```
-git log --format="%h  %an  %s"
-git remote add origin https://github.com/Karlshochschule-Management-Institut/team-<projekt>.git
-git push -u origin main
-```
-
-Im Log steht bei den alten Commits `MLOps-Kurs`, das war Git im Container. Bei
-den neuen steht Ihr Name. Nach dem Push zeigt GitHub die Dateien. Prüfen Sie im
-Browser im Ordner `.dvc`: Dort liegen `config` und `.gitignore`, aber keine
-`config.local`.
-
-**B, C und D** klonen, jede Person auf dem eigenen Rechner, im Terminal von VS
-Code im Ordner `Kurs`:
-
-```
-git clone https://github.com/Karlshochschule-Management-Institut/team-<projekt>.git
-```
-
-Die Daten kommen nicht mit. `dvc pull` geht erst mit einem gemeinsamen Speicher.
-Den bereiten wir ab Tag 12 mit Terraform vor, bis dahin liegen die Daten bei A.
-Heute arbeiten B, C und D nur an Dateien, die in Git liegen.
-
-## 2. Branch-Schutz (10 Minuten)
-
-**B** auf GitHub im Repository: Settings, links Rules, Rulesets, New ruleset,
-New branch ruleset.
-
-| Feld                                  | Eintrag                                                                                                                                               |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ruleset Name                          | `main schützen`                                                                                                                                       |
-| Enforcement status                    | Active                                                                                                                                                |
-| Target branches                       | Add target, Include default branch                                                                                                                    |
-| Restrict deletions                    | an (ist schon an)                                                                                                                                     |
-| Block force pushes                    | an (ist schon an)                                                                                                                                     |
-| Require a pull request before merging | an, dazu Required approvals 1, Dismiss stale pull request approvals when new commits are pushed an, Require conversation resolution before merging an |
-
-Unten Create. Dann Settings, General, Abschnitt Pull Requests: nur Allow squash
-merging anlassen, Allow merge commits und Allow rebase merging aus. Weiter unten
-Automatically delete head branches an. Das darf Ihr ADR später ändern.
-
-## 3. Gemeinsam entscheiden (10 Minuten)
-
-Öffnen Sie `lab11/team/vorlagen/adr-0002-branching-strategie.md`. Besprechen Sie
-die sechs Fragen unter Entscheidung und halten Sie die Antworten in Stichpunkten
-fest. B schreibt sie gleich ins ADR.
-
-## 4. Pull Requests mit Review (30 Minuten)
-
-Jede Person macht einen Pull Request. Reviews gehen reihum: Den Pull Request von
-A reviewt B, den von B reviewt C, den von C reviewt D, den von D reviewt A. Bei
-drei Personen reviewt A den von C. Bei zwei Personen reviewen sich A und B
-gegenseitig, A übernimmt zusätzlich die README und das Release, B zusätzlich
-ADR-0003.
-
-| Wer | Branch              | Was                                                                                                                                                                                   | Aufnehmen mit            |
-| --- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| A   | `kürzel/pr-vorlage` | Ordner `.github` anlegen, darin `pull_request_template.md` aus `lab11/team/vorlagen`, an Ihr Projekt anpassen (Kennzahl, Befehle)                                                     | `git add .github`        |
-| B   | `kürzel/adr-0002`   | Ordner `docs/adr`, darin `0002-branching-strategie.md` aus der Vorlage, ausgefüllt mit den Antworten aus Schritt 3                                                                    | `git add docs`           |
-| C   | `kürzel/readme`     | In `README.md` die zwei Abschnitte aus `lab11/team/vorlagen/readme-abschnitt.md`, angepasst. Dazu Ihr ADR-0001 von Tag 3 (aus Ihrer Abgabe vom 25.11.) als `docs/adr/0001-<thema>.md` | `git add README.md docs` |
-| D   | `kürzel/adr-0003`   | `docs/adr/0003-ein-repository.md` aus der Vorlage. Bei drei Personen schreibt das, wer zuerst fertig ist                                                                              | `git add docs`           |
-
-So geht es für jede Person, im Terminal von VS Code in Ihrem Klon (A in
-`lab4/team`). Statt `ab` Ihr Kürzel, statt `.github` Ihre Dateien aus der
-Tabelle:
+Zuerst alle, im Terminal von VS Code im eigenen Klon (A in `lab4/team`):
 
 ```
 git switch main
 git pull
-git switch -c ab/pr-vorlage
 ```
 
-Dateien in VS Code anlegen und speichern, dann:
+## Pull Request 1 (B): Lockfile
 
 ```
-git add .github
-git commit -m "Vorlage für Pull Requests"
-git push -u origin ab/pr-vorlage
+git switch -c ab/lockfile
+git mv requirements.txt requirements.in
+docker run --rm --mount "type=bind,src=.,target=/work" -w /work ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim uv pip compile requirements.in -o requirements.txt --exclude-newer 2026-11-21
+git add requirements.in requirements.txt
+git commit -m "Lockfile mit uv"
+git push -u origin ab/lockfile
 ```
 
-Den Link aus der Ausgabe öffnen, Pull Request anlegen, rechts unter Reviewers
-Ihre Person eintragen. Die reviewt unter Files changed, schreibt mindestens
-einen Kommentar an eine Zeile und schickt das Review mit Comment, Approve oder
-Request changes ab. Nach dem Approve: Squash and merge, Confirm squash and
-merge.
+Erwartet: `Resolved 210 packages`. In die Beschreibung: wie viele Pakete jetzt
+fest sind und welche Versionen numpy und dvc haben.
 
-Tipp: A mergt am besten zuerst. Dann haben alle späteren Pull Requests schon die
-Vorlage.
+## Pull Request 2 (C): Vorlage für die .env und README
 
-## Zusatz, wenn Zeit bleibt: Das erste Release (5 Minuten)
+```
+git switch -c ab/env
+cp ../lab12/team/vorlagen/env-vorlage.txt .env.example
+```
 
-**C** (bei zwei Personen A) auf GitHub: rechts Releases, Create a new release.
-Bei Choose a tag `v0.6.0` eintippen, dann Create new tag. Target: main. Generate
-release notes, dann Publish release. Die Versionsnummer passt zu `__version__`
-in pipeline.py.
+(Liegt Ihr Klon nicht direkt im Ordner Kurs, passen Sie den Pfad zu lab12 an.)
+In `.gitignore` eine Zeile `.env` ergänzen. In der `README.md` zwei Änderungen:
 
-## 6. Abgabe
+1. Im Abschnitt „Ab Tag 10 mit Remote und MLflow“ die beiden Zeilen mit
+   `dvc remote modify --local` löschen und unter den Codeblock schreiben: „Die
+   Zugangsdaten stehen ab Tag 12 in der `.env`.“ So steht kein Passwort mehr in
+   der README.
+2. Am Ende des Abschnitts „Reproduzieren“ einen neuen Abschnitt:
 
-Eine Person pro Team lädt unter Aufgaben hoch:
-`docs/adr/0002-branching-strategie.md`, einen Screenshot der Seite Rulesets und
-den Link zum Repository als Kommentar. Die Kursleitung hat Zugriff auf das
-Repository und sieht die Pull Requests dort.
+````
+Ab Tag 12 mit Lockfile und .env (Image `team-dev:0.5`). Vorher `.env.example` nach `.env` kopieren und die Werte eintragen. Die `.env` kommt nie in Git.
+
+```
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file .env
+--mount "type=bind,src=.,target=/work" team-dev:0.5 bash
+```
+````
+
+Dann:
+
+```
+git add .env.example .gitignore README.md
+git commit -m ".env für Zugangsdaten"
+git push -u origin ab/env
+```
+
+## Pull Request 3 (A): Bucket mit Terraform
+
+In `lab4/team`:
+
+```
+git switch -c ab/terraform
+mkdir infra
+cp ../../lab12/team/vorlagen/main.tf infra/
+cp ../../lab12/team/vorlagen/infra-gitignore.txt infra/.gitignore
+cp ../../lab12/team/vorlagen/env-vorlage.txt .env
+```
+
+In `infra/main.tf` `team-PROJEKT` durch den Namen Ihres Projekts ersetzen, etwa
+`team-strombedarf`. Den Kommentar darüber können Sie löschen. In der `.env` die
+Werte von heute Vormittag eintragen und bei `AUTOR` Ihr Kürzel. Dann Terraform
+starten:
+
+```
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file .env --mount "type=bind,src=.,target=/work" -w /work/infra --entrypoint sh hashicorp/terraform:1.17.2
+```
+
+Dort `terraform init`, `terraform plan`, `terraform apply` (mit `yes`
+bestätigen), `terraform plan` (erwartet: `No changes`), `exit`. Dann:
+
+```
+git add infra
+git status
+git commit -m "Bucket mit Terraform"
+git push -u origin ab/terraform
+```
+
+**Wichtig:** Bis Pull Request 2 gemergt ist, fehlt in `.gitignore` die Zeile
+`.env`. Darum zeigt `git status` die `.env` noch als neue Datei. Nehmen Sie nur
+`git add infra`, nie `git add .`. Unter „Changes to be committed“ dürfen nur die
+drei Dateien in `infra` stehen. In die Beschreibung: die Ausgabe des zweiten
+`terraform plan`.
+
+## Reviews und Merge (ab 13:45)
+
+Den Pull Request von A reviewt B (bei vier Personen D), den von B reviewt C, den
+von C reviewt A. Achten Sie im Review auf: Steht irgendwo ein Zugangsschlüssel?
+Steht `terraform.tfstate`, `.terraform/` oder `.env` im Pull Request? Ist im
+Lockfile jede Zeile mit `==`? Nach dem Approve: Squash and merge.
+
+## Zusatz, wenn Zeit bleibt (A): Image bauen, Remote umstellen, nachrechnen
+
+Sobald Pull Request 1 gemergt ist, baut A schon das Image, das dauert ein paar
+Minuten. In `lab4/team`:
+
+```
+git switch main
+git pull
+docker build -t team-dev:0.5 .
+```
+
+Sind alle drei Pull Requests gemergt, noch einmal `git pull`, dann:
+
+```
+rm .dvc/config.local
+docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file .env --mount "type=bind,src=.,target=/work" team-dev:0.5 bash
+```
+
+Im Container (statt `<projekt>` Ihr Projekt):
+
+```
+dvc remote modify minio url s3://team-<projekt>/daten
+dvc repro --force
+dvc push
+exit
+```
+
+Erwartet: `dvc repro --force` ergibt dieselbe Kennzahl wie vorher, `dvc push`
+lädt die Dateien in den neuen Bucket. Danach `git status` im Terminal von VS
+Code: geändert ist `.dvc/config`, vielleicht auch `dvc.lock`. Das geht über
+einen kleinen Pull Request (Branch, Commit, Push, Review, Merge). Wird es knapp,
+bis 23:59 oder morgen früh.
+
+## Abgabe
+
+Eine Person pro Team lädt unter Aufgaben hoch: die Links zu den Pull Requests,
+einen Screenshot der Konsole von MinIO mit dem Bucket `team-<projekt>` (mit dem
+Ordner `daten`, falls der Zusatz geklappt hat), und die Zahl der Pakete im
+Lockfile.
 
 ## Wenn es hakt
 
-| Meldung                                                                        | Lösung                                                                                                                                                                                                                                                                       |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `remote: Repository not found`                                                 | Die Einladung in die Organisation ist noch nicht angenommen (github.com/orgs/Karlshochschule-Management-Institut/invitation), oder Sie sind mit einem anderen GitHub-Konto angemeldet                                                                                        |
-| `GH013: Repository rule violations found`                                      | Der Branch-Schutz wirkt. Erst einen Branch anlegen, dann `git push -u origin <branch>`                                                                                                                                                                                       |
-| `GH007: Your push would publish a private email address`                       | Am einfachsten: auf GitHub unter Settings, Emails „Block command line pushes that expose my email“ ausschalten und noch einmal pushen. Wer seine Adresse nicht zeigen will: noreply-Adresse eintragen und die Kursleitung holen, dann schreiben Sie gemeinsam die Commits um |
-| `error: remote origin already exists`                                          | Das Remote ist schon eingetragen. `git remote -v` zeigt die Adresse, mit `git remote set-url origin <adresse>` ändern                                                                                                                                                        |
-| `src refspec main does not match any`                                          | Der Branch heißt anders. `git branch -M main`, dann noch einmal pushen                                                                                                                                                                                                       |
-| `rejected ... (fetch first)` bei `git push`                                    | Auf GitHub gibt es neuere Commits auf diesem Branch, etwa durch Commit suggestion. Erst `git pull`, dann `git push`                                                                                                                                                          |
-| `git status` zeigt viele geänderte Dateien, `old mode 100644, new mode 100755` | Unter Windows möglich: `git config core.fileMode false`                                                                                                                                                                                                                      |
-| `LF will be replaced by CRLF`                                                  | Unter Windows harmlos, weitermachen                                                                                                                                                                                                                                          |
-| `detected dubious ownership in repository`                                     | Den Befehl `git config --global --add safe.directory …` aus der Meldung ausführen                                                                                                                                                                                            |
-| Linux: `detected dubious ownership` oder `Permission denied` in `lab4/team`    | Ein Container hat dort Dateien als root oder als anderer Benutzer angelegt, `safe.directory` reicht hier nicht. Einmal `sudo chown -R $USER ~/Kurs`, dann noch einmal                                                                                                        |
-| Im Log steht wieder `MLOps-Kurs`                                               | Der Commit lief im Container. Git ab heute im Terminal von VS Code                                                                                                                                                                                                           |
-| Merging is blocked                                                             | Es fehlt das Approve, oder ein Kommentar ist noch offen: Resolve conversation                                                                                                                                                                                                |
-| `This branch has conflicts that must be resolved`                              | `git switch <ihr-branch>`, `git fetch`, `git merge origin/main`, Konflikt in VS Code lösen, `git add <datei>`, `git commit --no-edit`, `git push`                                                                                                                            |
+| Meldung                                                                                                               | Lösung                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cp: … No such file or directory`                                                                                     | Der Pfad zu lab12 stimmt nicht. lab12 liegt im Ordner Kurs, Ihr Klon auch? Sonst den Pfad anpassen                                                                                |
+| `.env` steht im Pull Request                                                                                          | Sofort `git rm --cached .env`, committen, pushen. Im Kurs sind es Übungswerte, bei echten Schlüsseln müssten sie jetzt gewechselt werden                                          |
+| `variable '…' contains whitespaces`                                                                                   | In der `.env` stehen Leerzeichen um das Gleichheitszeichen                                                                                                                        |
+| `Unable to locate credentials`                                                                                        | Die Shell lief ohne `--env-file .env`, oder in der `.env` fehlen Werte                                                                                                            |
+| `Failed to resolve 'host.docker.internal'`, `Could not connect to the endpoint URL` oder bei Terraform `no such host` | Im `docker run` fehlt `--add-host=host.docker.internal:host-gateway`, unter Linux kennt der Container den Namen dann nicht. `exit`, dann den Befehl aus dieser Anleitung kopieren |
+| `Unable to acquire lock`                                                                                              | Vor allem unter Windows: im Container `dvc config --local core.hardlink_lock true`. Das stand bisher in der gelöschten `config.local`                                             |
+| `bucket already exists!`                                                                                              | Der Bucket ist schon da. `terraform import minio_s3_bucket.daten team-<projekt>`, dann `terraform plan`                                                                           |
+| `Access Denied.`, `signature … does not match` oder `The Access Key Id you provided does not exist` bei Terraform     | `MINIO_USER` oder `MINIO_PASSWORD` in der `.env` fehlen oder sind falsch                                                                                                          |
+| `Apply cancelled.`                                                                                                    | Bei `Enter a value:` muss `yes` stehen                                                                                                                                            |
+| `terraform.tfstate` steht bei `git status`                                                                            | `infra/.gitignore` fehlt. Aus der Vorlage kopieren, dann noch einmal `git status`                                                                                                 |
+| `This branch has conflicts` bei der README                                                                            | Zwei Pull Requests haben die README geändert. `git fetch`, `git merge origin/main`, in VS Code beide Teile behalten, `git add README.md`, `git commit --no-edit`, `git push`      |

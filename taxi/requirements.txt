@@ -1,4 +1,5 @@
 # Laufzeit für das Training im Container
+# AUFGABE A1.1: im Wurzelordner git mv taxi/requirements.txt taxi/requirements.in, dann mit uv das Lockfile taxi/requirements.txt erzeugen
 pandas==2.3.3
 pyarrow==22.0.0
 scikit-learn==1.7.2
