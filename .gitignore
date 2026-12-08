@@ -24,4 +24,8 @@ notebooks/daten/
 *secrets
 *.secrets
 *secrets*
->>>>>>> 2c9623f (ignore secrets)
+
+# Terraform: Arbeitsordner und Zustand nicht in Git. Der Zustand kann Geheimnisse enthalten.
+.terraform/
+*.tfstate
+*.tfstate.*
