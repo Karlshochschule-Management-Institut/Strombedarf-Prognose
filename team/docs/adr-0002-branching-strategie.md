@@ -1,54 +1,46 @@
 # ADR-0002: Branching-Strategie für unser Team-Repository
 
-- **Status:** Vorgeschlagen | Angenommen
-- **Datum:**
-- **Beteiligte:**
+- **Status:** Angenommen
+- **Datum:** 2026-12-08
+- **Beteiligte:** Achabarek, dm-error
+---
 
 ## Kontext
 
+Wir sind ein kleines Team aus zwei Personen. Zeitweise ist niemand für ein Pull-Request-Review verfügbar. Wir ändern den Code täglich und wollen Deployments so sicher wie möglich machen.
 
-Wie viele sind wir, wie oft ändern wir etwas, was liegt im Repository (Pipeline,
-Daten-Marken, ab Tag 12 Infrastruktur)? Was soll nie passieren?
-Wir sind zuzweit, wir ändern unser code täglich
-
+---
 
 ## Entscheidung
 
-Beantworten Sie dabei diese Fragen in je einem Satz:
+Wir nutzen eine Abwandlung von **GitHub Flow**, weil unser Team klein ist und wir häufig kleine Änderungen machen. Unsere Abwandlung: **Rebase statt Merge** (`git pull --rebase`).
 
-1. Welches Modell: GitHub Flow, Git Flow oder Trunk-based Development?
+**Branch-Namen:** Branches spiegeln den Pfad der geänderten Datei wider, z. B. `vorlage/readme`. Falls das nicht möglich ist, beschreiben sie die Änderung, z. B. `fix/data-validation`.
 
-Github Flow, because our team is small and we make frequent, relatively small
-changes
-<git pull --rebase>
-2. Wie heißen Branches, und wie lange lebt ein Branch höchstens?
-Branches use descriptive name as fix/data-validation or vorlage/readme, they are
-short-lived and deleted after rebasing
-3. Wie viele Approvals braucht ein Pull Request, und wer reviewt (Rolle Reviewer
-   der Woche)?
-At least one approval from another team member. The reviewer checks if large
-substantial changes have been done.
-4. Welche Merge-Methode: Squash and merge, Merge-Commit oder Rebase?
-rebase - personal reference 
-5. Wie markieren wir ein Release (Tag `vX.Y.Z`), und wann erhöhen wir welche
-   Stelle der Version?
-We use Semantic Versioning (2.0.0)
+**Lebensdauer:** Branches sind kurzlebig und werden nach dem Rebase gelöscht.
 
-6. Was ist mit Experimenten, die vielleicht nie nach main kommen?
+**Review:** Wenn möglich, holen wir die Freigabe des anderen Teammitglieds ein. Der Reviewer prüft vor allem große, umfangreiche Änderungen.
+
+**Releases:** Wir verwenden Semantic Versioning (2.0.0).
+
+**Aufräumen:** Veraltete Branches werden bei Bedarf gelöscht.
+
+---
 
 ## Betrachtete Alternativen
 
-
 | Option                  | Vorteile                            | Nachteile                 |
 | ----------------------- | ----------------------------------- | ------------------------- |
-| GitHub Flow             | Simple, fast                        | Requires discipline       |
-| Git Flow                | Structured releases                 | More complex              |
-| Trunk-based Development | Easier isolation for large features | Integration happens later |
+| GitHub Flow             | Einfach, schnell                    | Erfordert Disziplin       |
+| Git Flow                | Strukturierte Releases              | Komplexer                 |
+| Trunk-based Development  | Einfachere Isolation großer Features | Integration erfolgt später |
+
+---
 
 ## Konsequenzen
 
-Was wird einfacher, was schwieriger? Was prüfen wir an Tag 13, wenn die Pipeline
-in GitHub Actions dazukommt?
-- Simpler would be Versioning, errors can be early identified. 
-- Harder would be that pull request needs atleast one approval.
+**Einfacher:** Versionierung. Fehler werden früh erkannt.
 
+**Schwieriger:** Pull Requests brauchen mindestens eine Freigabe.
+
+**Prüfen an Tag 13** (Einführung der GitHub-Actions-Pipeline): offen
