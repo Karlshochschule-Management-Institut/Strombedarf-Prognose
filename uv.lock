@@ -2425,6 +2425,7 @@ dependencies = [
     { name = "dvc" },
     { name = "mlflow-skinny" },
     { name = "pre-commit" },
+    { name = "pygit2" },
 ]
 
 [package.dev-dependencies]
@@ -2447,6 +2448,7 @@ requires-dist = [
     { name = "dvc", specifier = "==3.67.1" },
     { name = "mlflow-skinny", specifier = "==3.18.0" },
     { name = "pre-commit", specifier = "==4.7.0" },
+    { name = "pygit2", specifier = ">=1.21.0" },
 ]
 
 [package.metadata.requires-dev]

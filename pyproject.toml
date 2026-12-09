@@ -13,6 +13,7 @@ dependencies = [
     "dvc==3.67.1",
     "mlflow-skinny==3.18.0",
     "pre-commit==4.7.0",
+    "pygit2>=1.21.0",
 ]
 
 [dependency-groups]
