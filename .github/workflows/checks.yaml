@@ -10,19 +10,23 @@ on:
   push:
     branches: ["**"]
   pull_request:
+permissions:
+  contents: read
 
 env:
   KHMI_CHECKS: ${{ vars.KHMI_CHECKS || 'true' }}
   KHMI_CHECK_MARKDOWN: ${{ vars.KHMI_CHECK_MARKDOWN || 'true' }}
   KHMI_CHECK_PARITY: ${{ vars.KHMI_CHECK_PARITY || 'true' }}
+  UV_ACTION: astral-sh/setup-uv@v10.4.1
+  CHECKOUT_ACTION: actions/checkout@v7
 
 jobs:
   format:
     if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_FORMAT != 'false' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: ${{ CHECKOUT_ACTION }}
+      - uses: ${{ UV_ACTION }}
       - name: Formatprüfung und Markdown
         run: bash ci/check.sh format
       - name: DE/EN-Paare
@@ -32,8 +36,8 @@ jobs:
     if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_LINT != 'false' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: ${{ CHECKOUT_ACTION }}
+      - uses: ${{ UV_ACTION }}
       - name: Linting
         run: bash ci/check.sh lint
 
@@ -44,8 +48,8 @@ jobs:
       KHMI_CHECK_COVERAGE: ${{ vars.KHMI_CHECK_COVERAGE || 'true' }}
       KHMI_COVERAGE_MIN: ${{ vars.KHMI_COVERAGE_MIN || '80' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: ${{ CHECKOUT_ACTION }}
+      - uses: ${{ UV_ACTION }}
         with:
           enable-cache: true
       - name: Tests und Coverage
