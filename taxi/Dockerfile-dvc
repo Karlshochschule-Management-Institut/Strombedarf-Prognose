@@ -1,6 +1,6 @@
 # Werkzeug-Image für DVC: Python, die Pakete der Pipeline, Git und DVC mit S3-Zugang (ab Tag 10). Der Code kommt über den Mount nach /work.
 # AUFGABE Tag 10 A1.2: im Wurzelordner bauen: docker build -f taxi/Dockerfile-dvc -t taxi-dvc:2 taxi
-# AUFGABE A1.2: Inhalt durch taxi/vorlagen/Dockerfile-dvc ersetzen, dann im Wurzelordner bauen: docker build -f taxi/Dockerfile-dvc -t taxi-dvc:3 taxi
+# AUFGABE Tag 12 A1.2: Inhalt durch taxi/vorlagen/Dockerfile-dvc ersetzen, dann im Wurzelordner bauen: docker build -f taxi/Dockerfile-dvc -t taxi-dvc:3 taxi
 FROM python:3.14-slim
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 # Git im Container: ein neutraler Name für die Commits, der Ordner aus dem Mount gilt als sicher

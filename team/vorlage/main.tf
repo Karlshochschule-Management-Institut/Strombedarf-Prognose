@@ -13,7 +13,7 @@ provider "minio" {
   minio_server = "host.docker.internal:9000"
 }
 
-# AUFGABE A4.3: team-PROJEKT durch team-strombedarf ersetzen, dann nach team/infra/main.tf kopieren
+# AUFGABE Tag 12 A4.3: team-PROJEKT durch team-strombedarf ersetzen, dann nach team/infra/main.tf kopieren
 resource "minio_s3_bucket" "daten" {
   # statt PROJEKT den Namen Ihres Projekts: predictive-maintenance, strombedarf oder github-triage
   bucket = "team-PROJEKT"

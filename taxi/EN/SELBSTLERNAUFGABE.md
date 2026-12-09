@@ -1,84 +1,100 @@
-# Day 12 · Self-study task: find and remove keys
+# Day 13 · Self-study task: cache and status badge
 
-14:30–16:00 · exercise repository and this repo ·
-[All tasks](../../TASKS-EN.md) · [Deutsch](../DE/SELBSTLERNAUFGABE.md)
+14:30–16:00 · folder `taxi/` · [All tasks](../../TASKS-EN.md) ·
+[Deutsch](../DE/SELBSTLERNAUFGABE.md)
 
-Each person individually, in the VS Code terminal. All keys in the exercise
-repository are made up. This task has no place in the code.
+Everyone on their own, due 23:59. Starting point is `main` with the workflow
+`taxi` from A3 ([`MITMACHTUTORIUM.md`](MITMACHTUTORIUM.md)).
 
 **Deviations from the course:**
 
-- The exercise repository is
-  [`../vorlagen/geheim-uebung.bundle`](../vorlagen/geheim-uebung.bundle) in
-  this repo. Clone it **next to** `mlops-shango` (in the `Kurs` folder), not
-  into it.
-- A5.3: `taxi/` and `team/` are one repository. One run with `git` checks
-  both, `dir` only `taxi/` (where your `.env` is).
-- Podman: under SELinux add `,relabel=private` to every `--mount`.
+- Branches with your initials (`ab/ci-cache`, `ab/ci-messen`), paths from the
+  root folder, the job is called `taxi-build`.
+- A5.2: The badge goes into a new file `taxi/README.md`. `mlops-shango` is
+  public, so everyone can see the badge. `ab/ci-cache` is merged only once per
+  team, the others close their pull request.
+- A pull request sees its own cache and the one of `main`. If the workflow
+  with cache is already merged into `main`, your first run already shows
+  `CACHED`. Write down what you see.
 
-## A5.1 · Run the scanner
+## A5.1 · Speed up the Docker build with a cache
 
-In the VS Code terminal in the `Kurs` folder:
-
-```bash
-git clone -c core.autocrlf=false mlops-shango/taxi/vorlagen/geheim-uebung.bundle geheim-uebung
-cd geheim-uebung
-git log --oneline
-docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e "GIT_CONFIG_VALUE_0=*" --mount "type=bind,src=.,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo -v
-```
-
-`-c core.autocrlf=false`: Git on Windows does not change line endings,
-otherwise `git filter-repo` aborts in A5.2.
-
-- [ ] `3 commits scanned` and `leaks found: 2`, both in `.env` in commit
-      `e1348d5`, although the file is gone in the last commit
-
-## A5.2 · Remove the file from the history
-
-With the image `taxi-dvc:3` from the hands-on tutorial:
+In the repository under Actions open the last run of `taxi` on `main` and
+write down the time of `taxi-build` (right of the job). Then, template
+[`../vorlagen/ci-schnell.yml`](../vorlagen/ci-schnell.yml):
 
 ```bash
-docker run --rm --mount "type=bind,src=.,target=/work" taxi-dvc:3 git filter-repo --path .env --invert-paths
-git log --oneline
+git switch main
+git pull
+git switch -c ab/ci-cache
+cp taxi/vorlagen/ci-schnell.yml .github/workflows/taxi.yml
+git commit -am "CI: Docker-Build mit Cache"
+git push -u origin ab/ci-cache
 ```
 
-Then run the scanner from A5.1 again.
+Open a pull request. The first run fills the cache, the log of `taxi-build`
+ends the build-push-action step with `exporting to GitHub Actions Cache`.
+Write down the time. Then Re-run all jobs in the run and write down the time
+again: `pip install` now says `CACHED`. In the job `taxi-test`, step
+`astral-sh/setup-uv`, check whether uv found a cache.
 
-- [ ] `2 commits scanned`, `no leaks found`
-- [ ] The last commit has a new ID (`7479000` instead of `bb3248e`)
+- [ ] three times of `taxi-build`: before the cache, first and second run
+      with cache
+- [ ] link to the pull request `ab/ci-cache`
 
-## A5.3 · Check your own repositories
+## A5.2 · Status badge
 
-In the root folder `mlops-shango` the same command as in A5.1. Then only
-`taxi/` with `dir` instead of `git`; the scanner then checks all files in the
-folder, including your `.env`:
+On the branch `ab/ci-cache` create a file `taxi/README.md` (German text, like
+the rest of the code):
+
+```markdown
+# Taxi-Fahrtdauer
+
+![taxi](https://github.com/Karlshochschule-Management-Institut/mlops-shango/actions/workflows/taxi.yml/badge.svg?branch=main)
+
+Sagt die Dauer einer Taxifahrt in New York vorher. Daten mit DVC, Läufe in
+MLflow, Prüfungen mit GitHub Actions.
+```
 
 ```bash
-docker run --rm --mount "type=bind,src=./taxi,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo -v
+git add taxi/README.md
+git commit -m "README mit Status-Badge"
+git push
 ```
 
-As of 8 Dec both report `no leaks found`. If it finds something: do not clean
-it up, describe in your submission what it is.
+When everything is green: merge (one person per team). The folder `taxi/` on
+GitHub now shows whether `main` is green.
 
-**Linux only, at the end:** `git filter-repo` ran as root; in the VS Code
-terminal `sudo chown -R $USER ~/Kurs`.
+- [ ] screenshot of `taxi/` on GitHub with the badge
 
-## A5.4 · Five sentences
+## A5.3 · Measure it yourself
 
-- What else would you have had to do with a real key, and in which order?
-- Why does the scanner not find `kurs-minio-2026` in your `.env`?
+In [`../requirements.txt`](../requirements.txt):
 
-## Submission
+```bash
+git switch main
+git pull
+git switch -c ab/ci-messen
+```
 
-Each person by 23:59, under *Aufgaben*.
+Change only a comment in `taxi/fahrtdauer/training.py`, commit, push, open a
+pull request (otherwise the workflow does not start). Write down the time of
+`taxi-build` and which steps are `CACHED`. Then add a line `# Test` at the end
+of `taxi/requirements.txt`, commit, push, write down the same. Close the pull
+request afterwards, do not merge.
 
-- [ ] gitleaks output before and after the cleanup
-- [ ] Output for `mlops-shango` (with `git`) and `taxi/` (with `dir`)
-- [ ] The five sentences
-- [ ] AI use (what for, if any), one sentence at the end
-- [ ] One person per team in addition: the
-      [group task](../../team/EN/GRUPPENAUFGABE.md) submission
+- [ ] two measurements: time and which steps were rebuilt
+
+## A5.4 · Two sentences
+
+Why does the cache stop helping when `requirements.txt` changes? Back it up
+with your times from A5.3.
+
+- [ ] two sentences with your times
+- [ ] one person per team: link to the pull request with the tests and a
+      screenshot of the ruleset from the group task
+- [ ] one sentence: what did you use AI for, if at all?
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-09</sub>

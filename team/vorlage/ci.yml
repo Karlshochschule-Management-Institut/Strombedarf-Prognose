@@ -1,0 +1,55 @@
+# CI für das Team-Repository: Linter, Tests und Docker-Build. Kommt nach .github/workflows/team.yml
+# AUFGABE A4.1: im Wurzelordner nach .github/workflows/team.yml kopieren (team/DE/GRUPPENAUFGABE.md)
+name: team
+
+# Wann läuft der Workflow? Bei jedem Pull Request und bei jedem Push auf main
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Der Workflow darf den Code nur lesen, nichts ändern
+permissions:
+  contents: read
+
+# Das Team-Projekt liegt im Ordner team/ dieses Repositorys, alle run-Schritte laufen dort
+defaults:
+  run:
+    working-directory: team
+
+jobs:
+  team-lint:
+    runs-on: ubuntu-latest
+    steps:
+      # Den Code des Pull Requests auf den Runner holen
+      - uses: actions/checkout@v7
+      # uv installieren, dieselbe Version wie im Kurs
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.9"
+      # ruff in derselben Version wie bei pre-commit (Tag 11), Notebooks prüfen wir nicht, wie dort
+      - run: uvx ruff@0.17.6 check --extend-exclude "*.ipynb" .
+
+  team-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # uv und Python 3.14 wie im Dockerfile, dazu eine leere Umgebung (.venv), die für alle folgenden Schritte gilt
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.9"
+          python-version: "3.14"
+          activate-environment: true
+      # Pakete aus dem Lockfile (Tag 12), dazu pytest. pytest braucht nur die CI, nicht das Image.
+      - run: uv pip install -r requirements.txt pytest==9.2.0
+      # Nur der Ordner tests/, nicht die Vorlage in vorlage/
+      - run: python -m pytest -v tests
+
+  team-build:
+    runs-on: ubuntu-latest
+    # Erst bauen, wenn Linter und Tests grün sind. Das spart Minuten.
+    needs: [team-lint, team-test]
+    steps:
+      - uses: actions/checkout@v7
+      # Baut das Image aus dem Dockerfile, ohne es irgendwohin hochzuladen
+      - run: docker build -t team:ci .

@@ -1,176 +1,195 @@
-# Tag 12 · Mitmachtutorium: Lockfile, .env und Terraform
+# Tag 13 · Mitmachtutorium: CI mit GitHub Actions
 
 08:00–12:15 · Ordner `taxi/` · [Alle Aufgaben](../../TASKS-DE.md) ·
 [English](../EN/MITMACHTUTORIUM.md)
 
-Git läuft im Terminal von VS Code, Python, DVC und Terraform laufen in
-Containern. MLflow (`mlflow/`) und MinIO (`minio/`) müssen laufen. Gleich zu
-Beginn zwei Images laden, das läuft während des Rückblicks:
-
-```bash
-docker pull ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim
-docker pull hashicorp/terraform:1.17.2
-```
+Bei jedem Pull Request prüft GitHub Actions den Code: zuerst der Linter, dann
+die Tests, dann der Docker-Build. Git läuft im Terminal von VS Code, Docker
+muss laufen. MLflow und MinIO brauchen Sie heute nicht.
 
 **Abweichungen vom Kurs:**
 
-- Statt `lab9/taxi` der Ordner `taxi/` in diesem Repo, statt `lab12/taxi-neu`
+- Statt `lab9/taxi` der Ordner `taxi/` in diesem Repo, statt `lab13/taxi-neu`
   der Ordner [`../vorlagen/`](../vorlagen/). Alle Befehle laufen im
-  **Wurzelordner** `mlops-shango/`, der Container arbeitet mit
-  `-w /work/taxi`, denn DVC braucht den Ordner `.git` im Mount.
-- `main` ist seit Tag 11 geschützt. Committen Sie auf einen eigenen Branch:
-  `git switch main`, `git pull`, `git switch -c ab/tag12` (statt `ab` Ihr
-  Kürzel). Diesen Branch nicht mergen: `taxi/` ändert heute jede Person
-  gleich, in `main` kommt er nur einmal, über einen Pull Request einer Person.
-- Podman: `docker.io/hashicorp/terraform:1.17.2` mit vollem Namen, unter
-  SELinux an jeden `--mount` noch `,relabel=private`.
+  **Wurzelordner** `mlops-shango/`.
+- Kein eigenes Repository `taxi-<kürzel>`: `mlops-shango` liegt schon auf
+  GitHub. Ein Workflow muss im Wurzelordner unter `.github/workflows/` liegen,
+  darum heißt er `.github/workflows/taxi.yml` und arbeitet mit
+  `working-directory: taxi`. Die Jobs heißen `taxi-lint`, `taxi-test` und
+  `taxi-build`, denn `lint` gibt es schon im Workflow `checks`.
+- Jede Person arbeitet auf eigenen Branches (statt `ab` Ihr Kürzel) und öffnet
+  Pull Requests, um die Prüfungen zu sehen. In `main` kommt jede Stufe nur
+  einmal, über den Pull Request einer Person (Absprache im Team). Die anderen
+  schließen ihren Pull Request danach, ohne Merge.
+- `taxi-test` startet nur die sieben Tests aus Tag 13. Die älteren Tests in
+  `taxi/tests/` laufen im Workflow `checks` (Job `tests`) und sind auf `main`
+  rot, siehe [`TODO.md`](../../TODO.md).
+- ruff prüft hier mit `ruff.toml` aus dem Wurzelordner. Die zwei Befunde in
+  `freigabe.py` und `protokoll.py` aus dem Kurs gibt es damit nicht,
+  `taxi-lint` ist gleich grün.
+- Ersatz-Repository `taxi-start.bundle` entfällt: `git switch main`,
+  `git pull` holt den Stand.
+- Podman: unter SELinux an jeden `--mount` noch `,relabel=private`. Ohne root
+  entfällt das `sudo chown` am Ende.
 
-## A1 · Ein Lockfile mit uv
+## A1 · Der erste Workflow
 
-In [`../requirements.txt`](../requirements.txt) und
-[`../Dockerfile-dvc`](../Dockerfile-dvc):
+A1.1: Stehen Zugangsdaten in der Geschichte? Das Übungspasswort
+`kurs-minio-2026` steht hier absichtlich in den Texten von Tag 12, darum
+prüfen Sie die Dateien:
 
 ```bash
+git switch main
+git pull
 git status
-git mv taxi/requirements.txt taxi/requirements.in
-docker run --rm --mount "type=bind,src=.,target=/work" -w /work/taxi ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim uv pip compile requirements.in -o requirements.txt --exclude-newer 2026-11-21
+git log --all --oneline -- taxi/.env team/.env .env taxi/.dvc/config.local
 ```
 
-Erwartet: `Resolved 53 packages`, danach das Lockfile. `--exclude-newer`
-nimmt nur Versionen, die es am 21.11.2026 schon gab, so bekommen alle dasselbe
-Lockfile. In `taxi/requirements.txt` hat jedes Paket eine feste Version, auch
-`numpy==2.5.5`, und `# via` sagt, wer es braucht. Dann den Inhalt von
-[`../vorlagen/Dockerfile-dvc`](../vorlagen/Dockerfile-dvc) nach
-`taxi/Dockerfile-dvc` kopieren, speichern:
+Erwartet: `nothing to commit, working tree clean`, der zweite Befehl gibt
+nichts aus. Steht dort ein Commit, nicht pushen und die Kursleitung holen.
+
+A1.2: Der Workflow, Stufe 1, auf einem eigenen Branch. Vorlage:
+[`../vorlagen/ci-1.yml`](../vorlagen/ci-1.yml).
 
 ```bash
-docker build -f taxi/Dockerfile-dvc -t taxi-dvc:3 taxi
-docker run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 --mount "type=bind,src=.,target=/work" -w /work/taxi taxi-dvc:3
+git switch -c ab/ci-linter
+cp taxi/vorlagen/ci-1.yml .github/workflows/taxi.yml
+git add .github/workflows/taxi.yml
+git commit -m "CI: Linter"
+git push -u origin ab/ci-linter
 ```
 
-Im Container `dvc repro --force`, dann `exit`. Zurück im Terminal von VS Code:
+Im Terminal steht ein Link mit `pull/new/ab/ci-linter`: öffnen, Create pull
+request. Unten im Pull Request erscheint `taxi / taxi-lint (pull_request)`,
+erst gelb, nach etwa einer halben Minute grün. Unter Details das Protokoll,
+beim letzten Schritt `All checks passed!`. Wenn grün: Merge (eine Person),
+dann alle:
 
 ```bash
-git add taxi/requirements.in taxi/requirements.txt taxi/Dockerfile-dvc
-git commit -m "Lockfile mit uv"
+git switch main
+git pull
 ```
 
-- [ ] `taxi/requirements.txt` hat jede Zeile mit `==`, 53 Pakete
-- [ ] `dvc repro --force` ergibt `30 Bäume, Tiefe 20: RMSE 5.0528 Minuten`
-      (beim Januar 5,0735), wie vorher
+- [ ] `taxi-lint` grün, im Protokoll `All checks passed!`
 
-## A2 · Zugangsdaten in die .env
+## A2 · Tests im Workflow
 
-In [`../.gitignore`](../.gitignore):
+A2.1: Die Tests aus [`../vorlagen/tests/`](../vorlagen/tests/) kopieren und
+lokal laufen lassen:
 
 ```bash
-cp taxi/vorlagen/env-vorlage.txt taxi/.env.example
-cp taxi/.env.example taxi/.env
+git switch -c ab/erste-tests
+cp taxi/vorlagen/tests/test_merkmale.py taxi/vorlagen/tests/test_daten.py taxi/tests/
+docker run --rm --mount "type=bind,src=.,target=/work" -w /work/taxi taxi-dvc:3 sh -c "pip install --root-user-action=ignore -q pytest==9.2.0 && python -m pytest -v tests/test_merkmale.py tests/test_daten.py"
 ```
 
-`taxi/.env` in VS Code öffnen und eintragen, ohne Leerzeichen um das
-Gleichheitszeichen und ohne Anführungszeichen:
+Erwartet: `7 passed`. Die Tests bauen sich erfundene Fahrten, sie brauchen
+keine Daten aus dem Netz. In den kopierten Dateien die erste Zeile
+(`# AUFGABE A2.1 …`) löschen.
 
-```text
-AWS_ACCESS_KEY_ID=kurs
-AWS_SECRET_ACCESS_KEY=kurs-minio-2026
-MINIO_USER=kurs
-MINIO_PASSWORD=kurs-minio-2026
-MLFLOW_TRACKING_URI=http://host.docker.internal:5050
-```
-
-In `taxi/.gitignore` eine Zeile `.env` ergänzen, beides speichern. Dann:
+A2.2: Workflow Stufe 2 ([`../vorlagen/ci-2.yml`](../vorlagen/ci-2.yml)):
 
 ```bash
-git status --short
-rm taxi/.dvc/config.local
-git add taxi/.gitignore taxi/.env.example
-git commit -m ".env statt config.local"
-docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file taxi/.env --mount "type=bind,src=.,target=/work" -w /work/taxi taxi-dvc:3
+cp taxi/vorlagen/ci-2.yml .github/workflows/taxi.yml
+git add taxi/tests .github/workflows/taxi.yml
+git commit -m "Tests für Merkmale und Bereinigen"
+git push -u origin ab/erste-tests
 ```
 
-Im Container `dvc status --cloud`, `python -m fahrtdauer.protokoll`, `exit`.
+Pull Request öffnen. Jetzt laufen `taxi-lint` und `taxi-test`, im Protokoll
+von `taxi-test` steht `7 passed`.
 
-- [ ] `git status --short` zeigt `taxi/.gitignore` und `taxi/.env.example`,
-      aber nicht `taxi/.env`
-- [ ] `Cache and remote 'minio' are in sync.`
-- [ ] `Lauf protokolliert: Commit …, Daten 8d7c4dbf, RMSE 5.0528` (beim
-      Januar `Daten 33f3af00, RMSE 5.0735`)
-
-## A3 · Ein Bucket mit Terraform
-
-In [`../vorlagen/infra/`](../vorlagen/infra/):
+A2.3: Spielen Sie Tom. Er findet, die Orte als Zahl seien sauberer. In
+[`../fahrtdauer/merkmale.py`](../fahrtdauer/merkmale.py) die beiden Zeilen mit
+`astype(str)` löschen, speichern:
 
 ```bash
-mkdir taxi/infra
-cp taxi/vorlagen/infra/main.tf taxi/infra/
-cp taxi/vorlagen/infra/gitignore.txt taxi/infra/.gitignore
-docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file taxi/.env --mount "type=bind,src=.,target=/work" -w /work/taxi/infra --entrypoint sh hashicorp/terraform:1.17.2
+git commit -am "Orte als Zahl"
+git push
 ```
 
-Im Terraform-Container (die Eingabezeile endet auf `/work/taxi/infra #`):
-`terraform init`, `terraform plan`, `terraform apply` (bei `Enter a value:`
-`yes` tippen), noch einmal `terraform plan`, `exit`. Dann:
+Erwartet: `taxi-test` rot, im Protokoll
+`FAILED tests/test_merkmale.py::test_orte_sind_text` und `assert 74 == '74'`.
+Toms Änderung zurücknehmen:
 
 ```bash
-git add taxi/infra
-git status
-git commit -m "Bucket mit Terraform"
+git revert --no-edit HEAD
+git push
 ```
 
-- [ ] `Plan: 1 to add, 0 to change, 0 to destroy.`, dann
-      `Apply complete! Resources: 1 added, 0 changed, 0 destroyed.`
-- [ ] Der zweite `plan` meldet
-      `No changes. Your infrastructure matches the configuration.`
-- [ ] In der Konsole von MinIO (localhost:9001) steht der Bucket `taxi-daten`
-- [ ] Unter `Changes to be committed` nur `taxi/infra/.gitignore`,
-      `taxi/infra/.terraform.lock.hcl` und `taxi/infra/main.tf`, kein
-      `terraform.tfstate`, kein `.terraform/`; der Commit meldet
-      `3 files changed`
+Wieder grün: Merge (eine Person), dann alle `git switch main`, `git pull`.
 
-A3.4, wer fertig ist: das Remote in [`../.dvc/config`](../.dvc/config) auf den
-neuen Bucket umstellen. Im Container `taxi-dvc:3` mit `--env-file taxi/.env`
-wie in A2: `dvc remote modify minio url s3://taxi-daten/taxi`, `dvc push`,
-`exit` (erwartet: `3 files pushed`). Dann `git add taxi/.dvc/config` und
-`git commit -m "DVC-Remote auf taxi-daten"`.
+- [ ] lokal `7 passed`
+- [ ] nach „Orte als Zahl“ `taxi-test` rot mit `assert 74 == '74'`, nach
+      `git revert` wieder grün
 
-**Nur Linux, zum Schluss:** uv, DVC und Terraform haben im Container als root
-gearbeitet. Im Terminal von VS Code (nicht im Container):
-`sudo chown -R $USER ~/Kurs`. Nach der Selbstlernzeit noch einmal.
+## A3 · Docker-Build und Pflicht-Prüfungen
 
-## Die wichtigsten Befehle
+A3.1: Workflow Stufe 3 ([`../vorlagen/ci-3.yml`](../vorlagen/ci-3.yml)):
 
-| Befehl                                               | Was er macht                                                      |
-| ---------------------------------------------------- | ----------------------------------------------------------------- |
-| `uv pip compile requirements.in -o requirements.txt` | Lockfile aus der kurzen Liste erzeugen                            |
-| `… --exclude-newer 2026-11-21`                       | Nur Versionen, die es an diesem Tag schon gab                     |
-| `… --upgrade-package numpy`                          | Ein indirektes Paket anheben; direkte Pakete in `requirements.in` |
-| `docker run --env-file taxi/.env …`                  | Jede Zeile der `.env` wird eine Variable im Container             |
-| `terraform init`                                     | Provider laden, `.terraform.lock.hcl` schreiben                   |
-| `terraform plan`                                     | Zeigen, was sich ändern würde                                     |
-| `terraform apply`                                    | Plan umsetzen, nach `yes`                                         |
-| `terraform import <ressource> <name>`                | Bestehende Ressource in den Zustand aufnehmen                     |
-| `dvc remote modify minio url …`                      | Adresse des Remotes ändern                                        |
+```bash
+git switch -c ab/ci-build
+cp taxi/vorlagen/ci-3.yml .github/workflows/taxi.yml
+git commit -am "CI: Docker-Build"
+git push -u origin ab/ci-build
+```
+
+Pull Request öffnen. `taxi-lint` und `taxi-test` laufen gleichzeitig,
+`taxi-build` startet erst, wenn beide grün sind (`needs`). Der Build dauert
+ein bis zwei Minuten.
+
+A3.2: Ruleset. Nur wer im Repository Admin ist, sieht Settings, die anderen
+schauen zu. Settings, Rules, Rulesets, das Ruleset für `main` von Tag 11
+öffnen (sonst New branch ruleset, Name `main schützen`, Active, Include
+default branch, Restrict deletions und Block force pushes angehakt, Require a
+pull request before merging):
+
+- Require status checks to pass anhaken, Add checks, nacheinander
+  `taxi-lint`, `taxi-test` und `taxi-build` eintippen und auswählen
+- Save changes (oder Create)
+
+Im Pull Request steht bei den drei Prüfungen jetzt Required. Wenn alle grün
+sind: Merge (eine Person).
+
+A3.3: Die Gegenprobe, direkt auf `main`:
+
+```bash
+git switch main
+git pull
+git commit --allow-empty -m "Direkt auf main"
+git push
+git reset --hard origin/main
+```
+
+Erwartet beim Push: `GH013: Repository rule violations found` und
+`Changes must be made through a pull request`. `git reset` nimmt den leeren
+Commit wieder weg.
+
+A3.4: Übung (11:57): In
+[`../vorlagen/uebung/ci-mit-fehlern.yml`](../vorlagen/uebung/ci-mit-fehlern.yml)
+stecken sechs Fehler. Finden Sie sie, ohne den Workflow laufen zu lassen.
+
+- [ ] `taxi-build` startet erst nach `taxi-lint` und `taxi-test`
+- [ ] bei den drei Prüfungen steht Required
+- [ ] direkter Push auf `main` endet mit `GH013`
 
 ## Wenn es hakt
 
-| Meldung                                                        | Lösung                                                                                                     |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `File not found: requirements.in`                              | `git mv` fehlt, oder der Container lief ohne `-w /work/taxi`                                               |
-| `Unable to locate credentials`                                 | Die Shell lief ohne `--env-file taxi/.env`, oder in der `.env` fehlen Werte                                |
-| `variable '…' contains whitespaces`                            | Leerzeichen um das Gleichheitszeichen in der `.env`. So: `AWS_ACCESS_KEY_ID=kurs`                          |
-| `.env` erscheint bei `git status`                              | Die Zeile `.env` in `taxi/.gitignore` fehlt oder ist nicht gespeichert                                     |
-| `.env` wurde schon committet                                   | `git rm --cached taxi/.env`, committen, Zugangsdaten wechseln. In der Geschichte steht sie weiter          |
-| `Apply cancelled.`                                             | Bei `Enter a value:` muss `yes` stehen, nicht `y`                                                          |
-| `bucket already exists!`                                       | Terraform kennt ihn nur nicht: `terraform import minio_s3_bucket.taxi taxi-daten`, dann `terraform plan`   |
-| `The request signature we calculated does not match`           | `MINIO_PASSWORD` in der `.env` ist falsch                                                                  |
-| `The Access Key Id you provided does not exist in our records` | `MINIO_USER` oder `AWS_ACCESS_KEY_ID` ist falsch, richtig ist `kurs`                                       |
-| `Unable to acquire lock`                                       | Vor allem unter Windows: im Container `dvc config --local core.hardlink_lock true` (ohne Zugangsdaten, ok) |
-| `Access Denied.` bei Terraform                                 | `MINIO_USER` und `MINIO_PASSWORD` sind leer, oder die Shell lief ohne `--env-file taxi/.env`               |
-| `connection refused` bei Terraform                             | MinIO läuft nicht: `docker compose -f minio/compose.yaml up -d`                                            |
-| `Failed to resolve 'host.docker.internal'` oder `no such host` | Im `docker run` fehlt `--add-host=host.docker.internal:host-gateway`. `exit`, Befehl von oben kopieren     |
-| `short-name resolution enforced` (Podman)                      | Image mit vollem Namen: `docker.io/hashicorp/terraform:1.17.2`                                             |
+| Meldung                                    | Was hilft                                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| Im Pull Request erscheint keine Prüfung    | Die Datei liegt nicht unter `.github/workflows/` im Wurzelordner. Pfad und Endung `.yml` prüfen |
+| `refusing to allow an OAuth App to create` | Die gespeicherte Anmeldung darf keine Workflows ändern. Den                                     |
+| `or update workflow`                       | Eintrag für github.com löschen wie an Tag 11, neu pushen                                        |
+| `Invalid workflow file`                    | Einrückung kaputt, die Vorlage noch einmal mit `cp` kopieren                                    |
+| `ModuleNotFoundError: No module named`     | Im Workflow steht `pytest` statt `python -m pytest`, oder                                       |
+| `'fahrtdauer'`                             | `working-directory: taxi` fehlt. Vorlage neu kopieren                                           |
+| `Unable to find image 'taxi-dvc:3'`        | Das Image von Tag 12 fehlt: `docker build -f taxi/Dockerfile-dvc -t taxi-dvc:3 taxi`            |
+| `taxi-lint` usw. fehlen bei Add checks     | Sie erscheinen erst, nachdem sie einmal gelaufen sind                                           |
+| Merge-Knopf grau, `Required statuses must` | Genau so gewollt, solange eine Prüfung rot ist oder läuft                                       |
+| `pass`                                     |                                                                                                 |
+| Linux mit Docker: `Permission denied` bei  | Container haben als root geschrieben:                                                           |
+| `.pytest_cache` oder `.ruff_cache`         | `sudo chown -R $USER .` im Wurzelordner                                                         |
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-09</sub>

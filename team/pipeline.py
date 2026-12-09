@@ -147,6 +147,8 @@ def laden():
     return pd.read_parquet(datastore), datenstand
 
 
+# AUFGABE A4.2: mindestens zwei Tests für vorbereiten in team/tests/ (Vorlage team/vorlage/test_pipeline.py)
+# AUFGABE A4.4: Zusatz, auf eigenem Branch hier eine Zeile kaputt machen: wird team-test rot?
 def vorbereiten(daten):
     """Merkmale aus Uhrzeit, Kalender, Temperatur und früherer Last. Die letzten Wochen sind Test."""
     df = daten.copy()

@@ -57,7 +57,7 @@ Kriterium: modell_mape, kleiner ist besser, mindestens 1 % besser als der
 champion und besser als naiv_mape. Die Kriterien stehen in `FREIGABE.md`. Den
 Alias `champion` setzt danach ein Mensch in der Oberfläche.
 
-<!-- AUFGABE A4.2: hier den Abschnitt „Ab Tag 12 mit Lockfile und .env“ ergänzen (team/DE/GRUPPENAUFGABE.md) -->
+<!-- AUFGABE Tag 12 A4.2: hier den Abschnitt „Ab Tag 12 mit Lockfile und .env“ ergänzen (team/DE/GRUPPENAUFGABE.md) -->
 
 ## Erwartetes Ergebnis
 

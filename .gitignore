@@ -8,4 +8,4 @@ notebooks/daten/
 .venv/
 .coverage
 .dvc/config
-# AUFGABE A4.2: Zeile .env ergänzen, gilt für taxi/ und team/ (die Zugangsdaten kommen nie in Git)
+# AUFGABE Tag 12 A4.2: Zeile .env ergänzen, gilt für taxi/ und team/ (die Zugangsdaten kommen nie in Git)

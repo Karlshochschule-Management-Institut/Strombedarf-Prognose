@@ -1,85 +1,100 @@
-# Tag 12 · Selbstlernaufgabe: Schlüssel finden und entfernen
+# Tag 13 · Selbstlernaufgabe: Cache und Status-Badge
 
-14:30–16:00 · Übungsrepository und dieses Repo ·
-[Alle Aufgaben](../../TASKS-DE.md) · [English](../EN/SELBSTLERNAUFGABE.md)
+14:30–16:00 · Ordner `taxi/` · [Alle Aufgaben](../../TASKS-DE.md) ·
+[English](../EN/SELBSTLERNAUFGABE.md)
 
-Jede Person einzeln, im Terminal von VS Code. Alle Schlüssel im
-Übungsrepository sind erfunden. Diese Aufgabe hat keine Stelle im Code.
+Jede Person einzeln, Abgabe 23:59. Ausgangspunkt ist `main` mit dem Workflow
+`taxi` aus A3 ([`MITMACHTUTORIUM.md`](MITMACHTUTORIUM.md)).
 
 **Abweichungen vom Kurs:**
 
-- Das Übungsrepository liegt als
-  [`../vorlagen/geheim-uebung.bundle`](../vorlagen/geheim-uebung.bundle) in
-  diesem Repo. Klonen Sie es **neben** `mlops-shango` (im Ordner `Kurs`),
-  nicht hinein.
-- A5.3: `taxi/` und `team/` sind ein Repository. Ein Lauf mit `git` prüft
-  beide, `dir` nur `taxi/` (dort liegt Ihre `.env`).
-- Podman: unter SELinux an jeden `--mount` noch `,relabel=private`.
+- Branches mit Ihrem Kürzel (`ab/ci-cache`, `ab/ci-messen`), Pfade vom
+  Wurzelordner aus, der Job heißt `taxi-build`.
+- A5.2: Das Badge kommt in eine neue Datei `taxi/README.md`. `mlops-shango`
+  ist öffentlich, das Badge sieht darum jede Person. Gemergt wird `ab/ci-cache`
+  nur einmal im Team, die anderen schließen ihren Pull Request.
+- Ein Pull Request sieht seinen eigenen Cache und den von `main`. Ist der
+  Workflow mit Cache schon in `main` gemergt, steht bei Ihnen schon im ersten
+  Lauf `CACHED`. Notieren Sie, was Sie sehen.
 
-## A5.1 · Den Scanner laufen lassen
+## A5.1 · Den Docker-Build mit Cache beschleunigen
 
-Im Terminal von VS Code im Ordner `Kurs`:
-
-```bash
-git clone -c core.autocrlf=false mlops-shango/taxi/vorlagen/geheim-uebung.bundle geheim-uebung
-cd geheim-uebung
-git log --oneline
-docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e "GIT_CONFIG_VALUE_0=*" --mount "type=bind,src=.,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo -v
-```
-
-`-c core.autocrlf=false`: Git ändert unter Windows die Zeilenenden nicht, sonst
-bricht `git filter-repo` in A5.2 ab.
-
-- [ ] `3 commits scanned` und `leaks found: 2`, beide in `.env` im Commit
-      `e1348d5`, obwohl die Datei im letzten Commit nicht mehr da ist
-
-## A5.2 · Die Datei aus der Geschichte entfernen
-
-Mit dem Image `taxi-dvc:3` aus dem Mitmachtutorium:
+Im Repository unter Actions den letzten Lauf von `taxi` auf `main` öffnen und
+die Zeit von `taxi-build` notieren (rechts neben dem Job). Dann, Vorlage
+[`../vorlagen/ci-schnell.yml`](../vorlagen/ci-schnell.yml):
 
 ```bash
-docker run --rm --mount "type=bind,src=.,target=/work" taxi-dvc:3 git filter-repo --path .env --invert-paths
-git log --oneline
+git switch main
+git pull
+git switch -c ab/ci-cache
+cp taxi/vorlagen/ci-schnell.yml .github/workflows/taxi.yml
+git commit -am "CI: Docker-Build mit Cache"
+git push -u origin ab/ci-cache
 ```
 
-Danach den Scanner aus A5.1 noch einmal.
+Pull Request öffnen. Der erste Lauf füllt den Cache, im Protokoll von
+`taxi-build` steht beim Schritt build-push-action am Ende
+`exporting to GitHub Actions Cache`. Zeit notieren. Dann im Lauf Re-run all
+jobs, die Zeit noch einmal notieren: bei `pip install` steht jetzt `CACHED`.
+Im Job `taxi-test` beim Schritt `astral-sh/setup-uv` nachsehen, ob uv einen
+Cache gefunden hat.
 
-- [ ] `2 commits scanned`, `no leaks found`
-- [ ] Der letzte Commit hat eine neue Kennung (`7479000` statt `bb3248e`)
+- [ ] drei Zeiten von `taxi-build`: vor dem Cache, erster und zweiter Lauf
+      mit Cache
+- [ ] Link zum Pull Request `ab/ci-cache`
 
-## A5.3 · Die eigenen Repositories prüfen
+## A5.2 · Status-Badge
 
-Im Wurzelordner `mlops-shango` denselben Befehl wie in A5.1. Dann nur `taxi/`
-mit `dir` statt `git`, der Scanner prüft dann alle Dateien im Ordner, auch
-Ihre `.env`:
+Auf dem Branch `ab/ci-cache` eine Datei `taxi/README.md` anlegen:
+
+```markdown
+# Taxi-Fahrtdauer
+
+![taxi](https://github.com/Karlshochschule-Management-Institut/mlops-shango/actions/workflows/taxi.yml/badge.svg?branch=main)
+
+Sagt die Dauer einer Taxifahrt in New York vorher. Daten mit DVC, Läufe in
+MLflow, Prüfungen mit GitHub Actions.
+```
 
 ```bash
-docker run --rm --mount "type=bind,src=./taxi,target=/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo -v
+git add taxi/README.md
+git commit -m "README mit Status-Badge"
+git push
 ```
 
-Beim Stand vom 08.12. melden beide `no leaks found`. Findet er etwas: nicht
-bereinigen, in der Abgabe beschreiben, was es ist.
+Wenn alles grün ist: Merge (eine Person im Team). Im Ordner `taxi/` auf GitHub
+zeigt das Badge jetzt, ob `main` grün ist.
 
-**Nur Linux, zum Schluss:** `git filter-repo` lief als root, im Terminal von
-VS Code `sudo chown -R $USER ~/Kurs`.
+- [ ] Screenshot von `taxi/` auf GitHub mit dem Badge
 
-## A5.4 · Fünf Sätze
+## A5.3 · Selbst messen
 
-- Was hätten Sie bei einem echten Schlüssel zusätzlich tun müssen, und in
-  welcher Reihenfolge?
-- Warum findet der Scanner `kurs-minio-2026` in Ihrer `.env` nicht?
+In [`../requirements.txt`](../requirements.txt):
 
-## Abgabe
+```bash
+git switch main
+git pull
+git switch -c ab/ci-messen
+```
 
-Jede Person bis 23:59, unter *Aufgaben*.
+Nur einen Kommentar in `taxi/fahrtdauer/training.py` ändern, Commit, Push,
+Pull Request öffnen (sonst startet der Workflow nicht). Zeit von `taxi-build`
+notieren und welche Schritte `CACHED` sind. Dann eine Zeile `# Test` ans Ende
+von `taxi/requirements.txt`, Commit, Push, dasselbe notieren. Den Pull Request
+danach schließen, nicht mergen.
 
-- [ ] Ausgabe von gitleaks vor und nach dem Bereinigen
-- [ ] Ausgaben für `mlops-shango` (mit `git`) und `taxi/` (mit `dir`)
-- [ ] Die fünf Sätze
-- [ ] KI-Nutzung (wofür, falls ja), ein Satz am Ende
-- [ ] Eine Person pro Team zusätzlich: die Abgabe der
-      [Gruppenaufgabe](../../team/DE/GRUPPENAUFGABE.md)
+- [ ] zwei Messungen: Zeit und welche Schritte neu gebaut wurden
+
+## A5.4 · Zwei Sätze
+
+Warum hilft der Cache nicht mehr, wenn sich `requirements.txt` ändert? Belegen
+Sie es mit Ihren Zeiten aus A5.3.
+
+- [ ] zwei Sätze mit Ihren Zeiten
+- [ ] eine Person pro Team: Link zum Pull Request mit den Tests und Screenshot
+      des Rulesets aus der Gruppenaufgabe
+- [ ] ein Satz: Wofür haben Sie KI genutzt, falls ja?
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-09</sub>

@@ -1,5 +1,5 @@
 FROM python:3.14-slim
-# AUFGABE A4.5: nach dem Merge von A4.1 im Wurzelordner bauen: docker build -t team-dev:0.5 team
+# AUFGABE Tag 12 A4.5: nach dem Merge von A4.1 im Wurzelordner bauen: docker build -t team-dev:0.5 team
 # Ab Tag 6: leise Git-Warnungen von MLflow, keine Nutzungsdaten an MLflow, Ausgaben sofort zeigen
 # NEU an Tag 9: auch keine Nutzungsdaten an DVC
 ENV GIT_PYTHON_REFRESH=quiet MLFLOW_DISABLE_TELEMETRY=true DVC_NO_ANALYTICS=1 PYTHONUNBUFFERED=1

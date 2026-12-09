@@ -1,5 +1,6 @@
 # Laufzeit für das Training im Container
-# AUFGABE A1.1: im Wurzelordner git mv taxi/requirements.txt taxi/requirements.in, dann mit uv das Lockfile taxi/requirements.txt erzeugen
+# AUFGABE Tag 12 A1.1: im Wurzelordner git mv taxi/requirements.txt taxi/requirements.in, dann mit uv das Lockfile taxi/requirements.txt erzeugen
+# AUFGABE A5.3: selbst messen, auf ci/messen erst einen Kommentar in fahrtdauer/training.py, dann eine Zeile # Test am Ende dieser Datei
 pandas==2.3.3
 pyarrow==22.0.0
 scikit-learn==1.7.2

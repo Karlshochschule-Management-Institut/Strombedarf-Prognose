@@ -1,5 +1,6 @@
 - [ ] update/migrate Dockerfile
-- [ ] add ci-cd for docker build
+- [ ] add ci-cd for docker build (day 13: `taxi-build`, `team-build`, only
+      built, not pushed)
 - [ ] add ci-cd for model train
 - [ ] add ci-cd for model deploy
 - [ ] add code signing
@@ -16,6 +17,14 @@
       `name-DE.md`, and `ci/check.sh parity` only checks `-DE.md`/`-EN.md`
       names, so `taxi/DE/x.md` ↔ `taxi/EN/x.md` is not checked
 - [ ] get `main` green again: `bash ci/check.sh all` currently fails
+  - [ ] `taxi/fahrtdauer/repository.py` imports `pygit2`, which is not in
+        `taxi/requirements.txt`: 3 failed and 6 errors in `taxi/tests`
+        (`test_fahrtdauer.py`). Add `pygit2` to the requirements (or the day-12
+        lockfile), or read the commit with `git rev-parse HEAD` as before
+  - [ ] `taxi/tests/test_dvc.py` still expects the stages `vorbereiten`,
+        `trainieren`; `taxi/dvc.yaml` now starts with `holen`. Update the test
+  - [ ] once both are green: run all of `taxi/tests` in the day-13 workflow
+        `taxi.yml` (`python -m pytest -v tests`), not only the two course files
   - [ ] ruff format for `notebooks/*.ipynb` (and any new code): `just fmt`
   - [ ] team coverage is 50 % because `team/pipeline-duplicate.py` has no
         tests: merge it into `team/pipeline.py` (commit "duplicate pipelines,

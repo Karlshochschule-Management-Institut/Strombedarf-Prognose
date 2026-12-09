@@ -1,5 +1,5 @@
 # Entwicklungsumgebung für das Team-Projekt (Tag 4, ab Tag 6 mit MLflow, ab Tag 9 mit DVC, ab Tag 10 mit S3-Zugang)
-# AUFGABE A4.1: im Wurzelordner git mv team/requirements.txt team/requirements.in, dann mit uv das Lockfile team/requirements.txt erzeugen
+# AUFGABE Tag 12 A4.1: im Wurzelordner git mv team/requirements.txt team/requirements.in, dann mit uv das Lockfile team/requirements.txt erzeugen
 pandas==2.3.3
 pyarrow==22.0.0
 scikit-learn==1.7.2

@@ -1,153 +1,100 @@
-# Tag 12 · Gruppenaufgabe: das Team-Repository reproduzierbar machen
+# Tag 13 · Gruppenaufgabe: CI für das Team-Projekt
 
 13:00–14:30 · Ordner `team/` · [Alle Aufgaben](../../TASKS-DE.md) ·
 [English](../EN/GRUPPENAUFGABE.md)
 
-Nach [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md), über Pull Requests mit
-Review wie an Tag 11. **A** ist die Person, bei der MinIO und MLflow laufen.
-Statt `ab` Ihr Kürzel. Kein Plenum.
+Nach [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md). Ziel: Jeder Pull
+Request wird mit Linter, Tests und Docker-Build geprüft, ohne grüne Prüfungen
+lässt sich nichts mergen. Rollen wie an Tag 11 und 12: **A** richtet den
+Workflow ein, **B** und **C** schreiben Tests, **D** stellt das Ruleset um.
+Bei drei Personen übernimmt A auch D, bei zwei schreibt A auch Tests. Statt
+`ab` Ihr Kürzel. Kein Plenum.
 
 **Abweichungen vom Kurs:**
 
-- Statt `lab4/team` der Ordner `team/` in diesem Repo, statt `lab12/team` der
+- Statt `lab4/team` der Ordner `team/` in diesem Repo, statt `lab13/team` der
   Ordner [`vorlage/`](../vorlage/). Alle Befehle im **Wurzelordner**
-  `mlops-shango/`, der Container mit `-w /work/team`.
-- A4.2: Die Zeile `.env` kommt in die `.gitignore` im Wurzelordner, sie gilt
-  dann für `taxi/` und `team/`. Den Abschnitt „Ab Tag 10 mit Remote und
-  MLflow“ gibt es in `team/README.md` nicht, dort steht kein Passwort; nur der
-  neue Abschnitt ist zu tun.
-- A4.5: `team/.dvc/config` liegt nicht in Git. Statt `dvc remote modify`
-  darum `dvc remote add -d minio s3://team-strombedarf/daten` und
-  `dvc remote modify minio endpointurl http://host.docker.internal:9000`.
-- Podman ohne root: `--userns=keep-id` nach `podman run` bei `team-dev:0.5`,
-  das Image arbeitet als Benutzer `kurs`.
+  `mlops-shango/`.
+- Der Workflow heißt `.github/workflows/team.yml`, arbeitet mit
+  `working-directory: team`, die Jobs heißen `team-lint`, `team-test` und
+  `team-build`.
+- A4.1: In `team/tests/` gibt es schon 12 Tests. `team-test` ist darum gleich
+  grün (statt `no tests ran`), und `team-build` läuft schon im ersten Pull
+  Request.
+- A4.2: `team/tests/test_pipeline.py` gibt es schon. Die Vorlage kommt darum
+  nach `team/tests/test_vorlage.py`, die zweite Person legt
+  `team/tests/test_vorbereiten.py` an. Die Tests laufen mit dem MLflow-Ersatz
+  aus `team/tests/conftest.py`.
+- A4.3: Nur Admins des Repositorys sehen Settings. Das Ruleset für `main`
+  verlangt seit A3.2 schon `taxi-lint`, `taxi-test` und `taxi-build`, dazu
+  kommen die drei Team-Prüfungen.
+- Podman ohne root: `--userns=keep-id` nach `podman run` bei `team-dev:0.5`.
 
-## A4 · Drei Pull Requests
+## A4 · Workflow, Tests, Ruleset
 
 Zuerst alle: `git switch main`, `git pull`.
 
-| Zeit   | Aufgabe                                                     | Wo                                                                           |
-| ------ | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| 13:05  | A4.1 B: Lockfile mit uv, Branch `ab/lockfile`               | [`requirements.txt`](../requirements.txt)                                    |
-| 13:05  | A4.2 C: `team/.env.example`, `.env` in `.gitignore`, README | [`env-vorlage.txt`](../vorlage/env-vorlage.txt), [`README.md`](../README.md) |
-| 13:05  | A4.3 A: Bucket `team-strombedarf` mit Terraform             | [`main.tf`](../vorlage/main.tf)                                              |
-| 13:45  | A4.4: Reviews reihum, Squash and merge                      | GitHub                                                                       |
-| Zusatz | A4.5 A: `team-dev:0.5` bauen, Remote umstellen, nachrechnen | [`Dockerfile`](../Dockerfile)                                                |
+| Zeit   | Aufgabe                                                    | Wo                                                                                 |
+| ------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 13:00  | A4.1 A: Workflow `team.yml`, Branch `ab/ci-workflow`       | [`ci.yml`](../vorlage/ci.yml)                                                      |
+| 13:15  | A4.2 B und C: je ein Test für `vorbereiten`, `ab/tests`    | [`test_pipeline.py`](../vorlage/test_pipeline.py), [`pipeline.py`](../pipeline.py) |
+| 13:55  | A4.3 D: `team-lint`, `team-test`, `team-build` als Pflicht | GitHub, Settings, Rules                                                            |
+| Zusatz | A4.4: `vorbereiten` absichtlich kaputt, wird es rot?       | [`pipeline.py`](../pipeline.py)                                                    |
 
-A4.1 (B):
-
-```bash
-git switch -c ab/lockfile
-git mv team/requirements.txt team/requirements.in
-docker run --rm --mount "type=bind,src=.,target=/work" -w /work/team ghcr.io/astral-sh/uv:0.13.9-python3.14-trixie-slim uv pip compile requirements.in -o requirements.txt --exclude-newer 2026-11-21
-git add team/requirements.in team/requirements.txt
-git commit -m "Lockfile mit uv"
-git push -u origin ab/lockfile
-```
-
-Erwartet: `Resolved 210 packages`, darunter `numpy==2.5.5` und `dvc==3.67.1`.
-Beides in die Beschreibung.
-
-A4.2 (C): `git switch -c ab/env`,
-`cp team/vorlage/env-vorlage.txt team/.env.example`, in
-[`.gitignore`](../../.gitignore) im Wurzelordner die Zeile `.env`. In
-`team/README.md` an der markierten Stelle am Ende von „Reproduzieren“:
-
-````markdown
-Ab Tag 12 mit Lockfile und .env (Image `team-dev:0.5`). Vorher `.env.example`
-nach `.env` kopieren und die Werte eintragen. Die `.env` kommt nie in Git. Im
-Wurzelordner des Repos:
-
-```
-docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file
-team/.env --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.5 bash
-```
-````
-
-Dann `git add team/.env.example .gitignore team/README.md`,
-`git commit -m ".env für Zugangsdaten"`, `git push -u origin ab/env`.
-
-A4.3 (A):
+A4.1 (A):
 
 ```bash
-git switch -c ab/terraform
-mkdir team/infra
-cp team/vorlage/main.tf team/infra/
-cp team/vorlage/infra-gitignore.txt team/infra/.gitignore
-cp team/vorlage/env-vorlage.txt team/.env
+git switch -c ab/ci-workflow
+cp team/vorlage/ci.yml .github/workflows/team.yml
+git add .github/workflows/team.yml
+git commit -m "CI: Linter, Tests und Docker-Build"
+git push -u origin ab/ci-workflow
 ```
 
-In `team/infra/main.tf` `team-PROJEKT` durch `team-strombedarf` ersetzen, die
-Kommentare darüber löschen. In `team/.env` die Werte von heute Vormittag und
-bei `AUTOR` Ihr Kürzel. Dann:
+Pull Request öffnen. Erwartet: `team-lint` und `team-test` grün, danach
+`team-build` (gut zwei Minuten). Review durch D (bei zwei oder drei Personen
+B), dann mergen.
+
+A4.2 (B und C), nach dem Merge von A4.1:
 
 ```bash
-docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file team/.env --mount "type=bind,src=.,target=/work" -w /work/team/infra --entrypoint sh hashicorp/terraform:1.17.2
-```
-
-Dort `terraform init`, `plan`, `apply` (mit `yes`), noch einmal `plan`,
-`exit`. Dann `git add team/infra`, `git status`,
-`git commit -m "Bucket mit Terraform"`, `git push -u origin ab/terraform`.
-**Nur `git add team/infra`, nie `git add .`:** Bis A4.2 gemergt ist, zeigt
-`git status` die `team/.env` als neue Datei.
-
-A4.4: Den Pull Request von A reviewt B, den von B reviewt C, den von C reviewt
-A. Achten Sie auf: kein Schlüssel, kein `terraform.tfstate`, kein
-`.terraform/`, keine `.env`, im Lockfile jede Zeile mit `==`.
-
-A4.5 (Zusatz, A): nach dem Merge von A4.1 `git switch main`, `git pull`,
-`docker build -t team-dev:0.5 team`. Sind alle drei gemergt:
-
-```bash
+git switch main
 git pull
-rm team/.dvc/config.local
-docker run -it --rm --add-host=host.docker.internal:host-gateway --env-file team/.env --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.5 bash
+git switch -c ab/tests
+cp team/vorlage/test_pipeline.py team/tests/test_vorlage.py
 ```
 
-Im Container `dvc remote add -d minio s3://team-strombedarf/daten`,
-`dvc remote modify minio endpointurl http://host.docker.internal:9000`,
-`dvc repro --force` (dieselbe Kennzahl wie vorher), `dvc push`, `exit`.
-`team/.dvc/config` (und vielleicht `team/dvc.lock`) als kleiner Pull Request.
+Nur eine Person kopiert die Vorlage (erste Zeile `# AUFGABE …` löschen), die
+andere legt `team/tests/test_vorbereiten.py` an. Zusammen mindestens zwei
+Tests für `vorbereiten`, jede Person einen. Regeln: keine Daten aus dem Netz,
+keine Dateien aus `daten/`, jeder Test unter einer Sekunde. Lokal prüfen:
 
-Allein im Team: alle drei nacheinander (erst A4.2, dann A4.1, dann A4.3), das
-Approve gibt die Kursleitung. Bei zwei Personen macht B A4.1 und A4.2.
+```bash
+docker build -t team-dev:0.5 team
+docker run --rm --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.5 sh -c "pip install -q --user pytest==9.2.0 && python -m pytest -v tests"
+```
+
+Dann Commit, Push, Pull Request. Die andere Person reviewt: Würde der Test rot,
+wenn `vorbereiten` kaputtginge?
+
+A4.3 (D): Settings, Rules, Rulesets, das Ruleset für `main` öffnen, bei
+Require status checks to pass mit Add checks `team-lint`, `team-test` und
+`team-build` hinzufügen, Save changes.
+
+A4.4 (Zusatz): Auf einem eigenen Branch eine Zeile in `vorbereiten`
+absichtlich kaputt machen, pushen, Pull Request: Wird `team-test` rot und
+bleibt der Merge-Knopf grau? Danach den Pull Request schließen, nicht mergen.
 
 ## Abgabe
 
-Eine Person pro Team bis 23:59, in ihrer Selbstlernaufgabe unter *Aufgaben*.
+Eine Person pro Team, in der Selbstlernaufgabe.
 
-- [ ] Links zu den drei Pull Requests
-- [ ] Screenshot der Konsole von MinIO mit dem Bucket `team-strombedarf` (mit
-      dem Ordner `daten`, falls A4.5 geklappt hat)
-- [ ] Zahl der Pakete im Lockfile
-
-Vorher prüfen:
-
-- [ ] `team/requirements.txt` hat jede Zeile mit `==`, 210 Pakete
-- [ ] `team/.env.example` ist in Git, `team/.env` nicht
-- [ ] In `team/infra` liegen in Git nur `.gitignore`, `.terraform.lock.hcl` und
-      `main.tf`
-- [ ] Der zweite `terraform plan` meldete `No changes`, die Ausgabe steht in
-      der Beschreibung von A4.3
-- [ ] Was bis 14:30 nicht gemergt war, ist bis 23:59 gemergt
-
-## Wenn es hakt
-
-| Meldung                                                  | Lösung                                                                                                    |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `cp: … No such file or directory`                        | Das Terminal steht nicht im Wurzelordner `mlops-shango`                                                   |
-| `.env` steht im Pull Request                             | Sofort `git rm --cached team/.env`, committen, pushen. Echte Schlüssel müssten jetzt gewechselt werden    |
-| `variable '…' contains whitespaces`                      | Leerzeichen um das Gleichheitszeichen in der `.env`                                                       |
-| `Unable to locate credentials`                           | Die Shell lief ohne `--env-file team/.env`, oder in der `.env` fehlen Werte                               |
-| `bucket already exists!`                                 | `terraform import minio_s3_bucket.daten team-strombedarf`, dann `terraform plan`                          |
-| `Access Denied.` oder `signature … does not match`       | `MINIO_USER` oder `MINIO_PASSWORD` in `team/.env` fehlen oder sind falsch                                 |
-| `terraform.tfstate` steht bei `git status`               | `team/infra/.gitignore` fehlt: aus der Vorlage kopieren                                                   |
-| `This branch has conflicts` bei `.gitignore` oder README | `git fetch`, `git merge origin/main`, beide Teile behalten, `git add`, `git commit --no-edit`, `git push` |
-| `Permission denied` beim Speichern (Linux)               | Ein Container hat als root geschrieben: `sudo chown -R $USER ~/Kurs`                                      |
-
-Mehr: [`vorlage/ANLEITUNG.md`](../vorlage/ANLEITUNG.md), Abschnitt *Wenn es
-hakt*.
+- [ ] Link zum Pull Request mit den Tests
+- [ ] Screenshot des Rulesets mit den Pflicht-Prüfungen `team-lint`,
+      `team-test` und `team-build`
+- [ ] lokal und in `team-test`: mindestens zwei neue Tests für `vorbereiten`
+      grün
 
 ---
 
-<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-08</sub>
+<sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-09</sub>

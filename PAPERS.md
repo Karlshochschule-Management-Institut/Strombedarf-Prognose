@@ -119,12 +119,27 @@ stehen hier Titel, über die man das Original findet.
   Software Supply Chains*, IEEE Software 39(2). Warum feste Versionen und
   gleiche Builds zählen.
 
+### Tag 13 · CI mit GitHub Actions
+
+- Vasilescu, Yu, Wang, Devanbu, Filkov (2015): *Quality and Productivity
+  Outcomes Relating to Continuous Integration in GitHub*, ESEC/FSE 2015. Mehr
+  gemergte Pull Requests, ohne mehr Fehler, seit CI.
+- Hilton, Tunnell, Huang, Marinov, Dig (2016): *Usage, Costs, and Benefits of
+  Continuous Integration in Open-Source Projects*, ASE 2016. Wer CI nutzt,
+  warum, und was es kostet.
+- Beller, Gousios, Zaidman (2017): *Oops, My Tests Broke the Build: An
+  Explorative Analysis of Travis CI with GitHub*, MSR 2017. Warum Builds rot
+  werden, meist wegen Tests.
+- Breck, Cai, Nielsen, Salib, Sculley (2017): *The ML Test Score: A Rubric for
+  ML Production Readiness and Technical Debt Reduction*, IEEE BigData 2017.
+  Welche Tests ein ML-System braucht, über den Code hinaus.
+
 ## Bücher (optional)
 
 - Huyen (2022): *Designing Machine Learning Systems*, O'Reilly.
 - Kleppmann (2017): *Designing Data-Intensive Applications*, O'Reilly.
 - Humble, Farley (2010): *Continuous Delivery*, Addison-Wesley. Freigabe und
-  Rollback (Tag 08).
+  Rollback (Tag 08), Deployment-Pipeline (Tag 13).
 - Chacon, Straub (2014): *Pro Git*, 2. Auflage, Apress, frei auf
   git-scm.com/book (Tag 11).
 - Morris (2020): *Infrastructure as Code*, 2. Auflage, O'Reilly (Tag 12).
@@ -160,6 +175,12 @@ stehen hier Titel, über die man das Original findet.
 - gitleaks (github.com/gitleaks/gitleaks), git filter-repo
   (github.com/newren/git-filter-repo); GitHub Docs: *Removing sensitive data
   from a repository*, *About secret scanning* (Tag 12)
+- GitHub Docs (docs.github.com/actions): *Workflow syntax*, *Using jobs*
+  (`needs`), *Caching dependencies*, *Adding a workflow status badge*; GitHub
+  Docs: *Available rules for rulesets*, *Require status checks to pass* (Tag 13)
+- setup-uv (github.com/astral-sh/setup-uv); Docker Docs: *Cache management
+  with GitHub Actions* (docs.docker.com/build/ci/github-actions), Cache-Typ
+  `gha`; Fowler: *Continuous Integration*, martinfowler.com (Tag 13)
 
 ## Tipps aus den Labs
 
@@ -175,4 +196,3 @@ stehen hier Titel, über die man das Original findet.
 - Freigabekriterien **vor** dem Ergebnis festlegen, sonst passt man die Grenze
   dem Ergebnis an.
 - Den Alias in der Registry setzt eine zweite Person (Vier-Augen-Prinzip).
-
