@@ -11,9 +11,14 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "dvc==3.67.1",
+    "jupyterlab==4.4.10",
+    "matplotlib==3.10.7",
     "mlflow-skinny==3.18.0",
     "pre-commit==4.7.0",
-    "pygit2>=1.21.0",
+    "pandas==2.3.3",
+    "pyarrow==22.0.0",
+    "requests==2.34.2",
+    "scikit-learn==1.7.2",
 ]
 
 [dependency-groups]
