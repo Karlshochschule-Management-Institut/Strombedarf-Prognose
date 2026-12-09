@@ -6,7 +6,7 @@ from sklearn.feature_extraction import DictVectorizer
 from sklearn.metrics import mean_squared_error
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
-
+# CACHE CHECK
 
 def aufteilen(X, y, einstellungen):
     """Teilt in Training und Test, immer gleich dank Seed."""
