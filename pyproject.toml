@@ -34,3 +34,4 @@ test = [
 [tool.uv]
 # just setup installiert alle Gruppen; die CI braucht nur test
 default-groups = ["dev", "test"]
+python-preference = "managed"
