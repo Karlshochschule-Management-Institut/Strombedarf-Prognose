@@ -33,6 +33,7 @@ test = [
     "pyyaml==6.0.4",
     "requests==2.34.2",
     "scikit-learn==1.7.2",
+    "pygit2==1.21.0",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
 ]

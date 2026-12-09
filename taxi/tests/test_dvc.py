@@ -68,10 +68,18 @@ def test_params_yaml_hat_alle_einstellungen():
     assert einstellungen == {"test_size": 0.2, "seed": 42, "n_estimators": 30, "max_depth": 20}
 
 
-def test_dvc_yaml_zwei_stufen_in_reihenfolge():
+def dvc_stufen():
     with open(TAXI / "dvc.yaml", encoding="utf-8") as f:
-        stufen = yaml.safe_load(f)["stages"]
-    assert list(stufen) == ["vorbereiten", "trainieren"]
+        return yaml.safe_load(f)["stages"]
+
+
+def test_dvc_yaml_drei_stufen_in_reihenfolge():
+    # Seit dem 04.12. (Team) lädt die Stufe holen die Rohdaten, vorher lagen sie schon im Ordner
+    stufen = dvc_stufen()
+    assert list(stufen) == ["holen", "vorbereiten", "trainieren"]
+    assert stufen["holen"]["outs"] == ["daten/roh/fahrten.parquet"]
+    assert stufen["holen"]["outs"][0] in stufen["vorbereiten"]["deps"]  # vorbereiten nach holen
+    assert stufen["holen"]["params"] == ["monat"]
     assert stufen["vorbereiten"]["outs"][0] in stufen["trainieren"]["deps"]  # trainieren nach vorbereiten
     assert stufen["trainieren"]["params"] == ["trainieren"]
     assert stufen["trainieren"]["outs"] == ["models/modell.pkl"]  # protokoll.py liest dieses out aus dvc.lock
@@ -81,3 +89,11 @@ def test_dvc_yaml_zwei_stufen_in_reihenfolge():
         assert modul in stufe["deps"]  # Code geändert: Stufe läuft neu
         code = [d for d in stufe["deps"] if d.startswith("fahrtdauer/")]
         assert all((TAXI / d).exists() for d in code)
+
+
+@pytest.mark.xfail(strict=True, reason="holen hängt von monat ab, bekommt ihn aber nicht: lädt immer 2024-01")
+def test_holen_bekommt_den_monat_aus_params_yaml():
+    # params: [monat] heißt nur: DVC startet holen neu, wenn monat sich ändert. Den Wert muss
+    # der Befehl selbst bekommen, etwa mit python -m fahrtdauer.holen ${monat} (vars: params.yaml).
+    # strict=True: Wird der Fehler behoben, schlägt dieser Test an, dann xfail entfernen.
+    assert "${monat}" in dvc_stufen()["holen"]["cmd"]
