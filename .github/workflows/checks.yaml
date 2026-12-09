@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: [taxi, team]
+        project: [taxi, dvc]
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t ${{matrix.project}}:latest ${{matrix.project}}/
