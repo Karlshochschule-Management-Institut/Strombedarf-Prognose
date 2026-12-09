@@ -27,15 +27,15 @@ Windows-PowerShell gleich. Statt `kuerzel` tragen Sie Ihr eigenes Kürzel ein, e
 landet im Tag `autor`.
 
 ```
-docker build -t team-strom:0.3 .
-docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" team-strom:0.3 python pipeline.py
+docker build -f dvc/Dockerfile -t shango-dvc:1 ..
+docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" shango-dvc:1 python pipeline.py
 ```
 
 Ab Tag 7 mit Hyperparameter-Suche, ein Elternlauf mit einem Kindlauf pro
 Kombination aus `RASTER`:
 
 ```
-docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" team-strom:0.3 python pipeline.py --suche
+docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" shango-dvc:1 python pipeline.py --suche
 ```
 
 Die Suche dauerte im Test gut zweieinhalb Minuten, das meiste davon ist das
@@ -50,7 +50,7 @@ Dann die Prüfung, sie vergleicht champion und challenger auf demselben Testteil
 und schreibt das Ergebnis als Tags an den challenger:
 
 ```
-docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" team-strom:0.3 python pipeline.py --freigabe
+docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" shango-dvc:1 python pipeline.py --freigabe
 ```
 
 Kriterium: modell_mape, kleiner ist besser, mindestens 1 % besser als der
@@ -76,11 +76,10 @@ Modell und Metadaten liegen danach in `models/modell.pkl` und
 
 ## Aufbau
 
-| Datei              | Aufgabe                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------ |
-| `pipeline.py`      | Laden, vorbereiten, trainieren, bewerten, speichern. Einstellungen oben in `EINSTELLUNGEN` |
-| `requirements.txt` | Paketversionen                                                                             |
-| `Dockerfile`       | Entwicklungs-Image von Tag 4, hier nur zum Ausführen genutzt                               |
+| Datei               | Aufgabe                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------ |
+| `pipeline.py`       | Laden, vorbereiten, trainieren, bewerten, speichern. Einstellungen oben in `EINSTELLUNGEN` |
+| `../dvc/Dockerfile` | Das eine Image für DVC und das Team, Pakete aus `../uv.lock`                               |
 
 ## Grenzen und bekannte Abweichungen
 

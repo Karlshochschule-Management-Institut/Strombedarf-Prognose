@@ -51,5 +51,6 @@ jobs:
     needs: [taxi-lint, taxi-test]
     steps:
       - uses: actions/checkout@v7
-      # Baut das Image aus dem Dockerfile, ohne es irgendwohin hochzuladen
-      - run: docker build -t taxi-train:ci .
+      # Baut das Image aus taxi/Dockerfile, ohne es irgendwohin hochzuladen. Der Kontext ist der Wurzelordner.
+      - run: docker build -f taxi/Dockerfile -t taxi-train:ci .
+        working-directory: .

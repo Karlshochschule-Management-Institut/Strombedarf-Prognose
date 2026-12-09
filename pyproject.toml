@@ -10,7 +10,7 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
-    "dvc==3.67.1",
+    "dvc[s3]==3.67.1",
     "jupyterlab==4.4.10",
     "matplotlib==3.10.7",
     "mlflow-skinny==3.18.0",
@@ -25,15 +25,19 @@ dependencies = [
 dev = [
     "jupytext>=1.19.7",
 ]
-# Pakete für ci/check.sh tests (taxi und team, wie in den Images), dazu pytest und Coverage
-test = [
-    "numpy",
+# Pakete des Trainings-Images (taxi/Dockerfile): nur was fahrtdauer/ zur Laufzeit braucht
+train = [
+    "mlflow-skinny==3.18.0",
     "pandas==2.3.3",
     "pyarrow==22.0.0",
-    "pyyaml==6.0.4",
-    "requests==2.34.2",
-    "scikit-learn==1.7.2",
     "pygit2==1.21.0",
+    "pyyaml==6.0.4",
+    "scikit-learn==1.7.2",
+]
+# Pakete für ci/check.sh tests (taxi und team, wie in den Images), dazu pytest und Coverage
+test = [
+    { include-group = "train" },
+    "requests==2.34.2",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
 ]

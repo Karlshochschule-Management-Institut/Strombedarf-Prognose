@@ -54,10 +54,11 @@ jobs:
       # Buildx ist der Builder von Docker, der einen Cache bei GitHub nutzen kann
       - uses: docker/setup-buildx-action@v4
       # Baut das Image wie vorher, ohne Upload. Die Schichten landen im Cache von GitHub Actions (type=gha).
-      # Ändert sich requirements.txt nicht, kommt die Schicht mit pip install beim nächsten Lauf aus dem Cache.
+      # Ändert sich uv.lock nicht, kommt die Schicht mit uv sync beim nächsten Lauf aus dem Cache.
       - uses: docker/build-push-action@v7
         with:
-          context: taxi
+          context: .
+          file: taxi/Dockerfile
           push: false
           tags: taxi-train:ci
           cache-from: type=gha

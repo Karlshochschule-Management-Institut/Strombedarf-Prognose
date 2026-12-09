@@ -1,7 +1,7 @@
 """Pipeline Strombedarf: Netzlast in Deutschland für jede Stunde vorhersagen.
 
 Aufruf im Team-Image (im Ordner mit dieser Datei):
-docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" -w /work/team team-dev:0.4 python pipeline.py
+docker run --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI=http://host.docker.internal:5050 -e AUTOR=kuerzel --mount "type=bind,src=.,target=/work" -w /work/team shango-dvc:1 python pipeline.py
 """
 
 import argparse

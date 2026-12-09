@@ -42,20 +42,20 @@ mlflow-up:
 mlflow-stop:
     {{container}} compose -f mlflow/compose.yaml stop
 
-# Werkzeug-Image für taxi bauen / build the taxi tool image
-taxi-build tag="taxi-dvc:1":
-    {{container}} build -f taxi/Dockerfile-dvc -t {{tag}} taxi
+# Das eine Werkzeug-Image (dvc/Dockerfile) bauen, Kontext ist der Wurzelordner / build the one tool image
+dvc-build tag="shango-dvc:1":
+    {{container}} build -f dvc/Dockerfile -t {{tag}} .
+
+# Trainings-Image der Taxi-Pipeline bauen (taxi/Dockerfile) / build the taxi training image
+train-build tag="taxi-train:1":
+    {{container}} build -f taxi/Dockerfile -t {{tag}} .
 
 # Shell im Container, Repo unter /work, Arbeitsordner taxi / shell in the container for taxi
-taxi-shell tag="taxi-dvc:1":
+taxi-shell tag="shango-dvc:1":
     {{container}} run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI={{mlflow_uri}} --mount "type=bind,src=.,target=/work" -w /work/taxi {{tag}}
 
-# Team-Image bauen / build the team image
-team-build tag="team-dev:0.3":
-    {{container}} build -t {{tag}} team
-
-# Shell im Team-Image, Arbeitsordner team / shell in the team image
-team-shell tag="team-dev:0.3":
+# Shell im selben Image, Arbeitsordner team / shell in the same image for team
+team-shell tag="shango-dvc:1":
     {{container}} run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI={{mlflow_uri}} -e AUTOR={{autor}} --mount "type=bind,src=.,target=/work" -w /work/team {{tag}} bash
 
 # Prüf-Image bauen (tools/Dockerfile) / build the check image

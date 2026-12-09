@@ -31,14 +31,11 @@
         merge later") or exclude it in `ci/coveragerc` until then
 - [ ] enable GitHub Actions on the fork `llm-error-contact/mlops-shango`
       (Actions tab), so pushed branches get CI before a pull request
-- [ ] one Dockerfile for the team image: `dvc/Dockerfile` (day 10, `dvc[s3]`
-      task) and `team/Dockerfile` + `team/requirements.txt` (already with
-      `dvc[s3]`) now duplicate each other; pick one and point the texts and
-      `justfile` there
-- [ ] build scripts: `taxi/build-dvc.sh` still builds `taxi-dvc:1` (day 10
-      needs `taxi-dvc:2`), `dvc/podman-build-dvc.sh` hard-codes `--arch arm64`;
-      replace both with the `justfile` recipes (`just taxi-build`,
-      `just team-build`)
+- [ ] `dvc/*.sh`, `taxi/dvc-shell.sh`, `team/dvc-shell.sh`, `tools/dvc-shell.sh`
+      still use image names that no
+      longer exist (`strom-dvc`, `dvc-shell:${DVC_VERSION}`): replace them with
+      the `just` recipes (`dvc-build`,
+      `taxi-shell`, `team-shell`)
 - [ ] remove duplicates and leftovers in `team/`: `team-steckbrief.md` vs.
       `docs/team-steckbrief.md`, `README-broken.md`, `timing-build.txt`
 - [ ] `.envrc`: `MLFLOW_TRACKING_URI` points to an internal host and

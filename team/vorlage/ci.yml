@@ -51,5 +51,6 @@ jobs:
     needs: [team-lint, team-test]
     steps:
       - uses: actions/checkout@v7
-      # Baut das Image aus dem Dockerfile, ohne es irgendwohin hochzuladen
-      - run: docker build -t team:ci .
+      # Baut das Image aus dvc/Dockerfile, ohne es irgendwohin hochzuladen. Der Kontext ist der Wurzelordner.
+      - run: docker build -f dvc/Dockerfile -t team:ci .
+        working-directory: .
