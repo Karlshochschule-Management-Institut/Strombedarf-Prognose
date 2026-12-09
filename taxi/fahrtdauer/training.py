@@ -8,6 +8,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 # CACHE CHECK
 
+
 def aufteilen(X, y, einstellungen):
     """Teilt in Training und Test, immer gleich dank Seed."""
     return train_test_split(X, y, test_size=einstellungen["test_size"], random_state=einstellungen["seed"])
