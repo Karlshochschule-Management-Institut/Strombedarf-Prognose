@@ -52,3 +52,11 @@ jobs:
           enable-cache: true
       - name: Tests und Coverage
         run: bash ci/check.sh tests
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [taxi, team]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ${matrix.project}:latest ${matrix.project}/
