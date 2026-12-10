@@ -42,5 +42,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: kandidat
-          path: kandidat/
+          path: taxi/kandidat/
           retention-days: 7
