@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Nur Läufe von main: Dann passt das Modell zum Code auf main
-      - run: |
+      - working-directory: taxi
+        run: |
           zweig=$(gh run view "$LAUF" --json headBranch --jq .headBranch --repo "$GITHUB_REPOSITORY")
           if [ "$zweig" != "main" ]; then echo "Der Lauf kam vom Branch $zweig. Freigegeben werden nur Läufe von main."; exit 1; fi
           # Den Commit des Trainings merken: Darauf zeigt nachher der Tag des Releases
@@ -36,11 +37,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: pruefung
-          path: kandidat
+          path: taxi/kandidat
           run-id: ${{ inputs.lauf }}
           github-token: ${{ github.token }}
       # Ein Release mit Modell, Metadaten und Prüfung. --latest macht es zum champion, --target setzt den Tag auf den Commit des Trainings.
-      - run: |
+      - working-directory: taxi
+        run: |
           nummer=$(python3 -c "import json; print(json.load(open('kandidat/modell.json'))['lauf_nummer'])")
           gh release create "modell-$nummer" kandidat/modell.pkl kandidat/modell.json kandidat/pruefung.json \
             --title "Modell $nummer" --notes "Freigegeben von $GITHUB_ACTOR nach bestandener Prüfung" --latest --target "$COMMIT" \
