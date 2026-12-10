@@ -10,8 +10,14 @@ permissions:
   contents: read
 
 jobs:
+  # Abweichung vom Kurs: Im gemeinsamen Repository liegt das Team-Projekt in team/, nicht im Hauptordner.
+  # Darum laufen die Befehle in team/ (dort liegen pipeline.py, params.yaml und freigabe_ci.py),
+  # und die Pakete kommen aus uv.lock (Gruppe test, wie bei den Tests) statt aus requirements.txt.
   trainieren:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: team
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
@@ -19,7 +25,7 @@ jobs:
           version: "0.13.9"
           python-version: "3.14"
           activate-environment: true
-      - run: uv pip install -r requirements.txt
+      - run: uv sync --locked --only-group test
       # laden, vorbereiten, trainieren aus pipeline.py, Einstellungen aus params.yaml
       - run: python freigabe_ci.py trainieren
         env:
@@ -28,12 +34,15 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: kandidat
-          path: kandidat/
+          path: team/kandidat/
           retention-days: 7
 
   pruefen:
     runs-on: ubuntu-latest
     needs: trainieren
+    defaults:
+      run:
+        working-directory: team
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
@@ -41,11 +50,11 @@ jobs:
           version: "0.13.9"
           python-version: "3.14"
           activate-environment: true
-      - run: uv pip install -r requirements.txt
+      - run: uv sync --locked --only-group test
       - uses: actions/download-artifact@v8
         with:
           name: kandidat
-          path: kandidat
+          path: team/kandidat
       # champion: das Modell aus dem neuesten Release. Das Code-Release von Tag 11 hat keins.
       - run: gh release download --pattern "modell.*" --dir champion || echo "Kein Modell im neuesten Release, also noch kein champion"
         env:
@@ -57,5 +66,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: pruefung
-          path: kandidat/pruefung.json
+          path: team/kandidat/pruefung.json
           retention-days: 7
