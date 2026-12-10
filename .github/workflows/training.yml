@@ -1,4 +1,4 @@
-# Training auf GitHub, Stufe 1: ein Kandidat entsteht. Kommt nach .github/workflows/training.yml
+# Training auf GitHub, Stufe 2: Kandidat und Freigabe-Prüfung. Kommt nach .github/workflows/training.yml
 name: Training
 
 # Startet nur von Hand: Actions, links Training, rechts Run workflow
@@ -14,6 +14,9 @@ on:
       tiefe:
         description: Tiefe der Bäume
         default: "20"
+      pruefmonat:
+        description: Prüfmonat, neuer als der Trainingsmonat
+        default: "2024-03"
 
 permissions:
   contents: read
@@ -28,12 +31,10 @@ jobs:
           version: "0.13.9"
           python-version: "3.14"
           activate-environment: true
-      - run: uv sync
+      - run: uv pip install -r requirements.txt
       # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner kandidat.
       # Die Eingaben kommen über env in den Befehl, nicht direkt mit ${{ }}. So kann niemand Befehle einschleusen.
-      - name: Training
-        working-directory: taxi
-        run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
+      - run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
         env:
           MONAT: ${{ inputs.monat }}
           BAEUME: ${{ inputs.baeume }}
@@ -42,5 +43,37 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: kandidat
-          path: taxi/kandidat/
+          path: kandidat/
+          retention-days: 7
+
+  pruefen:
+    runs-on: ubuntu-latest
+    # Erst prüfen, wenn das Training fertig ist
+    needs: trainieren
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.9"
+          python-version: "3.14"
+          activate-environment: true
+      - run: uv pip install -r requirements.txt
+      # Den Kandidaten aus dem Job trainieren holen
+      - uses: actions/download-artifact@v8
+        with:
+          name: kandidat
+          path: kandidat
+      # Den champion holen: das Modell aus dem neuesten Release. Gibt es noch keins, bleibt der Ordner leer.
+      - run: gh release download --pattern "modell.*" --dir champion || echo "Kein Modell im neuesten Release, also noch kein champion"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # Beide auf dem Prüfmonat bewerten. Nicht bestanden: Exitcode 1, der Job wird rot.
+      - run: python -m fahrtdauer.gate --monat "$PRUEFMONAT"
+        env:
+          PRUEFMONAT: ${{ inputs.pruefmonat }}
+      # Nur nach bestandener Prüfung: das Ergebnis als zweites Artefakt. Ohne dieses Artefakt gibt es keine Freigabe.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pruefung
+          path: kandidat/pruefung.json
           retention-days: 7
