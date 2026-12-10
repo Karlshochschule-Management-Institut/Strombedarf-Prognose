@@ -1,8 +1,9 @@
 ---
 # Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04
 # Prüft jeden Push und jeden Pull Request, auf main und allen labNN-Branches.
+# Jeder Schritt ruft ein Skript in ci/ auf, lokal dieselben über just (Übersicht: ci/check.sh).
 # Ausschalten: Settings → Secrets and variables → Actions → Variables:
-#   KHMI_CHECKS=false (alles) oder einzeln KHMI_CHECK_FORMAT / _MARKDOWN / _LINT / _TESTS / _PARITY=false,
+#   KHMI_CHECKS=false (alles) oder einzeln KHMI_CHECK_FORMAT / _MARKDOWN / _LINT / _TESTS / _PARITY / _BUILD=false,
 #   KHMI_CHECK_COVERAGE=false (Tests ohne Coverage), KHMI_COVERAGE_MIN (Standard 80).
 name: checks
 
@@ -25,10 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
-      - name: Formatprüfung und Markdown
-        run: bash ci/check.sh format
+      - name: Formatprüfung
+        run: bash ci/format.sh
+      - name: Markdown-Zeilen
+        if: ${{ !cancelled() }}
+        run: bash ci/markdown.sh
       - name: DE/EN-Paare
-        run: bash ci/check.sh parity
+        if: ${{ !cancelled() }}
+        run: bash ci/parity.sh
 
   lint:
     if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_LINT != 'false' }}
@@ -37,11 +42,16 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
       - name: Linting
-        run: bash ci/check.sh lint
+        run: bash ci/lint.sh
 
   tests:
     if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_TESTS != 'false' }}
     runs-on: ubuntu-latest
+    # Jedes Projekt ein eigener Job: ein rotes taxi verdeckt kein rotes team
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [taxi, team]
     env:
       KHMI_CHECK_COVERAGE: ${{ vars.KHMI_CHECK_COVERAGE || 'true' }}
       KHMI_COVERAGE_MIN: ${{ vars.KHMI_COVERAGE_MIN || '80' }}
@@ -50,15 +60,25 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.1
         with:
           enable-cache: true
-      - name: Tests und Coverage
-        run: bash ci/check.sh tests
+      - name: Tests und Coverage (${{ matrix.project }})
+        run: bash ci/test.sh ${{ matrix.project }}
   build:
     # Erst bauen, wenn Linter und Tests grün sind. Das spart Minuten.
+    # Lokal dasselbe mit ci/build.sh (just build). Hier die Action, weil nur sie den Cache type=gha nutzen kann.
+    if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_BUILD != 'false' }}
     runs-on: ubuntu-latest
     needs: [format, lint, tests]
     strategy:
+      fail-fast: false
       matrix:
-        project: [taxi, dvc]
+        # dvc ist auch das Image des Team-Projekts, tools das Prüf-Image (Kontext tools/)
+        include:
+          - project: taxi
+            context: .
+          - project: dvc
+            context: .
+          - project: tools
+            context: tools
     steps:
       - uses: actions/checkout@v7
       # Buildx ist der Builder von Docker, der einen Cache bei GitHub nutzen kann
@@ -67,9 +87,9 @@ jobs:
       # Ändert sich uv.lock nicht, kommt die Schicht mit uv sync beim nächsten Lauf aus dem Cache.
       - uses: docker/build-push-action@v7
         with:
-          context: .
-          file: ${{matrix.project}}/Dockerfile
+          context: ${{ matrix.context }}
+          file: ${{ matrix.project }}/Dockerfile
           push: false
-          tags: ${{matrix.project}}:ci
+          tags: ${{ matrix.project }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max

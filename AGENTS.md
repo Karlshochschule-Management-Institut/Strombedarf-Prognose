@@ -28,8 +28,11 @@ TODO.md                 open repo work outside the course tasks
 justfile                short commands (just setup, just check, …), via uv
 pyproject.toml, uv.lock Python 3.14 project; groups dev and test
 ruff.toml               formatter and linter config
-ci/check.sh             all checks, shared by GitHub Actions and `just check`
-.github/workflows/      GitHub Actions -> ci/check.sh
+ci/<stage>.sh           one script per CI stage (format, markdown, lint, parity,
+                        test, build, train, gate, release), shared by GitHub
+                        Actions and `just <stage>`; ci/lib.sh shared helpers
+ci/check.sh             runs one stage or `all` (`just check`); stage table
+.github/workflows/      GitHub Actions -> ci/<stage>.sh
 tools/md_zeilen.py      Markdown: wraps text to 80, checks max. 120, aligns tables
 tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage in tools/README.md
 mlflow/, minio/         local services (docker compose)
@@ -87,7 +90,7 @@ Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
   three day-part files. English texts quote German code names verbatim and use
   a decimal point; German texts use a decimal comma.
 - Everything else stays in the language the team wrote it in.
-  `bash ci/check.sh parity` checks the pairs.
+  `bash ci/parity.sh` checks the pairs (`-DE.md`/`-EN.md` and `DE/`/`EN/`).
 
 ## Content conventions
 
@@ -122,7 +125,8 @@ Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
 just setup              # uv: .venv with Python 3.14, groups dev and test
 just check              # everything CI runs: format, markdown, lint, parity, tests
 just fmt                # ruff format + wrap Markdown
-bash ci/check.sh tests  # pytest + coverage in taxi/ and team/ (min. 80 %)
+just test team          # one stage, one project: bash ci/test.sh team (min. 80 %)
+just build taxi         # image build as in CI: bash ci/build.sh taxi
 ```
 
 Without local uv/just, use the check image (see `tools/README.md`):

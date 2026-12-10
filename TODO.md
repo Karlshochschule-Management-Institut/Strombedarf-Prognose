@@ -14,8 +14,7 @@
       relative (`DE/MITMACHTUTORIUM.md`) or drop them and let
       `tools/set_language.sh` create them, git-ignored
 - [ ] after the move to `DE/` and `EN/` folders: `AGENTS.md` still describes
-      `name-DE.md`, and `ci/check.sh parity` only checks `-DE.md`/`-EN.md`
-      names, so `taxi/DE/x.md` ↔ `taxi/EN/x.md` is not checked
+      `name-DE.md` (`ci/parity.sh` checks both forms now)
 - [ ] get `main` green again: `bash ci/check.sh all` currently fails
   - [ ] `taxi/fahrtdauer/repository.py` imports `pygit2`, which is not in
         `taxi/requirements.txt`: 3 failed and 6 errors in `taxi/tests`

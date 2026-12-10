@@ -1,4 +1,6 @@
 # Training auf GitHub, Stufe 2: Kandidat und Freigabe-Prüfung. Kommt nach .github/workflows/training.yml
+# Abweichung vom Kurs: die Befehle stehen in ci/train.sh und ci/gate.sh (lokal: just train, just gate),
+# hier bleiben nur die GitHub-Schritte. Pakete aus uv.lock (Gruppe train) statt requirements.txt.
 name: Training
 
 # Startet nur von Hand: Actions, links Training, rechts Run workflow
@@ -30,11 +32,9 @@ jobs:
         with:
           version: "0.13.9"
           python-version: "3.14"
-          activate-environment: true
-      - run: uv pip install -r requirements.txt
-      # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner kandidat.
+      # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner taxi/kandidat.
       # Die Eingaben kommen über env in den Befehl, nicht direkt mit ${{ }}. So kann niemand Befehle einschleusen.
-      - run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
+      - run: bash ci/train.sh
         env:
           MONAT: ${{ inputs.monat }}
           BAEUME: ${{ inputs.baeume }}
@@ -43,7 +43,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: kandidat
-          path: kandidat/
+          path: taxi/kandidat/
           retention-days: 7
 
   pruefen:
@@ -56,22 +56,16 @@ jobs:
         with:
           version: "0.13.9"
           python-version: "3.14"
-          activate-environment: true
-      - working-directory: taxi
-        run: uv sync
       # Den Kandidaten aus dem Job trainieren holen
       - uses: actions/download-artifact@v8
         with:
           name: kandidat
           path: taxi/kandidat
-      # Den champion holen: das Modell aus dem neuesten Release. Gibt es noch keins, bleibt der Ordner leer.
-      - run: gh release download --pattern "modell.*" --dir champion || echo "Kein Modell im neuesten Release, also noch kein champion"
+      # Holt den champion (Modell aus dem neuesten Release) und bewertet beide auf dem Prüfmonat.
+      # Nicht bestanden: Exitcode 1, der Job wird rot.
+      - run: bash ci/gate.sh
         env:
           GH_TOKEN: ${{ github.token }}
-      # Beide auf dem Prüfmonat bewerten. Nicht bestanden: Exitcode 1, der Job wird rot.
-      - working-directory: taxi
-        run: python -m fahrtdauer.gate --monat "$PRUEFMONAT"
-        env:
           PRUEFMONAT: ${{ inputs.pruefmonat }}
       # Nur nach bestandener Prüfung: das Ergebnis als zweites Artefakt. Ohne dieses Artefakt gibt es keine Freigabe.
       - uses: actions/upload-artifact@v7

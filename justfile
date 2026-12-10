@@ -5,7 +5,8 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
 
 ruff := "ruff@0.17.6"
-container := env("CONTAINER", "docker")
+export CONTAINER := env("CONTAINER", "docker")
+container := CONTAINER
 autor := env("AUTOR", "unbekannt")
 mlflow_uri := "http://host.docker.internal:5050"
 
@@ -22,15 +23,41 @@ fmt:
     uvx {{ruff}} format .
     uv run --no-project python tools/md_zeilen.py
 
+# --- CI-Stufen: jede ruft genau ein Skript in ci/ auf, wie GitHub Actions / CI stages, one script each ---
+
+# Formatprüfung ohne Änderung (beheben: just fmt) / check formatting
+format:
+    bash ci/format.sh
+
+# Markdown-Zeilen höchstens 120 Zeichen / check Markdown line length
+markdown:
+    bash ci/markdown.sh
+
+# DE/EN-Paare vollständig / check DE/EN pairs
+parity:
+    bash ci/parity.sh
+
 # Linting, mit --fix wo möglich / lint, fixing what can be fixed
 lint *args:
-    uvx {{ruff}} check {{args}} .
+    bash ci/lint.sh {{args}}
 
-# Tests mit Coverage wie in der CI / tests with coverage as in CI
-test:
-    bash ci/check.sh tests
+# Tests mit Coverage, alle Projekte oder z. B. just test team / tests with coverage
+test *projekte:
+    bash ci/test.sh {{projekte}}
 
-# Alles prüfen wie in der CI / run all CI checks
+# Image bauen: taxi, dvc, team, tools oder all / build an image
+build image="all" tag="":
+    bash ci/build.sh {{image}} {{tag}}
+
+# Kandidat trainieren (Internet nötig), z. B. just train 2024-01 30 20 / train a candidate
+train monat="2024-01" baeume="" tiefe="":
+    bash ci/train.sh {{monat}} {{baeume}} {{tiefe}}
+
+# Freigabe-Prüfung des Kandidaten gegen den champion / gate the candidate
+gate pruefmonat="2024-03":
+    bash ci/gate.sh {{pruefmonat}}
+
+# Alles prüfen wie in der CI (ohne Build) / run all CI checks
 check:
     bash ci/check.sh all
 
@@ -44,11 +71,11 @@ mlflow-stop:
 
 # Das eine Werkzeug-Image (dvc/Dockerfile) bauen, Kontext ist der Wurzelordner / build the one tool image
 dvc-build tag="shango-dvc:1":
-    {{container}} build -f dvc/Dockerfile -t {{tag}} .
+    bash ci/build.sh dvc {{tag}}
 
 # Trainings-Image der Taxi-Pipeline bauen (taxi/Dockerfile) / build the taxi training image
 train-build tag="taxi-train:1":
-    {{container}} build -f taxi/Dockerfile -t {{tag}} .
+    bash ci/build.sh taxi {{tag}}
 
 # Shell im Container, Repo unter /work, Arbeitsordner taxi / shell in the container for taxi
 taxi-shell tag="shango-dvc:1":
@@ -60,7 +87,7 @@ team-shell tag="shango-dvc:1":
 
 # Prüf-Image bauen (tools/Dockerfile) / build the check image
 tools-build:
-    {{container}} build -t shango-tools:1 -f tools/Dockerfile tools
+    bash ci/build.sh tools
 
 # Alle Prüfungen im Prüf-Image / run all checks in the check image
 tools-check:
