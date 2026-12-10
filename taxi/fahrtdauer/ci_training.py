@@ -4,6 +4,7 @@ Aufruf: python -m fahrtdauer.ci_training --monat 2024-02 --ziel kandidat
 Varianten: python -m fahrtdauer.ci_training --monat 2024-02 --baeume 10 --tiefe 10
 Schreibt:  kandidat/modell.pkl und kandidat/modell.json (dasselbe Format wie für vorhersage.py)
 """
+
 import argparse
 import json
 import os
@@ -52,7 +53,9 @@ def main():
     }
     with open(os.path.join(args.ziel, "modell.json"), "w", encoding="utf-8") as f:
         json.dump(metadaten, f, indent=2)
-    print(f"Daten {args.monat}: {len(df)} Fahrten, {args.baeume} Bäume, Tiefe {args.tiefe}: RMSE {ergebnis:.4f} Minuten")
+    print(
+        f"Daten {args.monat}: {len(df)} Fahrten, {args.baeume} Bäume, Tiefe {args.tiefe}: RMSE {ergebnis:.4f} Minuten"
+    )
 
 
 if __name__ == "__main__":
