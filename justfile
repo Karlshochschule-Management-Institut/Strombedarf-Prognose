@@ -65,3 +65,7 @@ tools-build:
 # Alle Prüfungen im Prüf-Image / run all checks in the check image
 tools-check:
     {{container}} run --rm -v .:/repo -v shango-cache:/cache shango-tools:1
+
+# Alle lokalen Branches auf upstream/main rebasen / rebase all local branches
+rebase-alle basis="upstream/main":
+    bash tools/rebase_alle.sh {{basis}}

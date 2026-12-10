@@ -2,10 +2,11 @@
 
 Hilfen für Pflege und CI des Repos / helpers for maintaining the repo.
 
-| Datei / file   | Zweck / purpose                                                                                                                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Dockerfile`   | Prüf-Image `shango-tools`: Python 3.14, Git, uv, just. Führt `ci/check.sh` und alle `just`-Befehle aus, ohne dass etwas lokal installiert sein muss / check image: runs `ci/check.sh` and every `just` recipe without local installs |
-| `md_zeilen.py` | Markdown auf 80 Zeichen umbrechen, höchstens 120 prüfen (`just fmt`, `ci/check.sh markdown`) / wrap Markdown to 80, check max. 120                                                                                                   |
+| Datei / file     | Zweck / purpose                                                                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Dockerfile`     | Prüf-Image `shango-tools`: Python 3.14, Git, uv, just. Führt `ci/check.sh` und alle `just`-Befehle aus, ohne dass etwas lokal installiert sein muss / check image: runs `ci/check.sh` and every `just` recipe without local installs |
+| `md_zeilen.py`   | Markdown auf 80 Zeichen umbrechen, höchstens 120 prüfen (`just fmt`, `ci/check.sh markdown`) / wrap Markdown to 80, check max. 120                                                                                                   |
+| `rebase_alle.sh` | Alle lokalen Branches auf `upstream/main` rebasen, Konflikte überspringen (`just rebase-alle`) / rebase all local branches onto `upstream/main`, skip conflicts                                                                      |
 
 ## Prüf-Image bauen / build the check image
 
