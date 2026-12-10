@@ -57,23 +57,25 @@ jobs:
           version: "0.13.9"
           python-version: "3.14"
           activate-environment: true
-      - run: uv pip install -r requirements.txt
+      - working-directory: taxi
+        run: uv sync
       # Den Kandidaten aus dem Job trainieren holen
       - uses: actions/download-artifact@v8
         with:
           name: kandidat
-          path: kandidat
+          path: taxi/kandidat
       # Den champion holen: das Modell aus dem neuesten Release. Gibt es noch keins, bleibt der Ordner leer.
       - run: gh release download --pattern "modell.*" --dir champion || echo "Kein Modell im neuesten Release, also noch kein champion"
         env:
           GH_TOKEN: ${{ github.token }}
       # Beide auf dem Prüfmonat bewerten. Nicht bestanden: Exitcode 1, der Job wird rot.
-      - run: python -m fahrtdauer.gate --monat "$PRUEFMONAT"
+      - working-directory: taxi
+        run: python -m fahrtdauer.gate --monat "$PRUEFMONAT"
         env:
           PRUEFMONAT: ${{ inputs.pruefmonat }}
       # Nur nach bestandener Prüfung: das Ergebnis als zweites Artefakt. Ohne dieses Artefakt gibt es keine Freigabe.
       - uses: actions/upload-artifact@v7
         with:
           name: pruefung
-          path: kandidat/pruefung.json
+          path: taxi/kandidat/pruefung.json
           retention-days: 7
