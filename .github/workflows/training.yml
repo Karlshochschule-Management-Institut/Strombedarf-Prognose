@@ -1,24 +1,10 @@
-# Training auf GitHub, Stufe 2: Kandidat und Freigabe-Prüfung. Kommt nach .github/workflows/training.yml
-# Abweichung vom Kurs: die Befehle stehen in ci/train.sh und ci/gate.sh (lokal: just train, just gate),
-# hier bleiben nur die GitHub-Schritte. Pakete aus uv.lock (Gruppe train) statt requirements.txt.
+# Training und Freigabe-Prüfung für das Team-Projekt. Kommt nach .github/workflows/training.yml
 name: Training
 
-# Startet nur von Hand: Actions, links Training, rechts Run workflow
+# Startet von Hand: Actions, links Training, Run workflow. Bei "Use workflow from" lässt sich
+# ein Branch wählen. So prüfen Sie eine Änderung an params.yaml, bevor sie nach main kommt.
 on:
   workflow_dispatch:
-    inputs:
-      monat:
-        description: Trainingsmonat
-        default: "2024-01"
-      baeume:
-        description: Anzahl der Bäume
-        default: "30"
-      tiefe:
-        description: Tiefe der Bäume
-        default: "20"
-      pruefmonat:
-        description: Prüfmonat, neuer als der Trainingsmonat
-        default: "2024-03"
 
 permissions:
   contents: read
@@ -32,23 +18,21 @@ jobs:
         with:
           version: "0.13.9"
           python-version: "3.14"
-      # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner taxi/kandidat.
-      # Die Eingaben kommen über env in den Befehl, nicht direkt mit ${{ }}. So kann niemand Befehle einschleusen.
-      - run: bash ci/train.sh
+          activate-environment: true
+      - run: uv pip install -r requirements.txt
+      # laden, vorbereiten, trainieren aus pipeline.py, Einstellungen aus params.yaml
+      - run: python freigabe_ci.py trainieren
         env:
-          MONAT: ${{ inputs.monat }}
-          BAEUME: ${{ inputs.baeume }}
-          TIEFE: ${{ inputs.tiefe }}
-      # Der Kandidat hängt als Artefakt am Lauf, 7 Tage lang. Das spart Speicher.
+          # Nur für GitHub-Issues nötig: mehr Anfragen an die API erlaubt. Für die anderen schadet es nicht.
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         with:
           name: kandidat
-          path: taxi/kandidat/
+          path: kandidat/
           retention-days: 7
 
   pruefen:
     runs-on: ubuntu-latest
-    # Erst prüfen, wenn das Training fertig ist
     needs: trainieren
     steps:
       - uses: actions/checkout@v7
@@ -56,20 +40,22 @@ jobs:
         with:
           version: "0.13.9"
           python-version: "3.14"
-      # Den Kandidaten aus dem Job trainieren holen
+          activate-environment: true
+      - run: uv pip install -r requirements.txt
       - uses: actions/download-artifact@v8
         with:
           name: kandidat
-          path: taxi/kandidat
-      # Holt den champion (Modell aus dem neuesten Release) und bewertet beide auf dem Prüfmonat.
-      # Nicht bestanden: Exitcode 1, der Job wird rot.
-      - run: bash ci/gate.sh
+          path: kandidat
+      # champion: das Modell aus dem neuesten Release. Das Code-Release von Tag 11 hat keins.
+      - run: gh release download --pattern "modell.*" --dir champion || echo "Kein Modell im neuesten Release, also noch kein champion"
         env:
           GH_TOKEN: ${{ github.token }}
-          PRUEFMONAT: ${{ inputs.pruefmonat }}
-      # Nur nach bestandener Prüfung: das Ergebnis als zweites Artefakt. Ohne dieses Artefakt gibt es keine Freigabe.
+      # Die Regel aus FREIGABE.md (Tag 8). Nicht bestanden: Exitcode 1, der Job wird rot.
+      - run: python freigabe_ci.py pruefen
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         with:
           name: pruefung
-          path: taxi/kandidat/pruefung.json
+          path: kandidat/pruefung.json
           retention-days: 7
