@@ -28,10 +28,12 @@ jobs:
           version: "0.13.9"
           python-version: "3.14"
           activate-environment: true
-      - run: uv pip install -r requirements.txt
+      - run: uv sync
       # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner kandidat.
       # Die Eingaben kommen über env in den Befehl, nicht direkt mit ${{ }}. So kann niemand Befehle einschleusen.
-      - run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
+      - name: Training
+        working-directory: taxi
+        run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
         env:
           MONAT: ${{ inputs.monat }}
           BAEUME: ${{ inputs.baeume }}
