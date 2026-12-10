@@ -1,0 +1,44 @@
+# Training auf GitHub, Stufe 1: ein Kandidat entsteht. Kommt nach .github/workflows/training.yml
+name: Training
+
+# Startet nur von Hand: Actions, links Training, rechts Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      monat:
+        description: Trainingsmonat
+        default: "2024-01"
+      baeume:
+        description: Anzahl der Bäume
+        default: "30"
+      tiefe:
+        description: Tiefe der Bäume
+        default: "20"
+
+permissions:
+  contents: read
+
+jobs:
+  trainieren:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.9"
+          python-version: "3.14"
+          activate-environment: true
+      - run: uv pip install -r requirements.txt
+      # Lädt den Monat von der Taxibehörde, trainiert und legt Modell und Metadaten in den Ordner kandidat.
+      # Die Eingaben kommen über env in den Befehl, nicht direkt mit ${{ }}. So kann niemand Befehle einschleusen.
+      - run: python -m fahrtdauer.ci_training --monat "$MONAT" --baeume "$BAEUME" --tiefe "$TIEFE"
+        env:
+          MONAT: ${{ inputs.monat }}
+          BAEUME: ${{ inputs.baeume }}
+          TIEFE: ${{ inputs.tiefe }}
+      # Der Kandidat hängt als Artefakt am Lauf, 7 Tage lang. Das spart Speicher.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kandidat
+          path: kandidat/
+          retention-days: 7
