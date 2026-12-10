@@ -1,9 +1,0 @@
-%YAML 1.2
----
-test_size: 0.2
-seed: 42
-n_estimators: 30
-max_depth: 20
-description: Trainiert das Fahrtdauer-Modell für einen Monat.
-monat: 2024-01
-speicherziel: models/

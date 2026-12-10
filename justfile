@@ -45,7 +45,7 @@ lint *args:
 test *projekte:
     bash ci/test.sh {{projekte}}
 
-# Image bauen: taxi, dvc, team, tools oder all / build an image
+# Image bauen: dvc, team, tools oder all / build an image
 build image="all" tag="":
     bash ci/build.sh {{image}} {{tag}}
 
@@ -72,14 +72,6 @@ mlflow-stop:
 # Das eine Werkzeug-Image (dvc/Dockerfile) bauen, Kontext ist der Wurzelordner / build the one tool image
 dvc-build tag="shango-dvc:1":
     bash ci/build.sh dvc {{tag}}
-
-# Trainings-Image der Taxi-Pipeline bauen (taxi/Dockerfile) / build the taxi training image
-train-build tag="taxi-train:1":
-    bash ci/build.sh taxi {{tag}}
-
-# Shell im Container, Repo unter /work, Arbeitsordner taxi / shell in the container for taxi
-taxi-shell tag="shango-dvc:1":
-    {{container}} run -it --rm --add-host=host.docker.internal:host-gateway -e MLFLOW_TRACKING_URI={{mlflow_uri}} --mount "type=bind,src=.,target=/work" -w /work/taxi {{tag}}
 
 # Shell im selben Image, Arbeitsordner team / shell in the same image for team
 team-shell tag="shango-dvc:1":

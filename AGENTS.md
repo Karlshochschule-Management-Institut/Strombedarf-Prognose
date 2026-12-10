@@ -9,8 +9,6 @@ anything.
 The working repository of team Shango in the KHMI course T2 *KI-Infrastruktur
 & MLOps*. It holds two projects side by side:
 
-- `taxi/` – the individual project of the course (taxi trip duration,
-  package `fahrtdauer`), the same for every participant.
 - `team/` – the group project Strombedarf (hourly grid load in Germany,
   `pipeline.py`).
 
@@ -38,13 +36,12 @@ tools/Dockerfile        check image shango-tools (Python, Git, uv, just); usage 
 mlflow/, minio/         local services (docker compose)
 dvc/                    tool image and helper scripts for DVC shells
 notebooks/              start notebooks from the course
-taxi/                   individual project; MITMACHTUTORIUM-*.md, SELBSTLERNAUFGABE-*.md, tests/
 team/                   group project; GRUPPENAUFGABE-*.md, docs/, vorlage/, tests/
 ```
 
 **Do not add folders named after a day or lab** (no `lab10/`, no
 `aufgaben/2026-12-04_…`). The day is in the branch name; the files keep their
-place in `taxi/` and `team/`.
+place in `team/`.
 
 ## Branch model
 
@@ -70,9 +67,7 @@ Commit identity: `llm.error.contact <llm@error.contact>`; agents add their own
 - **Day-part files** list the steps, link to the `AUFGABE` places and are at
   the same time the submission checklist (`- [ ]`); there are no separate
   submission templates:
-  - `taxi/MITMACHTUTORIUM-DE.md` / `-EN.md` – morning, hands-on tutorial
   - `team/GRUPPENAUFGABE-DE.md` / `-EN.md` – midday, group task
-  - `taxi/SELBSTLERNAUFGABE-DE.md` / `-EN.md` – afternoon, self-study task
 - **`TASKS-DE.md` / `TASKS-EN.md`** at the root: all tasks of the day in three
   sections (Selbstlernaufgabe, Gruppenaufgabe, Mitmachtutorium) with links to
   the code.
@@ -126,7 +121,6 @@ just setup              # uv: .venv with Python 3.14, groups dev and test
 just check              # everything CI runs: format, markdown, lint, parity, tests
 just fmt                # ruff format + wrap Markdown
 just test team          # one stage, one project: bash ci/test.sh team (min. 80 %)
-just build taxi         # image build as in CI: bash ci/build.sh taxi
 ```
 
 Without local uv/just, use the check image (see `tools/README.md`):

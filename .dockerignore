@@ -1,8 +1,6 @@
 # Der Build-Kontext ist der Wurzelordner (docker build -f <Dockerfile> .). Erlaubt ist nur, was die Dockerfiles kopieren:
-# dvc/Dockerfile: pyproject.toml, uv.lock. taxi/Dockerfile: dazu taxi/fahrtdauer und taxi/params.yaml.
+# dvc/Dockerfile: pyproject.toml, uv.lock.
 *
 !pyproject.toml
 !uv.lock
-!taxi/fahrtdauer/
-!taxi/params.yaml
 **/__pycache__

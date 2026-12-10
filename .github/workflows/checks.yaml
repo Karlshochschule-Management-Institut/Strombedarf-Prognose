@@ -47,11 +47,11 @@ jobs:
   tests:
     if: ${{ vars.KHMI_CHECKS != 'false' && vars.KHMI_CHECK_TESTS != 'false' }}
     runs-on: ubuntu-latest
-    # Jedes Projekt ein eigener Job: ein rotes taxi verdeckt kein rotes team
+    # Jedes Projekt ein eigener Job
     strategy:
       fail-fast: false
       matrix:
-        project: [taxi, team]
+        project: [team]
     env:
       KHMI_CHECK_COVERAGE: ${{ vars.KHMI_CHECK_COVERAGE || 'true' }}
       KHMI_COVERAGE_MIN: ${{ vars.KHMI_COVERAGE_MIN || '80' }}
@@ -73,8 +73,6 @@ jobs:
       matrix:
         # dvc ist auch das Image des Team-Projekts, tools das Prüf-Image (Kontext tools/)
         include:
-          - project: taxi
-            context: .
           - project: dvc
             context: .
           - project: tools

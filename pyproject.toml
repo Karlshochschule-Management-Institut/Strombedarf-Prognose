@@ -25,7 +25,7 @@ dependencies = [
 dev = [
     "jupytext>=1.19.7",
 ]
-# Pakete des Trainings-Images (taxi/Dockerfile): nur was fahrtdauer/ zur Laufzeit braucht
+# Pakete des Trainings-Images (zuletzt für taxi/, jetzt in taxi-dm): nur was fahrtdauer/ zur Laufzeit braucht
 train = [
     "mlflow-skinny==3.18.0",
     "pandas==2.3.3",
@@ -34,7 +34,7 @@ train = [
     "pyyaml==6.0.4",
     "scikit-learn==1.7.2",
 ]
-# Pakete für ci/check.sh tests (taxi und team, wie in den Images), dazu pytest und Coverage
+# Pakete für ci/check.sh tests (team), dazu pytest und Coverage
 test = [
     { include-group = "train" },
     "requests==2.34.2",

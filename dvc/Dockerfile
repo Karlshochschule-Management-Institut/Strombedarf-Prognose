@@ -1,4 +1,4 @@
-# Das eine Werkzeug-Image für DVC und das Arbeiten an taxi/ und team/: Python, Git, uv, DVC mit S3-Zugang (MinIO),
+# Das eine Werkzeug-Image für DVC und das Arbeiten an team/: Python, Git, uv, DVC mit S3-Zugang (MinIO),
 # JupyterLab und alle Pakete aus uv.lock. Der Code kommt über den Mount nach /work.
 # Bauen, im Wurzelordner:  docker build -f dvc/Dockerfile -t shango-dvc:1 .   (oder: just dvc-build)
 FROM python:3.14-slim
