@@ -48,6 +48,30 @@ Die `.venv` liegt im Container (`/opt/venv`), nicht im Repo; eine lokale
 `.venv` aus `just setup` bleibt unberührt. / The `.venv` lives in the
 container, a local `.venv` from `just setup` is left alone.
 
+## Branches nach einem Merge rebasen / rebase branches after a merge
+
+Nachdem ein Pull Request gemergt wurde, alle lokalen Branches auf den neuen
+Stand bringen. Konflikte werden übersprungen. / After a pull request was
+merged, move all local branches onto the new state. Conflicts are skipped.
+
+```bash
+just rebase-alle                  # Basis upstream/main / base upstream/main
+just rebase-alle origin/main      # andere Basis / other base
+bash tools/rebase_alle.sh         # ohne just / without just
+```
+
+Das Skript holt alle Remotes, bricht bei uncommitteten Änderungen ab, lässt
+`main` und `bak/*` in Ruhe und wechselt am Ende auf den Ausgangsbranch zurück.
+/ It fetches all remotes, stops on uncommitted changes, leaves `main` and
+`bak/*` alone and switches back to the starting branch.
+
+| Meldung / message | Bedeutung / meaning                                            | Aktion / action                                                                                |
+| ----------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `aktuell`         | liegt schon auf der Basis / already on the base                | keine / none                                                                                   |
+| `rebased`         | Rebase geklappt / rebased                                      | war der Branch gepusht: `git push --force-with-lease` (nur nach Rückfrage / only after asking) |
+| `gemergt`         | alle Commits stehen in der Basis / all commits are in the base | `git branch -D <branch>`                                                                       |
+| `KONFLIKT`        | Branch unverändert übersprungen / skipped, unchanged           | von Hand rebasen / rebase by hand                                                              |
+
 ---
 
 <sub>✦ Authored by Claude Opus 5.5 (claude-opus-5-5) · Anthropic · 2026-12-04</sub>
