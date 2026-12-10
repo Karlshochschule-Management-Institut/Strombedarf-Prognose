@@ -6,6 +6,7 @@ und MINDESTENS_BESSER. Die Regel ändern Sie also wie bisher in pipeline.py und 
 Aufruf: python freigabe_ci.py trainieren   Daten laden, trainieren, Kandidat nach kandidat/
         python freigabe_ci.py pruefen      Kandidat und champion (neuestes Release) auf demselben Testteil
 """
+
 import os
 import pickle
 import sys
@@ -60,7 +61,9 @@ def pruefen():
     champion_modell = laden_modell("champion")
     neu, einfach = kandidat[pipeline.ZIEL], kandidat[pipeline.VERGLEICH]
     # Wie an Tag 8: besser als die einfache Vergleichsprognose, und besser als der champion, falls es einen gibt
-    kriterien = {f"besser als {pipeline.VERGLEICH}": (neu < einfach) if pipeline.KLEINER_IST_BESSER else (neu > einfach)}
+    kriterien = {
+        f"besser als {pipeline.VERGLEICH}": (neu < einfach) if pipeline.KLEINER_IST_BESSER else (neu > einfach)
+    }
     zeilen = [f"| Kandidat | {neu:.4f} |", f"| {pipeline.VERGLEICH} | {einfach:.4f} |"]
     if champion_modell is None:
         print("Noch kein champion. Der Kandidat kann der erste werden.")
@@ -76,7 +79,11 @@ def pruefen():
     print("Ergebnis:", ergebnis)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write(f"### Freigabe-Prüfung: {ergebnis}\n\n| Modell | {pipeline.ZIEL} |\n| --- | --- |\n" + "\n".join(zeilen) + "\n")
+            f.write(
+                f"### Freigabe-Prüfung: {ergebnis}\n\n| Modell | {pipeline.ZIEL} |\n| --- | --- |\n"
+                + "\n".join(zeilen)
+                + "\n"
+            )
     if not bestanden:
         sys.exit(1)
     with open("kandidat/pruefung.json", "w", encoding="utf-8") as f:
