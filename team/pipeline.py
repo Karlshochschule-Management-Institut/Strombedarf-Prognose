@@ -98,6 +98,10 @@ def einstellungen_lesen(config_file=DEFAULT_CONFIG_FILE):
     return daten | trainieren
 
 
+# | Nr. | Schritt                         | Eingang                              | Ausgang                           | Pakete       | Dauer etwa       |
+# |-----|---------------------------------|--------------------------------------|-----------------------------------|--------------|------------------|
+# | 1   | laden()                         | daten Quelle, SMARD                  | Tuple (pd.DataFrame, dict)        | pandas       | ????    Sekunden |
+# |     |                                 |                                      |                                   | requests     |                  |
 def laden():
     """Netzlast von SMARD und Temperatur vom DWD (über Bright Sky) für den festen Zeitraum."""
     von = pd.Timestamp(EINSTELLUNGEN["daten_von"], tz="Europe/Berlin")
@@ -183,6 +187,9 @@ def trainieren(teile, **parameter):
     modell.fit(teile["X_train"], teile["y_train"])
     return modell
 
+# | Nr. | Schritt                   | Eingang                                      | Ausgang                                                                                   | Pakete | Dauer etwa |
+# |-----|---------------------      |----------------------------------------------|-------------------------------------------------------------------------------------------|--------|------------|
+# | 3   | validierung(teile, daten) | teile: X_train, y_train                      | Dictionary: X_train, y_train, X_test, y_test (Trainings- und Validierungsdaten)           | pandas | Sekunden   |
 
 def validierung(teile, daten):
     """Validierung für die Suche: die letzten Wochen der Trainingsdaten, zeitlich wie der Test.
@@ -196,6 +203,9 @@ def validierung(teile, daten):
         "y_test": y[y.index > grenze],
     }
 
+# | Nr. | Schritt                 | Eingang                                                              | Ausgang                                                                                 | Pakete
+# |-----|------------------       |----------------------------------------------------------------------|-----------------------------------------------------------------------------------------|------------------------| Dauer etwa     |
+# | 4   | bewerten(modell, teile) | modell: trained HistGradientBoostingRegressor; teile: X_test, y_test | Dictionary: modell_mape, naiv_mape, modell_rmse_mwh, naiv_rmse_mwh (Evaluation metrics) | scikit-learn, pandas   | ????Sekunden   |
 
 def bewerten(modell, teile):
     """MAPE und RMSE für Modell und naive Prognose (Last vor einer Woche zur selben Stunde)."""
@@ -209,6 +219,10 @@ def bewerten(modell, teile):
         "naiv_rmse_mwh": root_mean_squared_error(y, naiv),
     }
 
+
+# | Nr. | Schritt                         | Eingang                                      | Ausgang                                                        | Pakete             | Dauer etwa |
+# |-----|---------------------------------|----------------------------------------------|----------------------------------------------------------------|--------------------|------------|
+# | 5   | speichern(modell, metadaten, ziel="models") | modell: trained HistGradientBoostingRegressor; metadaten: dict; ziel: Speicherverzeichnis | Dateien: models/modell.pkl (gespeichertes Modell), models/modell.json (Metadaten) | os, pickle, json   | Sekunden   |
 
 def speichern(modell, metadaten, ziel="models"):
     """Speichert Modell und Metadaten nebeneinander im Ordner models."""
@@ -229,7 +243,9 @@ def holen():
     _, datenstand = laden()
     print(f"Rohdaten: {datenstand['stunden']} Stunden nach {datastore}")
 
-
+# | Nr. | Schritt              | Eingang                  | Ausgang                  | Pakete             | Dauer etwa |
+# |-----|----------------------|--------------------------|--------------------------|--------------------|------------|
+# | 7   | stufe_vorbereiten()  | File: daten/roh.parquet  | File: daten/teile.pkl    | pandas, pickle, os | ? Sekunden   |
 def stufe_vorbereiten():
     """DVC-Stufe vorbereiten: Merkmale und Zeitsplit aus den Rohdaten, Ergebnis nach TEILE."""
     teile = vorbereiten(pd.read_parquet(ROH))
@@ -238,6 +254,9 @@ def stufe_vorbereiten():
         pickle.dump(teile, f)
     print(f"Vorbereitet: {len(teile['X_train'])} Trainings- und {len(teile['X_test'])} Testzeilen")
 
+# | Nr. | Schritt             | Eingang                 | Ausgang                                             | Pakete                       | Dauer etwa |
+# |-----|---------------------|-------------------------|-----------------------------------------------------|------------------------------|------------|
+# | 8  | stufe_trainieren()  | File: daten/teile.pkl   | Files: models/dvc-modell.pkl, metriken.json          | scikit-learn, pickle, json, os | ??? Minuten |
 
 def stufe_trainieren():
     """DVC-Stufe trainieren: Modell aus TEILE mit den Einstellungen aus params.yaml, Kennzahlen nach METRIKEN."""
@@ -254,7 +273,9 @@ def stufe_trainieren():
         f"learning_rate={EINSTELLUNGEN['learning_rate']}, max_iter={EINSTELLUNGEN['max_iter']}: {ZIEL} {kennzahlen[ZIEL]:.4f}"
     )
 
-
+# | Nr. | Schritt       | Eingang                         | Ausgang              | Pakete | Dauer etwa |
+# |-----|---------------|-------------------------------- |----------------------|--------|------------|
+# | 6   | dvc_md5(pfad) | pfad: DVC output path; dvc.lock | String: MD5 checksum | yaml   | ?? Sekunden   |
 def dvc_md5(pfad):
     """Prüfsumme einer DVC-Ausgabe, aus dvc.lock gelesen."""
     with open("dvc.lock", encoding="utf-8") as f:
@@ -265,6 +286,9 @@ def dvc_md5(pfad):
                 return ausgabe["md5"]
     raise KeyError(f"{pfad} steht nicht in dvc.lock. Erst dvc repro.")
 
+# | Nr. | Schritt         | Eingang                              | Ausgang                                                  | Pakete                          | Dauer etwa |
+# |-----|-----------------|--------------------------------------|---------------------------------------------------       |---------------------------      |------------|
+# | 9  | protokoll        | autor                                | MLflow Run: tags, parameters, metrics, dvc.lock artifact | subprocess, yaml, mlflow, json  | Sekunden |
 
 def protokoll(autor):
     """NEU an Tag 10: den committeten und gepushten Stand als Lauf in MLflow festhalten."""
@@ -353,6 +377,9 @@ def main():
         else:
             lauf()
 
+# | Nr. | Schritt | Eingang                         | Ausgang                                              | Pakete                         | Dauer etwa |
+# |-----|---------|---------------------------------|------------------------------------------------------|--------------------------------|------------|
+# | 10  | suche() | Data, RASTER, MLflow active run | Best hyperparameters and logged metrics; return: None | itertools, mlflow, pandas, scikit-learn | Minuten |
 
 def suche():
     """Hyperparameter-Suche. Elternlauf mit einem Kindlauf pro Kombination."""
@@ -382,7 +409,9 @@ def suche():
     mlflow.log_metrics({k: float(v) for k, v in kennzahlen.items()})
     mlflow.log_metric("val_" + ZIEL, bester_wert)
 
-
+# | Nr. | Schritt | Eingang                       | Ausgang                                                | Pakete                              | Dauer etwa |
+# |-----|---------|-------------------------------|--------------------------------------------------------|-------------------------------------|------------|
+# | 11  | lauf()  | Configuration, data, PARAMETER | Saved model, metadata, registered model; return: None | mlflow, sklearn, json, pickle, platform | ?? Minuten |
 def lauf():
     daten, datenstand = laden()
     print("Datenstand:", datenstand)
@@ -420,6 +449,9 @@ def lauf():
     )
     als_challenger(info.registered_model_version, metadaten)
 
+# | Nr. | Schritt                         | Eingang                   | Ausgang                                             | Pakete | Dauer etwa |
+# |-----|---------------------------------|---------------------------|-----------------------------------------------------|--------|------------|
+# | 12  | als_challenger(version, metadaten) | version, metadaten: dict | Updates model version, tags and challenger alias  | mlflow | Sekunden |
 
 def als_challenger(version, metadaten):
     """Neue Version beschreiben und als challenger markieren."""
@@ -433,6 +465,9 @@ def als_challenger(version, metadaten):
     client.set_registered_model_alias(MODELL, "challenger", version)
     print(f"Version {version} von {MODELL} ist jetzt challenger")
 
+# | Nr. | Schritt   | Eingang                         | Ausgang                                           | Pakete                  | Dauer etwa |
+# |-----|-----------|---------------------------------|---------------------------------------------------|-------------------------|------------|
+# | 13  | freigabe()| Champion and challenger versions | aktualisiert Vergleichsergebnisse: MAPE, Freigabeentscheidung (bestanden/nicht bestanden); MLflow-Tags an Challenger-Version | mlflow, scikit-learn, pandas | Minuten |
 
 def freigabe():
     """champion und challenger auf demselben Testteil bewerten.
