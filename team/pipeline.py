@@ -169,7 +169,9 @@ def vorbereiten(daten):
         "y_test": test["last_mwh"],
     }
 
-
+# | Nr. | Schritt      | Eingang                                 | Ausgang       | Pakete | Dauer etwa     |
+# | --- | ---          | ---                                     | ---           | ---    | ---            |
+# | ??  | trainieren() | Split data (teile.pkl), model parametrs | Object: model | n/a    | ??? ~ Sekunden |
 def trainieren(teile, **parameter):
     """Trainiert ein Modell. parameter überschreibt einzelne Einstellungen, etwa bei der Suche."""
     modell = HistGradientBoostingRegressor(
@@ -218,8 +220,10 @@ def speichern(modell, metadaten, ziel="models"):
 
 
 # DVC-Stufen: jede liest und schreibt nur die Dateien aus dvc.yaml
-
-
+# | Nr. | Schritt | Eingang   | Ausgang                      | Pakete | Dauer etwa      |
+# | --- | ---     | ---       | ---                          | ---    | ---             |
+# | 2   | holen() | No Inputs | Action: displays information | n/a    | Same as laden() |
+# | 2   | holen() | No Inputs | Action: calls laden()        | n/a    | Same as laden() |
 def holen():
     """DVC-Stufe holen: Rohdaten für den Zeitraum aus params.yaml nach ROH."""
     _, datenstand = laden()
@@ -293,6 +297,18 @@ def protokoll(autor):
     print(f"Lauf protokolliert: Commit {commit[:7]}, Daten {daten_md5[:8]}")
 
 
+
+# | Nr. | Schritt         | Eingang               | Ausgang                             | Pakete                 | Dauer etwa           |
+# | --- | ---             | ---                   | ---                                 | ---                    | ---                  |
+# | 1   | main            | Parameter: suche      | Oblect: mlflow.ActiveRun            | mlflow.skleran, mlflow | SUM(Dauer Step 1-n)  |
+# |     |                 | Parameter: freigabe   | function Call: holen()              |                        |                      |
+# |     |                 | Parameter: autor      | function Call: stufe_vorbereiten()  |                        |                      |
+# |     |                 | Parameter: config     | function Call: stufe_trainieren()   |                        |                      |
+# |     |                 | Parameter: holen      | function Call: protokoll()          |                        |                      |
+# |     |                 | Parameter: stufe      | function Call: freigabe()           |                        |                      |
+# |     |                 | Parameter: protokoll  | function Call: suche()              |                        |                      |
+# |     |                 |                       | function Call: lauf()               |                        |                      |
+# |     |Next UP: holen() |                       |                                     |                        |                      |
 def main():
     parser = argparse.ArgumentParser(
         description="Team-Pipeline: ein Lauf, eine Hyperparameter-Suche oder eine DVC-Stufe."
