@@ -89,9 +89,9 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]):
         )
 
     if not teile:
-    raise ValueError(
-        f"No SMARD data available between {von} and {bis}"
-    )
+        raise ValueError(
+            f"No SMARD data available between {von} and {bis}"
+        )
 
     last = pd.concat(teile)
 
@@ -151,8 +151,8 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]):
 
         if not stuecke:
             raise ValueError(
-        f"No weather data available for {stadt}"
-    )
+            f"No weather data available for {stadt}"
+          )
 
         t = pd.concat(stuecke)
 
