@@ -7,6 +7,7 @@ Aufruf (wie im Kurs über kfp.sh, oder direkt mit Python, wenn kfp installiert i
 
 Regeln für Parameter: immer Name=Wert, OHNE Leerzeichen um das Gleichheitszeichen.
 """
+
 import os
 import sys
 
