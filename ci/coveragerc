@@ -4,6 +4,7 @@
 omit =
     */tests/*
     */beispiel/*
+    */team_pipeline.py
 
 [report]
 skip_empty = true

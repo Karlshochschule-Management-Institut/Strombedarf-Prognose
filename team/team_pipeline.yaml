@@ -1,0 +1,550 @@
+# PIPELINE DEFINITION
+# Name: team-pipeline
+# Description: Netzlast: laden, nur bei genug Daten vorbereiten und trainieren
+# Inputs:
+#    bis: str [Default: '2026-11-02']
+#    learning_rate: float [Default: 0.1]
+#    max_iter: int [Default: 300.0]
+#    mindestens: int [Default: 17000.0]
+#    seed: int [Default: 42.0]
+#    test_wochen: int [Default: 8.0]
+#    von: str [Default: '2024-11-04']
+components:
+  comp-abbrechen:
+    executorLabel: exec-abbrechen
+    inputDefinitions:
+      parameters:
+        mindestens:
+          parameterType: NUMBER_INTEGER
+        zeilen:
+          parameterType: NUMBER_INTEGER
+  comp-condition-2:
+    dag:
+      tasks:
+        trainieren:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-trainieren
+          dependentTasks:
+          - vorbereiten
+          inputs:
+            artifacts:
+              teile:
+                taskOutputArtifact:
+                  outputArtifactKey: teile
+                  producerTask: vorbereiten
+            parameters:
+              learning_rate:
+                componentInputParameter: pipelinechannel--learning_rate
+              max_iter:
+                componentInputParameter: pipelinechannel--max_iter
+              seed:
+                componentInputParameter: pipelinechannel--seed
+          taskInfo:
+            name: trainieren
+        vorbereiten:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-vorbereiten
+          inputs:
+            artifacts:
+              daten:
+                componentInputArtifact: pipelinechannel--daten-laden-daten
+            parameters:
+              test_wochen:
+                componentInputParameter: pipelinechannel--test_wochen
+          taskInfo:
+            name: vorbereiten
+        weiter:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-weiter
+          inputs:
+            parameters:
+              mindestens:
+                componentInputParameter: pipelinechannel--mindestens
+              zeilen:
+                componentInputParameter: pipelinechannel--daten-laden-Output
+          taskInfo:
+            name: weiter
+    inputDefinitions:
+      artifacts:
+        pipelinechannel--daten-laden-daten:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        pipelinechannel--daten-laden-Output:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--learning_rate:
+          parameterType: NUMBER_DOUBLE
+        pipelinechannel--max_iter:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--mindestens:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--seed:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--test_wochen:
+          parameterType: NUMBER_INTEGER
+  comp-condition-3:
+    dag:
+      tasks:
+        abbrechen:
+          cachingOptions:
+            enableCache: true
+          componentRef:
+            name: comp-abbrechen
+          inputs:
+            parameters:
+              mindestens:
+                componentInputParameter: pipelinechannel--mindestens
+              zeilen:
+                componentInputParameter: pipelinechannel--daten-laden-Output
+          taskInfo:
+            name: abbrechen
+    inputDefinitions:
+      parameters:
+        pipelinechannel--daten-laden-Output:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--mindestens:
+          parameterType: NUMBER_INTEGER
+  comp-condition-branches-1:
+    dag:
+      tasks:
+        condition-2:
+          componentRef:
+            name: comp-condition-2
+          inputs:
+            artifacts:
+              pipelinechannel--daten-laden-daten:
+                componentInputArtifact: pipelinechannel--daten-laden-daten
+            parameters:
+              pipelinechannel--daten-laden-Output:
+                componentInputParameter: pipelinechannel--daten-laden-Output
+              pipelinechannel--learning_rate:
+                componentInputParameter: pipelinechannel--learning_rate
+              pipelinechannel--max_iter:
+                componentInputParameter: pipelinechannel--max_iter
+              pipelinechannel--mindestens:
+                componentInputParameter: pipelinechannel--mindestens
+              pipelinechannel--seed:
+                componentInputParameter: pipelinechannel--seed
+              pipelinechannel--test_wochen:
+                componentInputParameter: pipelinechannel--test_wochen
+          taskInfo:
+            name: genug-daten
+          triggerPolicy:
+            condition: int(inputs.parameter_values['pipelinechannel--daten-laden-Output'])
+              >= int(inputs.parameter_values['pipelinechannel--mindestens'])
+        condition-3:
+          componentRef:
+            name: comp-condition-3
+          inputs:
+            parameters:
+              pipelinechannel--daten-laden-Output:
+                componentInputParameter: pipelinechannel--daten-laden-Output
+              pipelinechannel--mindestens:
+                componentInputParameter: pipelinechannel--mindestens
+          taskInfo:
+            name: zu-wenig-daten
+          triggerPolicy:
+            condition: '!(int(inputs.parameter_values[''pipelinechannel--daten-laden-Output''])
+              >= int(inputs.parameter_values[''pipelinechannel--mindestens'']))'
+    inputDefinitions:
+      artifacts:
+        pipelinechannel--daten-laden-daten:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        pipelinechannel--daten-laden-Output:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--learning_rate:
+          parameterType: NUMBER_DOUBLE
+        pipelinechannel--max_iter:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--mindestens:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--seed:
+          parameterType: NUMBER_INTEGER
+        pipelinechannel--test_wochen:
+          parameterType: NUMBER_INTEGER
+  comp-daten-laden:
+    executorLabel: exec-daten-laden
+    inputDefinitions:
+      parameters:
+        bis:
+          parameterType: STRING
+        von:
+          parameterType: STRING
+    outputDefinitions:
+      artifacts:
+        daten:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        Output:
+          parameterType: NUMBER_INTEGER
+  comp-trainieren:
+    executorLabel: exec-trainieren
+    inputDefinitions:
+      artifacts:
+        teile:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        learning_rate:
+          parameterType: NUMBER_DOUBLE
+        max_iter:
+          parameterType: NUMBER_INTEGER
+        seed:
+          parameterType: NUMBER_INTEGER
+    outputDefinitions:
+      artifacts:
+        kennzahlen:
+          artifactType:
+            schemaTitle: system.Metrics
+            schemaVersion: 0.0.1
+        modell:
+          artifactType:
+            schemaTitle: system.Model
+            schemaVersion: 0.0.1
+  comp-vorbereiten:
+    executorLabel: exec-vorbereiten
+    inputDefinitions:
+      artifacts:
+        daten:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+      parameters:
+        test_wochen:
+          parameterType: NUMBER_INTEGER
+    outputDefinitions:
+      artifacts:
+        teile:
+          artifactType:
+            schemaTitle: system.Dataset
+            schemaVersion: 0.0.1
+  comp-weiter:
+    executorLabel: exec-weiter
+    inputDefinitions:
+      parameters:
+        mindestens:
+          parameterType: NUMBER_INTEGER
+        zeilen:
+          parameterType: NUMBER_INTEGER
+deploymentSpec:
+  executors:
+    exec-abbrechen:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - abbrechen
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef abbrechen(zeilen: int, mindestens: int):\n    \"\"\"Zu wenige\
+          \ Daten: Hier w\xFCrde ein Team zum Beispiel eine Nachricht schicken.\"\"\
+          \"\n    print(f\"Zu wenige Daten: {zeilen} Zeilen, verlangt sind mindestens\
+          \ {mindestens}\")\n\n"
+        image: python:3.14-slim
+    exec-daten-laden:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - daten_laden
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'pyarrow==22.0.0' 'requests==2.34.2'  &&  python3 -m pip install --quiet\
+          \ --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:\n\
+          \    \"\"\"L\xE4dt Netzlast von SMARD und Temperatur von Bright Sky und\
+          \ gibt die Zahl der Stunden zur\xFCck.\"\"\"\n\n    import hashlib\n   \
+          \ import time\n\n    import pandas as pd\n    import requests\n\n    # Configuration\
+          \ from pipeline.py\n    SMARD = \"https://www.smard.de/app/chart_data/410/DE\"\
+          \n\n    staedte = {\n        \"Hamburg\": [53.55, 9.99],\n        \"Berlin\"\
+          : [52.52, 13.40],\n        \"K\xF6ln\": [50.94, 6.96],\n        \"Frankfurt\"\
+          : [50.11, 8.68],\n        \"M\xFCnchen\": [48.14, 11.58],\n    }\n\n   \
+          \ # JSON from APIs download\n    def json_holen(url, params=None, versuche=3):\n\
+          \        for versuch in range(1, versuche + 1):\n            antwort = requests.get(url,\
+          \ params=params, timeout=120)\n            if antwort.status_code < 500:\n\
+          \                break\n\n            print(f\"Serverfehler {antwort.status_code}\
+          \ bei {url}, Versuch {versuch} from {versuche}\")\n            time.sleep(10\
+          \ * versuch)\n\n        antwort.raise_for_status()\n        return antwort.json()\n\
+          \n    #  SHA-256-checksum\n    def pruefsumme(df):\n        werte = pd.util.hash_pandas_object(df,\
+          \ index=True).values\n        return hashlib.sha256(werte.tobytes()).hexdigest()\n\
+          \n    # 1. determine time range\n    start = pd.Timestamp(von, tz=\"Europe/Berlin\"\
+          )\n    ende = pd.Timestamp(bis, tz=\"Europe/Berlin\")\n\n    # 2. SMARD:\
+          \ Netzlast download\n    pakete = json_holen(f\"{SMARD}/index_hour.json\"\
+          )[\"timestamps\"]\n\n    woche_ms = 7 * 24 * 3600 * 1000\n\n    pakete =\
+          \ [ts for ts in pakete if ts + woche_ms > start.value // 10**6 and ts <\
+          \ ende.value // 10**6]\n\n    teile = []\n\n    for ts in pakete:\n    \
+          \    serie = json_holen(f\"{SMARD}/410_DE_hour_{ts}.json\")[\"series\"]\n\
+          \n        teile.append(pd.DataFrame(serie, columns=[\"zeit\", \"last_mwh\"\
+          ]))\n\n    if not teile:\n        raise ValueError(f\"No SMARD data available\
+          \ between {von} and {bis}\")\n\n    last = pd.concat(teile)\n\n    last[\"\
+          zeit\"] = pd.to_datetime(last[\"zeit\"], unit=\"ms\", utc=True)\n\n    last\
+          \ = last.dropna().drop_duplicates(\"zeit\").set_index(\"zeit\").sort_index()\n\
+          \n    last = last[(last.index >= start) & (last.index < ende)]\n\n    #\
+          \ 3. Temperature download\n    # call 180 Tagen\n    starts = pd.date_range(von,\
+          \ bis, freq=\"180D\")\n\n    grenzen = [d.strftime(\"%Y-%m-%d\") for d in\
+          \ starts if d < pd.Timestamp(bis)]\n\n    grenzen.append(bis)\n\n    temps\
+          \ = []\n\n    for stadt, (lat, lon) in staedte.items():\n        stuecke\
+          \ = []\n\n        for anfang, ende_stueck in zip(grenzen[:-1], grenzen[1:]):\n\
+          \            antwort = json_holen(\n                \"https://api.brightsky.dev/weather\"\
+          ,\n                params={\n                    \"lat\": lat,\n       \
+          \             \"lon\": lon,\n                    \"date\": anfang,\n   \
+          \                 \"last_date\": ende_stueck,\n                },\n    \
+          \        )\n\n            stuecke.append(pd.DataFrame(antwort[\"weather\"\
+          ])[[\"timestamp\", \"temperature\"]])\n\n        if not stuecke:\n     \
+          \       raise ValueError(f\"No weather data available for {stadt}\")\n\n\
+          \        t = pd.concat(stuecke)\n\n        t[\"zeit\"] = pd.to_datetime(t[\"\
+          timestamp\"], utc=True)\n\n        temps.append(t.drop_duplicates(\"zeit\"\
+          ).set_index(\"zeit\")[\"temperature\"].rename(stadt))\n\n    temperatur\
+          \ = pd.concat(temps, axis=1).mean(axis=1).rename(\"temperatur\")\n\n   \
+          \ # 4. Merge electricity demand and temperature data\n    df = last.join(temperatur,\
+          \ how=\"inner\")\n\n    # 5. Metadata\n    datenstand = {\n        \"quelle\"\
+          : (\"Bundesnetzagentur | SMARD.de (CC BY 4.0), DWD \xFCber Bright Sky\"\
+          ),\n        \"von\": von,\n        \"bis\": bis,\n        \"stunden\": len(df),\n\
+          \        \"sha256\": pruefsumme(df),\n    }\n\n    # 6. Save Dataset as\
+          \ Kubeflow-Artefact\n    df.to_parquet(daten.path)\n\n    # 7. Add metadata\
+          \ to the artifact\n    for name, wert in datenstand.items():\n        daten.metadata[name]\
+          \ = wert\n\n    print(f\"Rohdaten: {len(df)} Stunden geladen\")\n    print(f\"\
+          SHA-256: {datenstand['sha256']}\")\n    return len(df)\n\n"
+        image: python:3.14-slim
+    exec-trainieren:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - trainieren
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'pyarrow==22.0.0' 'scikit-learn==1.7.2'  &&  python3 -m pip install --quiet\
+          \ --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef trainieren(\n    teile: Input[Dataset],\n    learning_rate: float,\n\
+          \    max_iter: int,\n    seed: int,\n    modell: Output[Model],\n    kennzahlen:\
+          \ Output[Metrics],\n):\n    \"\"\"Trainiert das Modell, bewertet es auf\
+          \ dem Testteil und legt Modell und Kennzahlen ab.\"\"\"\n    import pickle\n\
+          \n    import pandas as pd\n    from sklearn.ensemble import HistGradientBoostingRegressor\n\
+          \    from sklearn.metrics import mean_absolute_percentage_error, root_mean_squared_error\n\
+          \n    merkmale = [\"stunde\", \"wochentag\", \"monat\", \"temperatur\",\
+          \ \"last_vor_2_tagen\", \"last_vor_1_woche\"]\n    df = pd.read_parquet(teile.path)\n\
+          \    train, test = df[~df[\"test\"]], df[df[\"test\"]]\n    m = HistGradientBoostingRegressor(learning_rate=learning_rate,\
+          \ max_iter=max_iter, random_state=seed)\n    m.fit(train[merkmale], train[\"\
+          last_mwh\"])\n    pred = m.predict(test[merkmale])\n    naiv = test[\"last_vor_1_woche\"\
+          ]\n    werte = {\n        \"modell_mape\": mean_absolute_percentage_error(test[\"\
+          last_mwh\"], pred),\n        \"naiv_mape\": mean_absolute_percentage_error(test[\"\
+          last_mwh\"], naiv),\n        \"modell_rmse_mwh\": root_mean_squared_error(test[\"\
+          last_mwh\"], pred),\n        \"naiv_rmse_mwh\": root_mean_squared_error(test[\"\
+          last_mwh\"], naiv),\n    }\n    with open(modell.path, \"wb\") as f:\n \
+          \       pickle.dump(m, f)\n    for name, wert in werte.items():\n      \
+          \  kennzahlen.log_metric(name, round(float(wert), 4))\n        print(f\"\
+          {name}: {wert:.4f}\")\n\n"
+        image: python:3.14-slim
+    exec-vorbereiten:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - vorbereiten
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'pandas==2.3.3'\
+          \ 'pyarrow==22.0.0' 'scikit-learn==1.7.2'  &&  python3 -m pip install --quiet\
+          \ --no-warn-script-location 'kfp==2.18.2' '--no-deps' 'typing-extensions>=3.7.4,<5;\
+          \ python_version<\"3.9\"' && \"$0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef vorbereiten(daten: Input[Dataset], test_wochen: int, teile: Output[Dataset]):\n\
+          \    \"\"\"Merkmale aus Uhrzeit, Kalender, Temperatur und fr\xFCherer Last.\
+          \ Die letzten Wochen sind Test.\"\"\"\n    import pandas as pd\n\n    df\
+          \ = pd.read_parquet(daten.path)\n    lokal = df.index.tz_convert(\"Europe/Berlin\"\
+          )\n    df[\"stunde\"] = lokal.hour\n    df[\"wochentag\"] = lokal.day_of_week\n\
+          \    df[\"monat\"] = lokal.month\n    df[\"last_vor_2_tagen\"] = df[\"last_mwh\"\
+          ].shift(48)\n    df[\"last_vor_1_woche\"] = df[\"last_mwh\"].shift(168)\n\
+          \    df = df.dropna()\n    df[\"test\"] = df.index > df.index.max() - pd.DateOffset(weeks=test_wochen)\n\
+          \    df.to_parquet(teile.path)\n    print(f\"Vorbereitet: {(~df['test']).sum()}\
+          \ Trainings- und {df['test'].sum()} Testzeilen\")\n\n"
+        image: python:3.14-slim
+    exec-weiter:
+      container:
+        args:
+        - --executor_input
+        - '{{$}}'
+        - --function_to_execute
+        - weiter
+        command:
+        - sh
+        - -c
+        - "\nif ! [ -x \"$(command -v pip)\" ]; then\n    python3 -m ensurepip ||\
+          \ python3 -m ensurepip --user || apt-get install python3-pip\nfi\n\nPIP_DISABLE_PIP_VERSION_CHECK=1\
+          \ python3 -m pip install --quiet --no-warn-script-location 'kfp==2.18.2'\
+          \ '--no-deps' 'typing-extensions>=3.7.4,<5; python_version<\"3.9\"' && \"\
+          $0\" \"$@\"\n"
+        - sh
+        - -ec
+        - 'program_path=$(mktemp -d)
+
+
+          printf "%s" "$0" > "$program_path/ephemeral_component.py"
+
+          _KFP_RUNTIME=true python3 -m kfp.dsl.executor_main                         --component_module_path                         "$program_path/ephemeral_component.py"                         "$@"
+
+          '
+        - "\nimport kfp\nfrom kfp import dsl\nfrom kfp.dsl import *\nfrom typing import\
+          \ *\n\ndef weiter(zeilen: int, mindestens: int):\n    \"\"\"Die Daten reichen,\
+          \ die Pipeline darf weiterlaufen.\"\"\"\n    print(f\"Daten in Ordnung:\
+          \ {zeilen} Zeilen, verlangt sind mindestens {mindestens}\")\n\n"
+        image: python:3.14-slim
+pipelineInfo:
+  description: 'Netzlast: laden, nur bei genug Daten vorbereiten und trainieren'
+  name: team-pipeline
+root:
+  dag:
+    tasks:
+      condition-branches-1:
+        componentRef:
+          name: comp-condition-branches-1
+        dependentTasks:
+        - daten-laden
+        inputs:
+          artifacts:
+            pipelinechannel--daten-laden-daten:
+              taskOutputArtifact:
+                outputArtifactKey: daten
+                producerTask: daten-laden
+          parameters:
+            pipelinechannel--daten-laden-Output:
+              taskOutputParameter:
+                outputParameterKey: Output
+                producerTask: daten-laden
+            pipelinechannel--learning_rate:
+              componentInputParameter: learning_rate
+            pipelinechannel--max_iter:
+              componentInputParameter: max_iter
+            pipelinechannel--mindestens:
+              componentInputParameter: mindestens
+            pipelinechannel--seed:
+              componentInputParameter: seed
+            pipelinechannel--test_wochen:
+              componentInputParameter: test_wochen
+        taskInfo:
+          name: condition-branches-1
+      daten-laden:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-daten-laden
+        inputs:
+          parameters:
+            bis:
+              componentInputParameter: bis
+            von:
+              componentInputParameter: von
+        taskInfo:
+          name: daten-laden
+  inputDefinitions:
+    parameters:
+      bis:
+        defaultValue: '2026-11-02'
+        isOptional: true
+        parameterType: STRING
+      learning_rate:
+        defaultValue: 0.1
+        isOptional: true
+        parameterType: NUMBER_DOUBLE
+      max_iter:
+        defaultValue: 300.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      mindestens:
+        defaultValue: 17000.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      seed:
+        defaultValue: 42.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      test_wochen:
+        defaultValue: 8.0
+        isOptional: true
+        parameterType: NUMBER_INTEGER
+      von:
+        defaultValue: '2024-11-04'
+        isOptional: true
+        parameterType: STRING
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.18.2
