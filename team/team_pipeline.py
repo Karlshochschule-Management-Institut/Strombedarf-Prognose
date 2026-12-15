@@ -16,7 +16,7 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
     import pandas as pd
     import requests
 
-    # Configuration from pipeline.py
+    # Einstellungen wie in pipeline.py
     SMARD = "https://www.smard.de/app/chart_data/410/DE"
 
     staedte = {
@@ -27,29 +27,29 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
         "München": [48.14, 11.58],
     }
 
-    # JSON from APIs download
+    # JSON von den Schnittstellen holen
     def json_holen(url, params=None, versuche=3):
         for versuch in range(1, versuche + 1):
             antwort = requests.get(url, params=params, timeout=120)
             if antwort.status_code < 500:
                 break
 
-            print(f"Serverfehler {antwort.status_code} bei {url}, Versuch {versuch} from {versuche}")
+            print(f"Serverfehler {antwort.status_code} bei {url}, Versuch {versuch} von {versuche}")
             time.sleep(10 * versuch)
 
         antwort.raise_for_status()
         return antwort.json()
 
-    #  SHA-256-checksum
+    # SHA-256-Prüfsumme
     def pruefsumme(df):
         werte = pd.util.hash_pandas_object(df, index=True).values
         return hashlib.sha256(werte.tobytes()).hexdigest()
 
-    # 1. determine time range
+    # 1. Zeitraum festlegen
     start = pd.Timestamp(von, tz="Europe/Berlin")
     ende = pd.Timestamp(bis, tz="Europe/Berlin")
 
-    # 2. SMARD: Netzlast download
+    # 2. SMARD: Netzlast laden
     pakete = json_holen(f"{SMARD}/index_hour.json")["timestamps"]
 
     woche_ms = 7 * 24 * 3600 * 1000
@@ -64,7 +64,7 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
         teile.append(pd.DataFrame(serie, columns=["zeit", "last_mwh"]))
 
     if not teile:
-        raise ValueError(f"No SMARD data available between {von} and {bis}")
+        raise ValueError(f"Keine SMARD-Daten zwischen {von} und {bis}")
 
     last = pd.concat(teile)
 
@@ -74,8 +74,7 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
 
     last = last[(last.index >= start) & (last.index < ende)]
 
-    # 3. Temperature download
-    # call 180 Tagen
+    # 3. Temperatur laden, in Stücken von 180 Tagen
     starts = pd.date_range(von, bis, freq="180D")
 
     grenzen = [d.strftime("%Y-%m-%d") for d in starts if d < pd.Timestamp(bis)]
@@ -101,7 +100,7 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
             stuecke.append(pd.DataFrame(antwort["weather"])[["timestamp", "temperature"]])
 
         if not stuecke:
-            raise ValueError(f"No weather data available for {stadt}")
+            raise ValueError(f"Keine Wetterdaten für {stadt}")
 
         t = pd.concat(stuecke)
 
@@ -111,10 +110,10 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
 
     temperatur = pd.concat(temps, axis=1).mean(axis=1).rename("temperatur")
 
-    # 4. Merge electricity demand and temperature data
+    # 4. Netzlast und Temperatur zusammenführen
     df = last.join(temperatur, how="inner")
 
-    # 5. Metadata
+    # 5. Metadaten
     datenstand = {
         "quelle": ("Bundesnetzagentur | SMARD.de (CC BY 4.0), DWD über Bright Sky"),
         "von": von,
@@ -123,10 +122,10 @@ def daten_laden(von: str, bis: str, daten: Output[Dataset]) -> int:
         "sha256": pruefsumme(df),
     }
 
-    # 6. Save Dataset as Kubeflow-Artefact
+    # 6. Daten als Kubeflow-Artefakt speichern
     df.to_parquet(daten.path)
 
-    # 7. Add metadata to the artifact
+    # 7. Metadaten am Artefakt ablegen
     for name, wert in datenstand.items():
         daten.metadata[name] = wert
 
@@ -201,7 +200,33 @@ def trainieren(
         print(f"{name}: {wert:.4f}")
 
 
-@dsl.pipeline(name="team-pipeline", description="Netzlast: laden, nur bei genug Daten vorbereiten und trainieren")
+@dsl.component(base_image=BILD, packages_to_install=PAKETE_ML)
+def vorhersagen(teile: Input[Dataset], modell: Input[Model], vorhersage: Output[Dataset]):
+    """Sagt die Netzlast für den Testteil voraus und legt Ist, Vorhersage und naive Prognose ab."""
+    import pickle
+
+    import pandas as pd
+
+    merkmale = ["stunde", "wochentag", "monat", "temperatur", "last_vor_2_tagen", "last_vor_1_woche"]
+    df = pd.read_parquet(teile.path)
+    test = df[df["test"]]
+    with open(modell.path, "rb") as f:
+        m = pickle.load(f)
+    ergebnis = pd.DataFrame(
+        {
+            "ist_mwh": test["last_mwh"],
+            "vorhersage_mwh": m.predict(test[merkmale]),
+            "naiv_mwh": test["last_vor_1_woche"],
+        }
+    )
+    ergebnis.to_parquet(vorhersage.path)
+    print(f"Vorhersage für {len(ergebnis)} Stunden gespeichert")
+
+
+@dsl.pipeline(
+    name="team-pipeline",
+    description="Netzlast: laden, nur bei genug Daten vorbereiten, trainieren und vorhersagen",
+)
 def team_pipeline(
     von: str = "2024-11-04",
     bis: str = "2026-11-02",
@@ -216,7 +241,10 @@ def team_pipeline(
     with dsl.If(zeilen >= mindestens, name="genug-daten"):
         weiter(zeilen=zeilen, mindestens=mindestens)
         vorbereitet = vorbereiten(daten=geladen.outputs["daten"], test_wochen=test_wochen)
-        trainieren(teile=vorbereitet.outputs["teile"], learning_rate=learning_rate, max_iter=max_iter, seed=seed)
+        trainiert = trainieren(
+            teile=vorbereitet.outputs["teile"], learning_rate=learning_rate, max_iter=max_iter, seed=seed
+        )
+        vorhersagen(teile=vorbereitet.outputs["teile"], modell=trainiert.outputs["modell"])
     with dsl.Else(name="zu-wenig-daten"):
         abbrechen(zeilen=zeilen, mindestens=mindestens)
 
