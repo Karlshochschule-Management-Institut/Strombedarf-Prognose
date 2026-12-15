@@ -1,0 +1,12 @@
+{
+  "name": "Kubeflow-Kurs",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "helm": "none", "minikube": "none" }
+  },
+  "postCreateCommand": "bash .devcontainer/kind.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "Kubeflow Pipelines", "onAutoForward": "notify" } }
+}
