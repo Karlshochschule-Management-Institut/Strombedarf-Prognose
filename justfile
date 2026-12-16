@@ -85,6 +85,6 @@ tools-build:
 tools-check:
     {{container}} run --rm -v .:/repo -v shango-cache:/cache shango-tools:1
 
-# Alle lokalen Branches auf upstream/main rebasen / rebase all local branches
-rebase-alle basis="upstream/main":
+# Alle lokalen Branches auf origin/main rebasen / rebase all local branches
+rebase-alle basis="origin/main":
     bash tools/rebase_alle.sh {{basis}}
