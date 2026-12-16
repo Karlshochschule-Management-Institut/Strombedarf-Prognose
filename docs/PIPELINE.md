@@ -5,7 +5,7 @@ Projekt: Strombedarf
 ## Schritte
 
 | Nr. | Schritt               | Eingang                                                                                   | Ausgang                                                                                                                             | Pakete                                  | Dauer etwa          |
-| --- | ---                   | ---                                                                                       | ---                                                                                                                                 | ---                                     | ---                 |
+| --- | --------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------- |
 | 1   | main                  | Parameter: suche, freigabe, autor, config, holen, stufe, protokoll                        | Oblect: mlflow.ActiveRun; function Call: holen(), stufe_vorbereiten(), stufe_trainieren(), protokoll(), freigabe(), suche(), lauf() | mlflow.skleran, mlflow                  | SUM(Dauer Step 1-n) |
 | 2   | einstellungen_lesen() | config_file: params.yaml                                                                  | Dictionary: Einstellungen                                                                                                           | os, yaml                                | Sekunden            |
 | 3   | holen()               | No Inputs                                                                                 | Action: calls laden(); Action: displays information                                                                                 | n/a                                     | Same as laden()     |
@@ -34,19 +34,22 @@ Projekt: Strombedarf
 
 ## Parameter der ganzen Pipeline
 
-| Parameter | Standardwert | Wofür |
-| --- | --- | --- |
-| daten_von | 2024-11-04 | Beginn des Zeitraums |
-| daten_bis | 2026-11-02 | Ende des Zeitraums |
-| staedte | Hamburg, Berlin, Köln, Frankfurt, München | Orte für die mittlere Temperatur |
-| test_wochen | 8 | letzte Wochen als Testteil |
-| learning_rate | 0.1 | Lernrate des Modells |
-| max_iter | 100 | Anzahl Boosting-Runden |
-| seed | 42 | wiederholbare Läufe |
+| Parameter     | Standardwert                              | Wofür                            |
+| ------------- | ----------------------------------------- | -------------------------------- |
+| daten_von     | 2024-11-04                                | Beginn des Zeitraums             |
+| daten_bis     | 2026-11-02                                | Ende des Zeitraums               |
+| staedte       | Hamburg, Berlin, Köln, Frankfurt, München | Orte für die mittlere Temperatur |
+| test_wochen   | 8                                         | letzte Wochen als Testteil       |
+| learning_rate | 0.1                                       | Lernrate des Modells             |
+| max_iter      | 100                                       | Anzahl Boosting-Runden           |
+| seed          | 42                                        | wiederholbare Läufe              |
 
 ## Offene Fragen
 
-Wo liegen die Daten, wenn die Pipeline im Cluster läuft? Lokal schreibt laden nach daten/roh.parquet.
-Erreicht der Cluster SMARD und Bright Sky? Welche Adresse hat MLflow im Cluster? Welche Methoden werden
-eigene Kubeflow-Schritte, und welche bleiben Hilfsfunktionen? Wie lange dauern die Schritte wirklich?
+Wo liegen die Daten, wenn die Pipeline im Cluster läuft? Lokal schreibt laden
+nach daten/roh.parquet.
+Erreicht der Cluster SMARD und Bright Sky? Welche Adresse hat MLflow im Cluster?
+Welche Methoden werden
+eigene Kubeflow-Schritte, und welche bleiben Hilfsfunktionen? Wie lange dauern
+die Schritte wirklich?
 validierung(teile) wird in suche mit zwei Argumenten aufgerufen.

@@ -99,7 +99,8 @@ am Repository selbst: [`TODO.md`](TODO.md).
 
 <a href="https://0rwx.com/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/img/AI-W-dark.svg">
+    <source media="(prefers-color-scheme: dark)"
+    srcset="docs/img/AI-W-dark.svg">
     <img alt="0rwx: WRITE" src="docs/img/AI-W-light.svg" width="96" align="left">
   </picture>
 </a>
@@ -107,7 +108,8 @@ am Repository selbst: [`TODO.md`](TODO.md).
 Dieses Repository nutzt das [0rwx-Modell](https://0rwx.com/) („A simple model
 of AI usage, inspired by unix permissions“) und steht auf Stufe **WRITE**: KI
 hat Lese- und Schreibrechte. Ein großer Teil der Dateien, vor allem
-Aufgabentexte, Übersetzungen, Tests und Werkzeuge, wurde mit KI-Agenten geschrieben und von
+Aufgabentexte, Übersetzungen, Tests und Werkzeuge, wurde mit KI-Agenten
+geschrieben und von
 Menschen geprüft. Jede KI-Datei trägt eine Zeile `Authored by <Modell> …`.
 Von Menschen geschriebene Kurs-Originale tragen diese Zeile nicht.
 
