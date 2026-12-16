@@ -4,9 +4,15 @@
   "hostRequirements": { "cpus": 4, "memory": "16gb" },
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": { "helm": "none", "minikube": "none" }
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+      "helm": "none",
+      "minikube": "none"
+    },
+    "ghcr.io/guiyomh/features/just:0": {}
   },
   "postCreateCommand": "bash .devcontainer/kind.sh",
   "forwardPorts": [8080],
-  "portsAttributes": { "8080": { "label": "Kubeflow Pipelines", "onAutoForward": "notify" } }
+  "portsAttributes": {
+    "8080": { "label": "Kubeflow Pipelines", "onAutoForward": "notify" }
+  }
 }
