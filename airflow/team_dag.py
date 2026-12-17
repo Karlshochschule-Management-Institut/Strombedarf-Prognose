@@ -1,20 +1,49 @@
 from pathlib import Path
-
+from datetime import timedelta
 import pendulum
 from airflow.sdk import Param, dag, task
 
 
 ORDNER = Path("/opt/airflow/daten/team")
+MELDUNGEN = Path("/opt/airflow/daten/meldungen.txt")
+
+
+def bei_fehler(context):
+    ti = context["ti"]
+
+    zeile = (
+        f"{pendulum.now('Europe/Berlin'):%Y-%m-%d %H:%M} "
+        f"FEHLER {ti.dag_id}.{ti.task_id}, "
+        f"Lauf {ti.run_id}, Versuch {ti.try_number}: "
+        f"{context.get('exception')}"
+    )
+
+    with open(MELDUNGEN, "a") as f:
+        f.write(zeile + "\n")
+
+    print("Meldung geschrieben:", zeile)
+
+
+# Backfill (Trockenlauf, 01.11. bis 30.11.2026): 29 Läufe, einer pro Tag.
+# Alle Läufe laden dieselben Daten, weil von und bis fest in params stehen
+# und nicht aus dem Datum des Laufs berechnet werden.
 
 
 @dag(
     dag_id="team_datenabzug",
-    schedule=None,
+    schedule="0 3 * * *",  # täglich um 03:00 Uhr
     start_date=pendulum.datetime(2026, 12, 1, tz="Europe/Berlin"),
     catchup=False,
+    default_args={
+        "retries": 3,
+        "retry_delay": timedelta(minutes=1),
+        "retry_exponential_backoff": True,
+        "on_failure_callback": bei_fehler,
+    },
     params={
         "von": Param("2024-11-04", type="string"),
         "bis": Param("2026-11-02", type="string"),
+        "mindestens": Param(15000, type="integer"),
     },
     tags=["team", "strombedarf"],
 )
@@ -161,13 +190,29 @@ def team_datenabzug():
             "sha256": datenstand["sha256"],
         }
 
+    @task(retries=0)  # überschreibt retries=3, eine fehlgeschlagene Prüfung wird nicht wiederholt
+    def pruefen(ergebnis: dict, params=None) -> dict:
+        import pandas as pd
+
+        df = pd.read_parquet(ergebnis["pfad"])
+        fehler = []
+        if len(df) < params["mindestens"]:
+            fehler.append(f"nur {len(df)} Zeilen, verlangt sind mindestens {params['mindestens']}")
+        # weitere Prüfungen für eure Daten, etwa fehlende Werte oder ein Wertebereich
+        if df.isna().any().any():
+            fehler.append("es gibt fehlende Werte")
+        if fehler:
+            raise ValueError("Daten nicht in Ordnung: " + "; ".join(fehler))
+        print(f"Daten in Ordnung: {len(df)} Zeilen")
+        return ergebnis
+
     @task
     def melden(ergebnis: dict):
         """Schreibt eine Zeile ins Log."""
 
         print(f"Fertig: {ergebnis['zeilen']} Zeilen in {ergebnis['pfad']}")
 
-    melden(laden())
+    melden(pruefen(laden()))
 
 
 team_datenabzug()
