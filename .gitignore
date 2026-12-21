@@ -36,3 +36,6 @@ taxi/champion/
 
 features/*.parquet
 features/feature_repo/data/
+team/daten/
+features/feature_repo/data/
+team/daten/
