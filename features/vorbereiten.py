@@ -1,6 +1,6 @@
 import pandas as pd
 
-# Read roh.parquet 
+# Read roh.parquet
 roh = pd.read_parquet("../team/daten/roh.parquet")
 
 # Take last_mwh, shift it down by 48 rows save the result as a new column
@@ -19,9 +19,10 @@ roh["region_id"] = "DE"
 roh["event_timestamp"] = roh.index
 
 # Drop the rows without history (with empty lag values), keep only the five columns Feast needs
-ergebnis = roh.dropna()[["region_id", "event_timestamp", "last_vor_2_tagen", "last_vor_1_woche", "temperatur_vorstunde"]]
+ergebnis = roh.dropna()[
+    ["region_id", "event_timestamp", "last_vor_2_tagen", "last_vor_1_woche", "temperatur_vorstunde"]
+]
 ergebnis.to_parquet("strom_features.parquet", index=False)
 
 print(ergebnis.head())
 print(len(ergebnis), "Zeilen")
-

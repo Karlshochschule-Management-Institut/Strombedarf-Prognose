@@ -28,9 +28,11 @@ strom_merkmale = FeatureView(
     schema=[
         Field(name="last_vor_2_tagen", dtype=Float64, description="Netzlast in MWh, 48 Stunden vor der Zielstunde"),
         Field(name="last_vor_1_woche", dtype=Float64, description="Netzlast in MWh, 168 Stunden vor der Zielstunde"),
-        Field(name="temperatur_vorstunde", dtype=Float64, description="Mittlere Temperatur der Stunde vor der Zielstunde"),
+        Field(
+            name="temperatur_vorstunde", dtype=Float64, description="Mittlere Temperatur der Stunde vor der Zielstunde"
+        ),
     ],
     source=quelle,
-    online=True, # Feast can serve these values live
+    online=True,  # Feast can serve these values live
     tags={"team": "strom", "aktualisierung": "stündlich"},
 )
