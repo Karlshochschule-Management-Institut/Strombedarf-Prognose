@@ -1,11 +1,11 @@
 import warnings
 from datetime import datetime, timezone
-
-warnings.filterwarnings("ignore", category=DeprecationWarning)
 import pandas as pd
 import numpy as np
 import redis
 from feast import FeatureStore
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 # Empty Redis, materialize up to JETZT
 # JETZT = datetime(2025, 6, 2, 10, 30, tzinfo=timezone.utc)

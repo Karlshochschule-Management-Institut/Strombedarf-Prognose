@@ -2,9 +2,9 @@ import statistics
 import time
 import warnings
 from datetime import datetime, timezone
+from feast import FeatureStore
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-from feast import FeatureStore
 
 FEATURES = [
     "strom_merkmale:last_vor_2_tagen",
