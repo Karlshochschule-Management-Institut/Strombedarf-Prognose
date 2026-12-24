@@ -1,0 +1,24 @@
+"""Tests für die Freigabe-Regel in team/freigabe_ci.py."""
+
+import importlib
+import sys
+
+import pytest
+
+
+@pytest.fixture
+def freigabe(pipeline, monkeypatch):
+    """freigabe_ci neu laden, damit es die Test-Pipeline benutzt."""
+    monkeypatch.delitem(sys.modules, "freigabe_ci", raising=False)
+    return importlib.import_module("freigabe_ci")
+
+
+def test_kleiner_ist_besser(freigabe, pipeline, monkeypatch):
+    monkeypatch.setattr(pipeline, "KLEINER_IST_BESSER", True)
+    monkeypatch.setattr(pipeline, "MINDESTENS_BESSER", 0.02)
+    assert freigabe.besser(97, 100)  # 3 % besser: reicht
+    assert not freigabe.besser(99, 100)  # 1 % besser: reicht nicht
+
+
+def test_ohne_modelldatei_kein_modell(freigabe, tmp_path):
+    assert freigabe.laden_modell(str(tmp_path)) is None
