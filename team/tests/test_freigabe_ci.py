@@ -22,3 +22,9 @@ def test_kleiner_ist_besser(freigabe, pipeline, monkeypatch):
 
 def test_ohne_modelldatei_kein_modell(freigabe, tmp_path):
     assert freigabe.laden_modell(str(tmp_path)) is None
+
+
+
+def test_parameter_aus_params_yaml(freigabe, tmp_path):
+    (tmp_path / "params.yaml").write_text("trainieren:\n  max_iter: 50\n", encoding="utf-8")
+    assert freigabe.parameter() == {"max_iter": 50}
