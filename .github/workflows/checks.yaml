@@ -9,7 +9,7 @@ name: checks
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
