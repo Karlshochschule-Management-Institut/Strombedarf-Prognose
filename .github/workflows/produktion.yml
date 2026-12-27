@@ -1,0 +1,30 @@
+# Produktion: Welches Modell ist im Einsatz, und was sagt es vorher? Kommt nach .github/workflows/produktion.yml
+name: Produktion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vorhersage:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: team
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: "0.13.9"
+          python-version: "3.14"
+          activate-environment: true
+      - run: uv sync --locked --only-group test
+      # Die App nimmt immer das neueste Release (Latest). Genau das macht dieser Schritt auch.
+      - run: |
+          echo "Im Einsatz: $(gh release view --json tagName --jq .tagName)"
+          gh release download --pattern "modell.*" --dir produktion
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python vorhersage.py
