@@ -1,0 +1,25 @@
+# Tag 22: Redis als Online Store und die Arbeitsumgebung (strom-feast:1) im selben Netz.
+# Starten im Ordner features:  docker compose up -d redis
+# Shell:                       docker compose run --rm --service-ports arbeit
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # nur im Speicher, wie ein Cache
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  arbeit:
+    image: strom-feast:1
+    working_dir: /work
+    volumes:
+      - ..:/work
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    stdin_open: true
+    tty: true
+    command: bash

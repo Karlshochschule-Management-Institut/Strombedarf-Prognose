@@ -47,3 +47,31 @@ region_id           event_timestamp  last_vor_2_tagen  last_vor_1_woche  tempera
 - Welcher TTL-Wert ist angemessen?
 - Welche Funktionen sollten im Online-Store verfügbar sein?
 - Wie verhindere ich eine (Training-Serving Skew)?
+
+**Konsistenz** 
+
+## Konsistenz
+
+Zeitpunkt: `JETZT = datetime(2026, 11, 2, 12, 30, tzinfo=timezone.utc)`, 1
+Region (`DE`).
+
+Der neueste Wert in Redis gehört zu 2026-11-01 22:00 und ist damit 14,5 Stunden
+alt.
+
+|                                | ohne ttl-Prüfung | mit ttl-Prüfung |
+| ------------------------------ | ---------------- | --------------- |
+| gleich                         | 0                | 0               |
+| online ein Wert, Training leer | 1                | 0               |
+| beide leer                     | 0                | 1               |
+| sonst verschieden              | 0                | 0               |
+
+Ohne Prüfung liefert Redis alte Werte (`last_vor_2_tagen` 48361.22,
+`last_vor_1_woche` 45077.94,
+`temperatur_vorstunde` 6.92), obwohl das Training dafür "Not a Number" (`NaN`)
+sieht. Mit ttl-Prüfung
+sind beide Seiten leer und stimmen überein.
+
+Wenn kein gültiger Wert da ist, nutzt unsere Vorhersage den zuletzt bekannten
+Wert, solange er nicht älter als 24 Stunden ist, und kennzeichnet ihn als
+veraltet; ist er älter, liefert sie keine Prognose und meldet, dass Merkmale
+fehlen.
